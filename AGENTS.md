@@ -22,11 +22,15 @@ Brief: `slabs-hq/docs/produtos/raio-x-fatura/BRIEF.md`.
 ## Stack
 - HTML estático + JavaScript no navegador. **Sem servidor.** Roda pelo GitHub Pages e também abrindo
   o `index.html` baixado.
-- Leitura do PDF no navegador (biblioteca a definir na pesquisa; candidata: pdf.js).
+- Leitura do PDF no navegador: pdf.js 6.5.438 (build legacy) copiado em `vendor/pdfjs/` como script clássico.
 - IA opcional em dois modos, dito com honestidade na tela: modelo no navegador (nada sai da máquina)
   ou chave grátis do Gemini da própria pessoa (texto vai ao Google, com nome e número do cartão
   apagados antes).
-- Comandos: a definir no protótipo (o ideal é zero build; se houver, documentar aqui).
+- Comandos (zero build; quem usa só abre o `index.html`):
+  - testes: `node --test tests/*.test.js` (sem `npm install`; inclui leitura ponta a ponta dos PDFs de `exemplos/`)
+  - servidor só para desenvolver: `python3 -m http.server 8743 --bind 127.0.0.1` (a 8899 é o Portal local do Mac)
+  - refazer os exemplos fictícios: `node ferramentas/gerar-exemplos.mjs`
+  - atualizar o pdf.js: `npm pack pdfjs-dist@<versão>`, extrair e `node ferramentas/preparar-pdfjs.mjs <pacote>/legacy/build`
 
 ## Regras do projeto
 1. **A fatura nunca sai do navegador** — nenhuma chamada de rede com o conteúdo do PDF, exceto o modo
