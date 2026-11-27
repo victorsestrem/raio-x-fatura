@@ -47,7 +47,7 @@ parcelas, assinaturas, categorias, cobranças estranhas e onde cortar, sem servi
     variável em 20%.
 15. **Aviso de privacidade.** A tela diz, sempre visível: "Sua fatura não sai deste navegador".
 16. **Sem rastreador.** O `index.html` não carrega nenhum script ou fonte de fora.
-17. **Testes.** `node --test tests/` roda sem `npm install` e passa, com linhas fictícias de cada banco.
+17. **Testes.** `node --test tests/*.test.js` roda sem `npm install` e passa, com linhas fictícias de cada banco.
 18. **Exemplo.** `exemplos/` tem ao menos um PDF fictício (nomes e valores inventados) que a página lê.
 
 ## Fora de escopo
