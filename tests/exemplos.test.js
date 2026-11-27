@@ -1,0 +1,66 @@
+// Ponta a ponta: o pdf.js copiado em vendor/ lê os PDFs fictícios de exemplos/ e a análise sai certa.
+// Os números esperados vêm do que ferramentas/gerar-exemplos.mjs escreve em cada fatura.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const path = require("node:path");
+
+const raiz = path.join(__dirname, "..");
+const [logOriginal, warnOriginal] = [console.log, console.warn];
+console.log = console.warn = () => {}; // o pdf.js avisa que está no Node; aqui não interessa
+vm.runInThisContext(fs.readFileSync(path.join(raiz, "vendor/pdfjs/pdf.worker.min.js"), "utf8"));
+vm.runInThisContext(fs.readFileSync(path.join(raiz, "vendor/pdfjs/pdf.min.js"), "utf8"));
+console.log = logOriginal;
+console.warn = warnOriginal;
+const { agruparLinhas } = require("../src/linhas.js");
+const { analisar } = require("../src/analise.js");
+
+async function ler(nome, password) {
+  const data = new Uint8Array(fs.readFileSync(path.join(raiz, "exemplos", nome)));
+  const tarefa = globalThis.pdfjsLib.getDocument({ data, password, isEvalSupported: false, verbosity: 0 });
+  const doc = await tarefa.promise;
+  let linhas = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const pagina = await doc.getPage(p);
+    linhas = linhas.concat(agruparLinhas((await pagina.getTextContent()).items, p));
+  }
+  await tarefa.destroy();
+  return analisar(linhas);
+}
+
+test("Nubank fictício", async () => {
+  const r = await ler("fatura-ficticia-nubank.pdf");
+  assert.equal(r.banco, "nubank");
+  assert.deepEqual(r.vencimento, { dia: 12, mes: 12, ano: 2026 });
+  assert.equal(r.parcelas.itens.length, 4);
+  assert.equal(r.parcelas.totalFalta, 3829.5);
+  assert.equal(r.assinaturas.lista.length, 5);
+  assert.equal(r.estranhas.repetidas.length, 1);
+  assert.equal(r.totalCompras, 2197.27);
+});
+
+test("Inter fictício com senha 123456; sem senha pede senha", async () => {
+  await assert.rejects(ler("fatura-ficticia-inter-senha-123456.pdf"), (e) => e.name === "PasswordException");
+  await assert.rejects(ler("fatura-ficticia-inter-senha-123456.pdf", "000000"), (e) => e.name === "PasswordException");
+  const r = await ler("fatura-ficticia-inter-senha-123456.pdf", "123456");
+  assert.equal(r.banco, "inter");
+  assert.equal(r.parcelas.itens.length, 2);
+  assert.equal(r.proximas, 1);
+  assert.equal(r.totalCompras, 1214.02);
+});
+
+test("Itaú fictício em duas colunas", async () => {
+  const r = await ler("fatura-ficticia-itau.pdf");
+  assert.equal(r.banco, "itau");
+  assert.equal(r.transacoes.filter((t) => t.secao === "atual").length, 10);
+  assert.equal(r.parcelas.itens.length, 2);
+  assert.equal(r.proximas, 1);
+});
+
+test("Bradesco fictício", async () => {
+  const r = await ler("fatura-ficticia-bradesco.pdf");
+  assert.equal(r.banco, "bradesco");
+  assert.equal(r.transacoes.length, 6);
+  assert.equal(r.parcelas.totalFalta, 600);
+});
