@@ -1,0 +1,22 @@
+ACESSOS.md
+.env*
+!.env.example
+*.pem
+*.key
+*.ppk
+.claude/settings.local.json
+*.sql.gz
+*.tar.gz
+*.zip
+*.wpress
+*.dump
+node_modules/
+.next/
+*.mp4
+*.mov
+.DS_Store
+# fatura real nunca entra: PDF só dentro de exemplos/ (fictícios)
+*.pdf
+!exemplos/**/*.pdf
+faturas/
+faturas-reais/
