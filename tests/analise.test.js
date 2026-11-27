@@ -12,6 +12,8 @@ test("categorias por dicionário", () => {
   assert.equal(C.categoriaDe("DROGASIL 123"), "Saúde");
   assert.equal(C.categoriaDe("NETFLIX.COM"), "Assinaturas");
   assert.equal(C.categoriaDe("IOF COMPRA INTERNACIONAL"), "Tarifas e juros");
+  assert.equal(C.categoriaDe("LOJA DE MOVEIS X"), "Casa e contas");
+  assert.equal(C.categoriaDe("ELETRO FICTICIA"), "Compras");
   assert.equal(C.categoriaDe("PAG*JOSEMARIA"), null);
 });
 
