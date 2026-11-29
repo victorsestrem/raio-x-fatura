@@ -150,3 +150,26 @@ a:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Mistura (variações 5–7): trechos que ficam escuros ou azuis nos dois temas.
+   Redefinem os tokens só dentro deles, então os componentes de dentro se ajustam sozinhos. */
+.sempre-escuro {
+  --fundo: #050505; --cartao: #0A0A0A; --elevada: #0A0A0F; --campo: #0D0D0D;
+  --tinta: #E5E7EB; --suave: #9CA3AF; --fraca: #8A93A3;
+  --azul-claro: #60A5FA; --link: #3385FF; --ok: #22C55E; --atencao: #EAB308; --perigo: #EF4444;
+  --linha: rgba(255, 255, 255, 0.10); --linha-suave: rgba(255, 255, 255, 0.07);
+  --vela-1: rgba(255, 255, 255, 0.02); --vela-2: rgba(255, 255, 255, 0.05);
+  --vela-3: rgba(255, 255, 255, 0.10); --vela-4: rgba(255, 255, 255, 0.18);
+  --sombra-cartao: none;
+  background: var(--fundo); color: var(--tinta); color-scheme: dark;
+}
+/* no tema escuro o trecho escuro desce para o preto do painel do HQ, para não sumir no fundo */
+:root[data-tema="escuro"] .sempre-escuro { --fundo: #000000; border-color: rgba(255, 255, 255, 0.10); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema]) .sempre-escuro { --fundo: #000000; } }
+.sempre-azul {
+  --tinta: #FFFFFF; --suave: rgba(255, 255, 255, 0.96); --fraca: rgba(255, 255, 255, 0.95); /* ≥ 4,5:1 sobre #0066FF */
+  --azul-claro: #FFFFFF; --link: #FFFFFF; --ok: #FFFFFF;
+  --linha: rgba(255, 255, 255, 0.28); --linha-suave: rgba(255, 255, 255, 0.2);
+  --vela-1: rgba(255, 255, 255, 0.08); --vela-2: rgba(255, 255, 255, 0.14);
+  background: var(--azul); color: var(--tinta);
+}
