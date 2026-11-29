@@ -2,3 +2,7 @@
 
 | data | commit/PR | ambiente | quem aprovou | como desfazer |
 |---|---|---|---|---|
+| 2026-11-27 12:26 | PR #1 `a3eb036` docs(pesquisa) — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:24 | Control aprovou | fechar o PR #1 |
+| 2026-11-27 12:26 | PR #2 `2d01993` feat: protótipo — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:24 | Control aprovou | fechar o PR #2 |
+| 2026-11-27 12:31 | PR #1 merge `54a7879` docs(pesquisa) | main | Victor 12:31 ("1 merge") | Control aprovou | `git revert -m 1 54a7879` |
+| 2026-11-27 12:31 | PR #2 merge `11de77b` feat: protótipo | main | Victor 12:31 ("2 merge") | Control aprovou | `git revert -m 1 11de77b` |

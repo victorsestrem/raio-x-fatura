@@ -6,3 +6,5 @@
 - 2026-11-26 · Tipo Sistema/App, stack HTML estático (JS no navegador, sem servidor) · Victor (via passagem da Control do HQ)
 - 2026-11-26 · Repositório nasce privado; público só no lançamento e com o "sim" do Victor; sem case separado (o repo é o case) · Victor (via passagem)
 - 2026-11-26 · Projeto criado com o SLabs Kit (/slabs) · Control 1.0.1
+- 2026-11-27 · v1 sai sem o modo Gemini: no plano grátis o Google pode treinar e ler; a IA da v1 é só a lista de lojas e o modelo no navegador · Victor (12:24, "Sem Gemini na v1")
+- 2026-11-27 · Protótipo testado pelo Victor com fatura dele: ok · Victor (12:31, "3 ok")
