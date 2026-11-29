@@ -8,3 +8,5 @@
 | 2026-11-27 12:31 | PR #2 merge `11de77b` feat: protótipo | main | Victor 12:31 ("2 merge") | Control aprovou | `git revert -m 1 11de77b` |
 | 2026-11-29 11:05 | PR #3 `65f8a09` docs: registros e propostas — ramo enviado, PR aberto | GitHub (ramo) | Victor 11:04 | não se aplica | fechar o PR #3 |
 | 2026-11-29 11:08 | PR #3 merge `9ee565d` docs: registros e propostas | main | Victor 11:06 ("Merge") | não se aplica | `git revert -m 1 9ee565d` |
+| 2026-11-29 12:17 | PR #4 `f02f46a` fix: teto do PDF e correções do navegador — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:16 | Control aprovou | fechar o PR #4 |
+| 2026-11-29 12:17 | PR #5 `3488be2` docs: README pt/en, MIT e Pages — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:16 | Control aprovou com ressalva (Firefox/Edge) | fechar o PR #5 |
