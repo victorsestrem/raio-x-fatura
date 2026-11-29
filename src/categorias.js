@@ -82,7 +82,7 @@
   function categorizar(transacoes, correcoes = {}) {
     return transacoes.map((t) => {
       const chave = chaveLoja(t.parcela ? t.parcela.loja : t.descricao);
-      let categoria = correcoes[chave];
+      let categoria = correcoes && Object.hasOwn(correcoes, chave) ? correcoes[chave] : null;
       let origem = categoria ? "correcao" : "dicionario";
       if (!categoria) categoria = categoriaDe(t.descricao);
       if (!categoria) { categoria = "Outros"; origem = "nenhuma"; }
@@ -111,16 +111,28 @@
 
   // Corrigir: guarda no navegador. Sem localStorage (aba anônima, Node), fica só na memória.
   const CHAVE_STORAGE = "raiox.correcoes.v1";
+  // Só aceita objeto simples { texto: categoria conhecida }; o resto (JSON estragado ou mexido) é ignorado.
   function lerCorrecoes(armazem) {
+    const limpas = Object.create(null);
+    let dados;
     try {
       const s = armazem && armazem.getItem(CHAVE_STORAGE);
-      return s ? JSON.parse(s) : {};
+      dados = s ? JSON.parse(s) : null;
     } catch (_) {
-      return {};
+      return limpas;
     }
+    if (!dados || typeof dados !== "object" || Array.isArray(dados)) return limpas;
+    const proto = Object.getPrototypeOf(dados);
+    if (proto !== Object.prototype && proto !== null) return limpas;
+    for (const chave of Object.keys(dados)) {
+      const valor = dados[chave];
+      if (chave === "__proto__" || typeof valor !== "string" || !CATEGORIAS.includes(valor)) continue;
+      limpas[chave] = valor;
+    }
+    return limpas;
   }
   function salvarCorrecao(armazem, correcoes, chave, categoria) {
-    const nova = Object.assign({}, correcoes);
+    const nova = Object.assign(Object.create(null), correcoes);
     if (categoria) nova[chave] = categoria;
     else delete nova[chave];
     try {

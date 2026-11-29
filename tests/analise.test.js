@@ -36,7 +36,7 @@ test("correção da pessoa vence o dicionário e fica guardada", () => {
   const [x] = C.categorizar([{ descricao: "PAG*JOSEMARIA 456", valor: 30, parcela: null }], C.lerCorrecoes(fake));
   assert.equal(x.categoria, "Alimentação");
   assert.equal(x.origemCategoria, "correcao");
-  assert.equal(C.lerCorrecoes({ getItem() { throw new Error("bloqueado"); } }).constructor, Object);
+  assert.equal(C.lerCorrecoes({ getItem() { throw new Error("bloqueado"); } }).constructor, undefined); // Object.create(null)
 });
 
 const d = { dia: 5, mes: 11, ano: 2026 };
