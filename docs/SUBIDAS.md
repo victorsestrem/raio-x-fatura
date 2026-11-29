@@ -10,3 +10,5 @@
 | 2026-11-29 11:08 | PR #3 merge `9ee565d` docs: registros e propostas | main | Victor 11:06 ("Merge") | não se aplica | `git revert -m 1 9ee565d` |
 | 2026-11-29 12:17 | PR #4 `f02f46a` fix: teto do PDF e correções do navegador — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:16 | Control aprovou | fechar o PR #4 |
 | 2026-11-29 12:17 | PR #5 `3488be2` docs: README pt/en, MIT e Pages — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:16 | Control aprovou com ressalva (Firefox/Edge) | fechar o PR #5 |
+| 2026-11-29 12:23 | PR #4 merge `9b754b9` fix: teto do PDF e correções do navegador | main | Victor 12:22 ("Merge") | Control aprovou | `git revert -m 1 9b754b9` |
+| 2026-11-29 12:23 | PR #5 merge `a919822` docs: README pt/en, MIT e Pages | main | Victor 12:22 ("Merge") | Control aprovou com ressalva | `git revert -m 1 a919822` |
