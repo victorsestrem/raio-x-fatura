@@ -97,7 +97,8 @@
       desenhar();
       status(`Pronto: ${paginas} página(s) lidas.`);
     } catch (e) {
-      if (e && e.name === "PasswordException") status("Sem a senha não dá para ler este PDF.", true);
+      if (e && e.name === "LimiteExcedido") status(e.message, true);
+      else if (e && e.name === "PasswordException") status("Sem a senha não dá para ler este PDF.", true);
       else if (e && /destroy|cancel/i.test(String(e.message))) status("Leitura cancelada.");
       else status("Não consegui ler este PDF. Ele pode estar danificado ou num formato que ainda não conheço.", true);
     } finally {

@@ -2,13 +2,15 @@
 
 _(vazia)_
 
-## [proposta] Limitar tamanho do arquivo e nº de páginas antes de ler o PDF
+## [feita] Limitar tamanho do arquivo e nº de páginas antes de ler o PDF
+- **Feita em:** 2026-11-29 · `df5705e`
 - **Notada em:** 2026-11-28 · origem: motor
 - **O que:** Em src/app.js:81 o arquivo inteiro vai para arrayBuffer sem teto de tamanho. Em src/leitor-pdf.js:37 o laço lê todas as `doc.numPages`, e `linhas.concat` (linha 40) copia o array a cada página. Rejeitar arquivos acima de cerca de 15 MB e PDFs com mais de cerca de 40 páginas, com mensagem clara. Trocar o `concat` por `push(...)` ou por um array acumulado.
 - **Por quê:** Hoje um PDF enorme ou malicioso trava a aba, porque o pdf.js roda no thread principal (fake worker). Uma fatura real tem poucas páginas. O limite evita travamento e uso excessivo de memória. O `concat` em laço também deixa de ser quadrático.
 - **Esforço:** P
 
-## [proposta] Validar correções do localStorage contra CATEGORIAS e usar mapa sem protótipo
+## [feita] Validar correções do localStorage contra CATEGORIAS e usar mapa sem protótipo
+- **Feita em:** 2026-11-29 · `63e85de`
 - **Notada em:** 2026-11-28 · origem: motor
 - **O que:** `lerCorrecoes` em src/categorias.js:114-121 devolve qualquer JSON do localStorage sem checar nada. `categorizar` (linha 85) lê `correcoes[chave]` e aceita qualquer valor como categoria. Filtrar para só aceitar objeto simples, com chaves string e valores presentes em `CATEGORIAS`. Montar o resultado em `Object.create(null)` e consultar com `Object.hasOwn`. Cobrir com teste em tests/.
 - **Por quê:** O localStorage é uma entrada não confiável: pode estar corrompido, vir de versão antiga ou ser adulterado por extensão. Um valor inválido vira categoria fantasma em `somarCategorias` (src/analise.js:43). Isso quebra as barras e o `percentualCategorizado`, e o `<select>` fica sem opção marcada. Um JSON que não seja objeto, como `[]` ou `"x"`, passa hoje pelo `JSON.parse`.
