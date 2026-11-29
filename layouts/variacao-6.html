@@ -26,7 +26,7 @@
     .lado .resumo { margin-top: auto; padding: 14px; border: 1px solid var(--linha-suave); border-radius: var(--raio-painel); background: var(--vela-1); }
     .lado .resumo .v { font: 600 20px var(--mono); margin-top: 4px; }
     .lado .resumo p.d { font-size: 11.5px; color: var(--fraca); margin-top: 2px; }
-    .lado .tranca { display: flex; align-items: center; gap: 8px; font: 11px var(--mono); color: var(--ok); padding: 0 8px; }
+    .lado .tranca { display: flex; align-items: center; gap: 8px; font: 11px var(--mono); color: var(--destaque); padding: 0 8px; }
     .mockup-aviso { text-align: left; }
     .conteudo { padding: 0 36px 56px; min-width: 0; }
     .topo { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; padding: 26px 0 18px; }
@@ -45,7 +45,7 @@
     .linha:first-child { border-top: 0; }
     .linha small { display: block; color: var(--fraca); font: 11px var(--mono); margin-top: 2px; }
     .linha .num { white-space: nowrap; text-align: right; }
-    .linha .verde { color: var(--ok); } .linha .verm { color: var(--perigo); }
+    .linha .destaque { color: var(--destaque); } .linha .verm { color: var(--perigo); }
     .linha .barra { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--vela-2); overflow: hidden; }
     .linha .barra i { display: block; height: 100%; background: var(--azul); }
     .rodape { margin-top: 24px; font-size: 12px; color: var(--fraca); }
@@ -104,13 +104,13 @@
       // Cada seção: id, título, contagem, texto de apoio, linhas [nome, detalhe, valor, classe do valor, parte 0–1 opcional]
       const secoes = [
         ["cortar", "Onde cortar", F.cortar.length, `até ${reais(totalCortar)} por ano`,
-          F.cortar.map((o) => [o.titulo, o.detalhe, `${reais(o.porAno)}/ano`, "verde"])],
+          F.cortar.map((o) => [o.titulo, o.detalhe, `${reais(o.porAno)}/ano`, "destaque"])],
         ["parcelas", "Parcelas", P.itens.length, `${reais(P.totalMes)} nesta fatura`,
           P.itens.map((i) => [i.loja, `${i.atual}/${i.total} · última em ${i.ultima}`, reais(i.valor), "", i.atual / i.total])],
         ["assinaturas", "Assinaturas", A.lista.length, `${reais(A.mensal)} por mês`,
           A.lista.map((s) => [s.nome, `${reais(s.anual)} por ano`, reais(s.mensal), ""])],
         ["categorias", "Para onde foi o dinheiro", F.categorias.length, `${F.categorizado}% categorizado`,
-          F.categorias.map((c) => [c.nome, pct(c.parte) + " da fatura", reais(c.total), "", c.parte])],
+          F.categorias.map((c) => [c.nome, pct(c.parte) + " da fatura", reais(c.total), "", c.parte, c.tom])],
         ["estranhas", "Cobranças estranhas", E.lista.length, `${reais(E.total)} para conferir`,
           E.lista.map((x) => [x.oque, `${x.data} · ${x.porque}`, reais(x.valor), "verm"])],
       ];
@@ -121,10 +121,10 @@
         const s = el("section", null, "sec"); s.id = id;
         const cab = el("div", null, "sec-cab"); cab.append(el("h2", titulo, "t-sec"), el("span", lead, "lead"));
         const t = el("div", null, "tabela-hq cartao-hq");
-        linhas.forEach(([nome, det, valor, cls, parte]) => {
+        linhas.forEach(([nome, det, valor, cls, parte, tom]) => {
           const l = el("div", null, "linha"); const n2 = el("span", nome); n2.appendChild(el("small", det));
           l.append(n2, el("span", valor, "num " + cls));
-          if (parte !== undefined) { const b = el("div", null, "barra"); const i = el("i"); i.style.width = pct(parte); b.appendChild(i); l.appendChild(b); }
+          if (parte !== undefined) { const b = el("div", null, "barra"); const i = el("i"); i.style.width = pct(parte); if (tom) i.style.background = tom; b.appendChild(i); l.appendChild(b); }
           t.appendChild(l);
         });
         s.append(cab, t); $("secoes").appendChild(s);

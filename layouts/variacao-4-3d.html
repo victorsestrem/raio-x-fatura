@@ -28,7 +28,7 @@
     .camada { position: absolute; inset: 0; border-radius: 12px; border: 1px solid rgba(96, 165, 250, 0.55);
       background: rgba(0, 102, 255, 0.10); transform: translateZ(calc(var(--i) * 26px));
       transition: transform .35s, background .35s, border-color .35s; padding: 12px; }
-    .camada .enche { height: 6px; border-radius: 3px; background: var(--azul); width: var(--p); margin-top: 6px; }
+    .camada .enche { height: 6px; border-radius: 3px; background: var(--tom, var(--azul)); width: var(--p); margin-top: 6px; }
     .camada .rot { font: 10px var(--mono); color: var(--suave); }
     .camada.base { background: var(--vela-1); border-color: var(--linha); }
     .camada.base .linhas i { display: block; height: 4px; margin: 8px 0; border-radius: 2px; background: var(--vela-3); }
@@ -67,13 +67,13 @@
     .cubo:not(.agora) .d, .cubo:not(.agora) .e { background: rgba(0, 71, 179, 0.55); }
     .cubo .m { position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%) translateZ(14px); font: 10px var(--mono); color: var(--fraca); white-space: nowrap; }
     .cubo.zero .f, .cubo.zero .d, .cubo.zero .e { background: transparent; }
-    .cubo.zero .t { background: rgba(34, 197, 94, 0.5); }
+    .cubo.zero .t { background: var(--azul-100); }
 
     /* ---------- Cartões que inclinam (onde cortar) ---------- */
     .ideias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; perspective: 900px; }
     .ideia { background: var(--elevada); border: 1px solid var(--linha-suave); border-radius: var(--raio-cartao); box-shadow: var(--sombra-cartao); padding: 16px;
       transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .2s; transform-style: preserve-3d; }
-    .ideia .ano { font: 600 22px var(--mono); color: var(--ok); letter-spacing: -0.02em; transform: translateZ(24px); }
+    .ideia .ano { font: 600 22px var(--mono); color: var(--destaque); letter-spacing: -0.02em; transform: translateZ(24px); }
     .ideia h3 { font-size: 15px; margin-top: 8px; transform: translateZ(14px); }
     .ideia p { color: var(--suave); font-size: 13px; margin-top: 6px; }
     .tres { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -174,7 +174,7 @@
       base.append(el("span", `FATURA · ${reais(F.total)}`, "rot"), ls); pilha.appendChild(base);
       const camadas = [];
       F.categorias.slice().reverse().forEach((c, k) => {
-        const d = el("div", null, "camada"); d.style.setProperty("--i", k + 1); d.style.setProperty("--p", pct(c.parte));
+        const d = el("div", null, "camada"); d.style.setProperty("--i", k + 1); d.style.setProperty("--p", pct(c.parte)); d.style.setProperty("--tom", c.tom);
         d.append(el("span", `${c.nome.toUpperCase()} · ${pct(c.parte)}`, "rot"), el("div", null, "enche"));
         pilha.appendChild(d); camadas[F.categorias.length - 1 - k] = d;
       });

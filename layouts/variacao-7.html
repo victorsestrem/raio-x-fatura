@@ -13,7 +13,7 @@
     .topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .topo .marca { display: flex; align-items: center; gap: 10px; font-weight: 600; }
     .topo .acoes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .tranca { display: inline-flex; align-items: center; gap: 8px; font: 11px var(--mono); color: var(--ok); }
+    .tranca { display: inline-flex; align-items: center; gap: 8px; font: 11px var(--mono); color: var(--destaque); }
     .heroi { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; margin-top: 20px; }
     .bloco { border-radius: var(--raio-cartao); padding: 26px; min-width: 0; }
     .total .v { font: 600 clamp(36px, 6vw, 56px)/1.05 var(--mono); letter-spacing: -0.04em; margin: 10px 0 8px; }
@@ -94,7 +94,7 @@
       <section class="cartao-hq"><div class="cab"><h2 class="t-sec">Parcelas</h2><span class="selo azul" id="np"></span></div><ul class="l" id="parcelas"></ul></section>
       <section class="cartao-hq"><div class="cab"><h2 class="t-sec">Para onde foi o dinheiro</h2></div><div id="cats"></div></section>
       <section class="cartao-hq">
-        <div class="cab"><h2 class="t-sec">Assinaturas</h2><span class="selo atencao">revisar</span></div><ul class="l" id="ass"></ul>
+        <div class="cab"><h2 class="t-sec">Assinaturas</h2><span class="selo azul">revisar</span></div><ul class="l" id="ass"></ul>
         <div class="cab" style="margin-top:18px"><h2 class="t-sec">Cobranças estranhas</h2><span class="selo perigo">conferir</span></div><ul class="l estranhas" id="est"></ul>
       </section>
     </div>
@@ -131,7 +131,7 @@
       $("np").textContent = `${P.itens.length} compras`;
       linhas($("parcelas"), P.itens.map((i) => [i.loja, reais(i.valor), `${i.atual}/${i.total} · última em ${i.ultima}`]));
       F.categorias.forEach((c) => {
-        const d = el("div", null, "cat"); const tr = el("div", null, "tr"); const i = el("i"); i.style.width = pct(c.parte); tr.appendChild(i);
+        const d = el("div", null, "cat"); const tr = el("div", null, "tr"); const i = el("i"); i.style.width = pct(c.parte); i.style.background = c.tom; tr.appendChild(i);
         d.append(el("span", c.nome), el("span", `${reais(c.total)} · ${pct(c.parte)}`, "num"), tr); $("cats").appendChild(d);
       });
       linhas($("ass"), A.lista.map((s) => [s.nome, reais(s.mensal), `${reais(s.anual)} por ano`]));

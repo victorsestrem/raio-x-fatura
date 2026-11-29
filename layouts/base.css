@@ -14,10 +14,16 @@
   --azul-hover: #1A75FF;
   --azul-claro: #0057D9;   /* azul de texto no claro: 6,2:1 */
   --link: #0057D9;
-  --ok: #15803D;           /* 5,0:1 */
+  --destaque: #0052CC;     /* azul-600, 6,6:1 — economia, alívio, "seguro" */
   --atencao: #A16207;      /* 4,9:1 */
   --perigo: #B91C1C;       /* 6,5:1 */
-  --ok-ponto: #22C55E;
+  --ponto: #0066FF;
+  /* escala de azul da SLabs (igual nos dois temas) */
+  --azul-50: #E6F0FF; --azul-100: #B3D1FF; --azul-300: #60A5FA; --azul-400: #3385FF;
+  --azul-500: #0066FF; --azul-600: #0052CC; --azul-700: #003D99;
+  /* tons para categorias, do mais forte ao mais leve */
+  --tom-0: #003D99; --tom-1: #0052CC; --tom-2: #0066FF; --tom-3: #1A75FF; --tom-4: #3385FF;
+  --tom-5: #4D94FF; --tom-6: #60A5FA; --tom-7: #8AB8FF; --tom-8: #B3D1FF;
   --linha: rgba(15, 23, 42, 0.14);
   --linha-suave: rgba(15, 23, 42, 0.09);
   --vela-1: rgba(15, 23, 42, 0.025);  /* véus: fundo de hover, trilho, faixa apagada */
@@ -44,10 +50,10 @@
   --azul-hover: #1A75FF;
   --azul-claro: #60A5FA;
   --link: #3385FF;
-  --ok: #22C55E;
+  --destaque: #60A5FA;
   --atencao: #EAB308;
   --perigo: #EF4444;
-  --ok-ponto: #22C55E;
+  --ponto: #3385FF;
   --linha: rgba(255, 255, 255, 0.10);
   --linha-suave: rgba(255, 255, 255, 0.07);
   --vela-1: rgba(255, 255, 255, 0.02);
@@ -62,7 +68,7 @@
     --fundo: #050505; --cartao: #0A0A0A; --elevada: #0A0A0F; --campo: #0D0D0D;
     --tinta: #E5E7EB; --suave: #9CA3AF; --fraca: #8A93A3;
     --azul-claro: #60A5FA; --link: #3385FF;
-    --ok: #22C55E; --atencao: #EAB308; --perigo: #EF4444;
+    --destaque: #60A5FA; --atencao: #EAB308; --perigo: #EF4444; --ponto: #3385FF;
     --linha: rgba(255, 255, 255, 0.10); --linha-suave: rgba(255, 255, 255, 0.07);
     --vela-1: rgba(255, 255, 255, 0.02); --vela-2: rgba(255, 255, 255, 0.05);
     --vela-3: rgba(255, 255, 255, 0.10); --vela-4: rgba(255, 255, 255, 0.18);
@@ -102,13 +108,12 @@ a:hover { text-decoration: underline; }
   text-transform: uppercase; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--linha-suave);
   color: var(--fraca); white-space: nowrap;
 }
-.selo.ok { color: var(--ok); border-color: rgba(34, 197, 94, .3); background: rgba(34, 197, 94, .1); }
 .selo.atencao { color: var(--atencao); border-color: rgba(234, 179, 8, .35); background: rgba(234, 179, 8, .1); }
 .selo.perigo { color: var(--perigo); border-color: rgba(239, 68, 68, .3); background: rgba(239, 68, 68, .1); }
 .selo.azul { color: var(--azul-claro); border-color: rgba(0, 102, 255, .4); background: rgba(0, 102, 255, .1); }
 
 /* bolinha de estado com halo de 3px, como no HQ */
-.ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--ok-ponto); box-shadow: 0 0 0 3px rgba(34, 197, 94, .14); }
+.ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--ponto); box-shadow: 0 0 0 3px rgba(0, 102, 255, .18); }
 .ponto.azul { background: var(--azul); box-shadow: 0 0 0 3px rgba(0, 102, 255, .18); }
 .ponto.atencao { background: #EAB308; box-shadow: 0 0 0 3px rgba(234, 179, 8, .14); }
 .ponto.perigo { background: #EF4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, .12); }
@@ -131,10 +136,10 @@ a:hover { text-decoration: underline; }
 
 .privacidade {
   display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px;
-  border: 1px solid rgba(34, 197, 94, 0.3); background: rgba(34, 197, 94, 0.06); font-size: 14px;
+  border: 1px solid rgba(0, 102, 255, 0.3); background: rgba(0, 102, 255, 0.06); font-size: 14px;
 }
 .privacidade .ponto { margin-top: 7px; }
-.privacidade b { color: var(--ok); font-weight: 600; }
+.privacidade b { color: var(--destaque); font-weight: 600; }
 .zona {
   display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
   padding: 28px 16px; border: 1.5px dashed var(--linha); border-radius: var(--raio-painel); background: var(--cartao);
@@ -156,7 +161,7 @@ a:hover { text-decoration: underline; }
 .sempre-escuro {
   --fundo: #050505; --cartao: #0A0A0A; --elevada: #0A0A0F; --campo: #0D0D0D;
   --tinta: #E5E7EB; --suave: #9CA3AF; --fraca: #8A93A3;
-  --azul-claro: #60A5FA; --link: #3385FF; --ok: #22C55E; --atencao: #EAB308; --perigo: #EF4444;
+  --azul-claro: #60A5FA; --link: #3385FF; --destaque: #60A5FA; --atencao: #EAB308; --perigo: #EF4444; --ponto: #3385FF;
   --linha: rgba(255, 255, 255, 0.10); --linha-suave: rgba(255, 255, 255, 0.07);
   --vela-1: rgba(255, 255, 255, 0.02); --vela-2: rgba(255, 255, 255, 0.05);
   --vela-3: rgba(255, 255, 255, 0.10); --vela-4: rgba(255, 255, 255, 0.18);
@@ -168,7 +173,7 @@ a:hover { text-decoration: underline; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema]) .sempre-escuro { --fundo: #000000; } }
 .sempre-azul {
   --tinta: #FFFFFF; --suave: rgba(255, 255, 255, 0.96); --fraca: rgba(255, 255, 255, 0.95); /* ≥ 4,5:1 sobre #0066FF */
-  --azul-claro: #FFFFFF; --link: #FFFFFF; --ok: #FFFFFF;
+  --azul-claro: #FFFFFF; --link: #FFFFFF; --destaque: #FFFFFF;
   --linha: rgba(255, 255, 255, 0.28); --linha-suave: rgba(255, 255, 255, 0.2);
   --vela-1: rgba(255, 255, 255, 0.08); --vela-2: rgba(255, 255, 255, 0.14);
   background: var(--azul); color: var(--tinta);

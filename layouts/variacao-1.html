@@ -33,7 +33,7 @@
     ol.cortar .t { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600; }
     ol.cortar .t::before { content: counter(c, decimal-leading-zero); font: 11px var(--mono); color: var(--fraca); margin-right: 8px; padding-top: 3px; }
     ol.cortar .t span:first-child { flex: 1; }
-    ol.cortar .ano { font: 600 13px var(--mono); color: var(--ok); white-space: nowrap; }
+    ol.cortar .ano { font: 600 13px var(--mono); color: var(--destaque); white-space: nowrap; }
     ol.cortar p { font-size: 13px; color: var(--suave); margin-top: 4px; }
     .curva { display: flex; align-items: flex-end; gap: 6px; height: 140px; padding-top: 8px; border-bottom: 1px solid var(--linha); }
     .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
@@ -51,7 +51,7 @@
     .trilho i { display: block; height: 100%; background: var(--azul); border-radius: 4px; }
     .barra .num { font-size: 12px; text-align: right; color: var(--suave); }
     .est li .l-valor { color: var(--perigo); }
-    .avisos { margin-top: 14px; font-size: 13px; color: var(--atencao); }
+    .avisos { margin-top: 14px; font-size: 13px; color: var(--fraca); }
     .rodape { margin-top: 28px; font-size: 12px; color: var(--fraca); text-align: center; }
     @media (max-width: 960px) {
       .kpis { grid-template-columns: repeat(2, 1fr); }
@@ -98,7 +98,7 @@
     <section class="kpis" id="kpis" aria-label="Resumo"></section>
 
     <div class="grade">
-      <section class="card c-cortar"><h2>Onde cortar <span class="selo ok">economia</span></h2>
+      <section class="card c-cortar"><h2>Onde cortar <span class="selo azul">economia</span></h2>
         <p class="lead">O que mais pesa e dá para mexer.</p><ol class="cortar" id="cortar"></ol></section>
       <section class="card c-parcelas"><h2>Parcelas <span class="selo" id="np"></span></h2>
         <p class="lead" id="parc-lead"></p>
@@ -107,7 +107,7 @@
         <ul class="l" id="parcelas"></ul></section>
       <section class="card c-cat"><h2>Para onde foi o dinheiro</h2>
         <p class="lead" id="cat-lead"></p><div id="barras"></div></section>
-      <section class="card c-ass"><h2>Assinaturas <span class="selo atencao">revisar</span></h2>
+      <section class="card c-ass"><h2>Assinaturas <span class="selo azul">revisar</span></h2>
         <p class="lead" id="ass-lead"></p><ul class="l" id="assinaturas"></ul></section>
       <section class="card c-est"><h2>Cobranças estranhas <span class="selo perigo">conferir</span></h2>
         <p class="lead" id="est-lead"></p><ul class="l est" id="estranhas"></ul></section>
@@ -150,7 +150,7 @@
       $("cat-lead").textContent = `${F.categorizado}% do valor categorizado.`;
       F.categorias.forEach((c) => {
         const b = el("div", null, "barra"); const tr = el("div", null, "trilho"); const i = el("i");
-        i.style.width = pct(c.parte); tr.appendChild(i);
+        i.style.width = pct(c.parte); i.style.background = c.tom; tr.appendChild(i);
         b.append(el("span", c.nome), tr, el("span", reais(c.total).replace("R$", "").trim(), "num"));
         b.title = `${c.nome}: ${reais(c.total)} · ${pct(c.parte)}`; $("barras").appendChild(b);
       });

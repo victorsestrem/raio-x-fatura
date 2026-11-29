@@ -73,7 +73,8 @@
       ],
     },
   };
-  FATURA.categorias.forEach((c) => { c.parte = c.total / FATURA.total; });
+  // Cada categoria ganha um tom da escala de azul (base.css: --tom-0 é o mais forte).
+  FATURA.categorias.forEach((c, i) => { c.parte = c.total / FATURA.total; c.tom = `var(--tom-${i})`; });
   FATURA.assinaturas.lista.forEach((s) => { s.anual = Math.round(s.mensal * 1200) / 100; });
 
   const fmt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });

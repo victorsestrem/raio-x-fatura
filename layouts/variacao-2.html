@@ -33,7 +33,7 @@
     .cap > p strong { color: var(--tinta); font-weight: 600; }
     .ideia { margin-top: 18px; padding-left: 16px; border-left: 2px solid var(--azul); }
     .ideia h3 { font-size: 17px; }
-    .ideia .ano { font: 600 14px var(--mono); color: var(--ok); margin-top: 2px; }
+    .ideia .ano { font: 600 14px var(--mono); color: var(--destaque); margin-top: 2px; }
     .ideia p { color: var(--suave); font-size: 15px; margin-top: 4px; }
     ul.l { list-style: none; margin: 16px 0 0; padding: 0; }
     ul.l li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-bottom: 1px dotted var(--linha); font-size: 15px; }
@@ -42,12 +42,9 @@
     .alivio { margin: 16px 0 0; padding: 0; list-style: none; }
     .alivio li { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; padding: 8px 0; font-size: 15px; color: var(--suave); }
     .alivio .mes { font: 12px var(--mono); color: var(--fraca); padding-top: 3px; }
-    .alivio .menos { font: 13px var(--mono); color: var(--ok); white-space: nowrap; }
+    .alivio .menos { font: 13px var(--mono); color: var(--destaque); white-space: nowrap; }
     .faixa { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin-top: 18px; gap: 2px; }
     .faixa i { display: block; background: var(--azul); }
-    .faixa i:nth-child(2) { background: #3385FF; } .faixa i:nth-child(3) { background: #60A5FA; }
-    .faixa i:nth-child(n+4) { background: var(--vela-4); }
-    .faixa i:nth-child(n+6) { background: var(--vela-3); }
     .citacao { margin-top: 18px; font-size: 14px; color: var(--fraca); font-style: italic; }
     .estranha .l-valor { color: var(--perigo); }
     .fim { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--linha); font-size: 13px; color: var(--fraca); }
@@ -148,7 +145,7 @@
       linhas($("lista-ass"), A.lista.map((s) => [s.nome, reais(s.mensal), `${reais(s.anual)} por ano`]));
       const [c1, c2] = F.categorias;
       $("cat-texto").append("A maior fatia foi ", el("strong", `${c1.nome.toLowerCase()} (${pct(c1.parte)})`), ", seguida de ", el("strong", `${c2.nome.toLowerCase()} (${pct(c2.parte)})`), ".");
-      F.categorias.forEach((c) => { const i = el("i"); i.style.width = pct(c.parte); i.title = c.nome; $("faixa").appendChild(i); });
+      F.categorias.forEach((c) => { const i = el("i"); i.style.width = pct(c.parte); i.style.background = c.tom; i.title = c.nome; $("faixa").appendChild(i); });
       linhas($("lista-cat"), F.categorias.map((c) => [c.nome, reais(c.total), pct(c.parte)]));
       $("est-texto").append(`${F.estranhas.lista.length} itens para conferir, somando `, el("strong", reais(F.estranhas.total)), ".");
       linhas($("lista-est"), F.estranhas.lista.map((x) => [x.oque, reais(x.valor), `${x.data} · ${x.porque}`]));

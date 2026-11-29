@@ -16,7 +16,7 @@
     .marca { display: flex; align-items: center; gap: 10px; }
     .marca b { font-weight: 600; letter-spacing: -0.01em; }
     .acoes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .tranca { display: inline-flex; align-items: center; gap: 8px; font: 11px var(--mono); color: var(--ok); }
+    .tranca { display: inline-flex; align-items: center; gap: 8px; font: 11px var(--mono); color: var(--destaque); }
     .titulo { padding: 28px 0 22px; }
     .titulo h1 { font-size: clamp(24px, 4vw, 32px); margin-top: 6px; }
     .numeros { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--linha-suave); }
@@ -36,7 +36,7 @@
     ol.cortar li { display: grid; grid-template-columns: 28px 1fr auto; gap: 4px 10px; padding: 12px 0; border-top: 1px solid var(--linha-suave); }
     ol.cortar .n { font: 11px var(--mono); color: var(--fraca); padding-top: 3px; }
     ol.cortar b { font-size: 14px; font-weight: 600; }
-    ol.cortar .ano { font: 600 13px var(--mono); color: var(--ok); white-space: nowrap; }
+    ol.cortar .ano { font: 600 13px var(--mono); color: var(--destaque); white-space: nowrap; }
     ol.cortar p { grid-column: 2 / -1; font-size: 13px; color: var(--suave); }
     .mes { display: grid; grid-template-columns: 52px 1fr 72px; align-items: center; gap: 10px; font-size: 12px; padding: 4px 0; }
     .mes.cat { grid-template-columns: 96px 1fr 44px; }
@@ -86,7 +86,7 @@
     <label class="zona"><strong>Arraste aqui outro PDF de fatura</strong><span class="suave">ou clique para escolher</span>
       <small>Nubank · Inter · Itaú · Bradesco · C6</small></label>
     <div class="grade">
-      <section class="cartao-hq"><div class="cab"><h2 class="t-sec">Onde cortar</h2><span class="selo ok">economia</span></div>
+      <section class="cartao-hq"><div class="cab"><h2 class="t-sec">Onde cortar</h2><span class="selo azul">economia</span></div>
         <p class="lead" id="cortar-lead"></p><ol class="cortar" id="cortar"></ol></section>
       <section class="cartao-hq"><div class="cab"><h2 class="t-sec">Parcelas por fatura</h2><span class="selo azul" id="np"></span></div>
         <p class="lead" id="parc-lead"></p><div id="curva" aria-label="Quanto de parcela entra em cada fatura"></div></section>
@@ -94,7 +94,7 @@
         <ul class="l duas-l" id="parcelas"></ul></section>
       <section class="cartao-hq"><div class="cab"><h2 class="t-sec">Para onde foi o dinheiro</h2></div>
         <p class="lead" id="cat-lead"></p><div id="cats"></div></section>
-      <section class="cartao-hq"><div class="cab"><h2 class="t-sec">Assinaturas</h2><span class="selo atencao">revisar</span></div>
+      <section class="cartao-hq"><div class="cab"><h2 class="t-sec">Assinaturas</h2><span class="selo azul">revisar</span></div>
         <p class="lead" id="ass-lead"></p><ul class="l" id="ass"></ul>
         <div class="cab" style="margin-top:20px"><h2 class="t-sec">Cobranças estranhas</h2><span class="selo perigo">conferir</span></div>
         <p class="lead" id="est-lead"></p><ul class="l estranhas" id="est"></ul></section>
@@ -135,7 +135,7 @@
       $("cat-lead").textContent = `${F.categorizado}% do valor categorizado.`;
       F.categorias.forEach((c) => {
         const m = el("div", null, "mes cat"); const t = el("div", null, "trilho"); const i = el("i");
-        i.style.width = pct(c.parte); t.appendChild(i);
+        i.style.width = pct(c.parte); i.style.background = c.tom; t.appendChild(i);
         m.append(el("span", c.nome, ""), t, el("span", pct(c.parte), "num")); m.title = reais(c.total); $("cats").appendChild(m);
       });
       $("ass-lead").textContent = `${reais(F.assinaturas.mensal)} por mês.`;
