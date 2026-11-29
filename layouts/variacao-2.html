@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'">
+  <title>Raio-X · Variação 2 · Relatório</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="base.css">
+  <style>
+    .coluna { max-width: 680px; margin: 0 auto; padding: 40px 20px 64px; }
+    .capa { padding-bottom: 28px; border-bottom: 1px solid var(--linha); margin-bottom: 8px; }
+    .capa h1 { font-size: clamp(30px, 6vw, 42px); line-height: 1.1; margin: 10px 0 12px; }
+    .capa .sub { color: var(--suave); font-size: 17px; }
+    .capa .zona { margin-top: 24px; padding: 20px 16px; }
+    .capa .privacidade { margin-top: 10px; }
+    .manchete { padding: 32px 0 8px; }
+    .manchete p.grande { font-size: clamp(21px, 4.4vw, 27px); line-height: 1.35; letter-spacing: -0.015em; }
+    .manchete .num { color: var(--tinta); font-weight: 600; }
+    .manchete .azul { color: var(--azul-claro); }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; font: 12px var(--mono); color: var(--fraca); }
+    .sumario { margin: 24px 0 8px; padding: 14px 16px; border: 1px solid var(--linha-suave); border-radius: 10px; background: var(--cartao); }
+    .sumario ol { margin: 8px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+    .sumario a { color: var(--suave); text-decoration: none; font-size: 14px; }
+    .sumario a:hover { color: var(--tinta); }
+    .sumario a span { font: 11px var(--mono); color: var(--fraca); margin-right: 6px; }
+    section.cap { padding: 36px 0 8px; border-top: 1px solid var(--linha-suave); margin-top: 28px; }
+    .cap-num { font: 12px var(--mono); color: var(--azul-claro); }
+    .cap h2 { font-size: 22px; margin: 4px 0 10px; }
+    .cap > p { color: var(--suave); font-size: 16px; }
+    .cap > p strong { color: var(--tinta); font-weight: 600; }
+    .ideia { margin-top: 18px; padding-left: 16px; border-left: 2px solid var(--azul); }
+    .ideia h3 { font-size: 17px; }
+    .ideia .ano { font: 600 14px var(--mono); color: var(--ok); margin-top: 2px; }
+    .ideia p { color: var(--suave); font-size: 15px; margin-top: 4px; }
+    ul.l { list-style: none; margin: 16px 0 0; padding: 0; }
+    ul.l li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-bottom: 1px dotted var(--linha); font-size: 15px; }
+    ul.l small { display: block; font: 12px var(--mono); color: var(--fraca); margin-top: 2px; }
+    .l-valor { white-space: nowrap; }
+    .alivio { margin: 16px 0 0; padding: 0; list-style: none; }
+    .alivio li { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; padding: 8px 0; font-size: 15px; color: var(--suave); }
+    .alivio .mes { font: 12px var(--mono); color: var(--fraca); padding-top: 3px; }
+    .alivio .menos { font: 13px var(--mono); color: var(--ok); white-space: nowrap; }
+    .faixa { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin-top: 18px; gap: 2px; }
+    .faixa i { display: block; background: var(--azul); }
+    .faixa i:nth-child(2) { background: #3385FF; } .faixa i:nth-child(3) { background: #60A5FA; }
+    .faixa i:nth-child(n+4) { background: rgba(255,255,255,.18); }
+    .faixa i:nth-child(n+6) { background: rgba(255,255,255,.10); }
+    .citacao { margin-top: 18px; font-size: 14px; color: var(--fraca); font-style: italic; }
+    .estranha .l-valor { color: var(--perigo); }
+    .fim { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--linha); font-size: 13px; color: var(--fraca); }
+    .fim .botao { margin-top: 14px; }
+    @media (max-width: 480px) {
+      .coluna { padding: 28px 16px 48px; }
+      .sumario ol { grid-template-columns: 1fr; }
+      .alivio li { grid-template-columns: 56px 1fr; }
+      .alivio .menos { grid-column: 2; }
+    }
+  </style>
+</head>
+<body>
+  <p class="mockup-aviso">Mockup · Variação 2 · Relatório em coluna única · fatura inventada · <a href="index.html">ver as 4</a></p>
+  <article class="coluna">
+    <header class="capa">
+      <p class="sobre">Raio-X da Fatura</p>
+      <h1>O que a sua fatura diz, em linguagem de gente.</h1>
+      <p class="sub">Parcelas, assinaturas, para onde foi o dinheiro e onde cortar.</p>
+      <label class="zona"><strong>Arraste aqui o PDF da fatura</strong>
+        <span class="suave">ou clique para escolher</span><small>Nubank · Inter · Itaú · Bradesco · C6</small></label>
+      <p class="privacidade" role="note"><span><b>Sua fatura não sai deste navegador.</b>
+        <span class="suave"> Não tem servidor, cadastro nem rastreador.</span></span></p>
+    </header>
+
+    <div class="manchete">
+      <p class="sobre" id="data-relatorio"></p>
+      <p class="grande" id="manchete"></p>
+      <div class="meta" id="meta"></div>
+    </div>
+
+    <nav class="sumario" aria-label="Neste relatório">
+      <p class="sobre">Neste relatório</p>
+      <ol>
+        <li><a href="#cortar"><span>01</span>Onde cortar</a></li>
+        <li><a href="#parcelas"><span>02</span>Parcelas</a></li>
+        <li><a href="#assinaturas"><span>03</span>Assinaturas</a></li>
+        <li><a href="#categorias"><span>04</span>Para onde foi o dinheiro</a></li>
+        <li><a href="#estranhas"><span>05</span>Cobranças estranhas</a></li>
+      </ol>
+    </nav>
+
+    <section class="cap" id="cortar"><p class="cap-num">01</p><h2>Onde cortar</h2>
+      <p>Três ideias, da que mais devolve para a que menos devolve.</p><div id="ideias"></div></section>
+
+    <section class="cap" id="parcelas"><p class="cap-num">02</p><h2>Parcelas</h2>
+      <p id="parc-texto"></p>
+      <ul class="alivio" id="alivio" aria-label="Quando a fatura fica mais leve"></ul>
+      <ul class="l" id="lista-parcelas"></ul></section>
+
+    <section class="cap" id="assinaturas"><p class="cap-num">03</p><h2>Assinaturas</h2>
+      <p id="ass-texto"></p><ul class="l" id="lista-ass"></ul></section>
+
+    <section class="cap" id="categorias"><p class="cap-num">04</p><h2>Para onde foi o dinheiro</h2>
+      <p id="cat-texto"></p>
+      <div class="faixa" id="faixa" aria-hidden="true"></div>
+      <ul class="l" id="lista-cat"></ul></section>
+
+    <section class="cap" id="estranhas"><p class="cap-num">05</p><h2>Cobranças estranhas</h2>
+      <p id="est-texto"></p><ul class="l estranha" id="lista-est"></ul>
+      <p class="citacao" id="avisos"></p></section>
+
+    <footer class="fim">
+      <p>A leitura é feita por regras escritas para cada banco. Se algo não bateu, o banco pode ter
+        mudado o formato da fatura. Confira sempre com o PDF.</p>
+      <button class="botao sec" type="button">Ler outra fatura</button>
+    </footer>
+  </article>
+
+  <script src="dados-exemplo.js"></script>
+  <script>
+    (function () {
+      const { FATURA: F, reais, pct, el, $, linhas } = Exemplo;
+      const P = F.parcelas, A = F.assinaturas;
+      const totalCortar = F.cortar.reduce((s, c) => s + c.porAno, 0);
+      $("data-relatorio").textContent = `Fatura de ${F.mesFatura} · ${F.banco}`;
+      // Manchete montada por partes (textContent), destacando os números.
+      const m = $("manchete");
+      const partes = [["Você gastou "], [reais(F.total), "num"], [" nesta fatura. "], [pct(P.totalMes / F.total), "num"],
+        [" disso são parcelas de compras antigas. Com três ajustes, dá para guardar até "], [reais(totalCortar), "num azul"], [" em um ano."]];
+      partes.forEach(([t, c]) => m.appendChild(c ? el("span", t, c) : document.createTextNode(t)));
+      [`vence ${F.vencimento}`, `${F.compras} compras`, `${F.pagamentos} pagamentos e créditos`, `${F.categorizado}% categorizado`]
+        .forEach((t) => $("meta").appendChild(el("span", t)));
+      F.cortar.forEach((o) => {
+        const d = el("div", null, "ideia");
+        d.append(el("h3", o.titulo), el("p", `até ${reais(o.porAno)} por ano`, "ano"), el("p", o.detalhe));
+        $("ideias").appendChild(d);
+      });
+      const pt = $("parc-texto");
+      pt.append("São ", el("strong", `${P.itens.length} compras parceladas`), `: ${reais(P.totalMes)} nesta fatura e `,
+        el("strong", reais(P.totalFalta)), " ainda por pagar. A fatura vai ficando mais leve assim:");
+      P.alivio.forEach((a) => {
+        const li = el("li"); li.append(el("span", a.mes, "mes"), el("span", `${a.oque[0].toUpperCase()}${a.oque.slice(1)}.`), el("span", `−${reais(a.menos)}`, "menos"));
+        $("alivio").appendChild(li);
+      });
+      linhas($("lista-parcelas"), P.itens.map((i) => [i.loja, reais(i.valor), `parcela ${i.atual} de ${i.total} · última em ${i.ultima} · ${i.falta ? `falta ${reais(i.falta)}` : "é a última parcela"}`]));
+      $("ass-texto").append("Achei ", el("strong", `${A.lista.length} assinaturas`), `. Juntas, custam ${reais(A.mensal)} por mês, ou `, el("strong", `${reais(A.anual)} por ano`), ".");
+      linhas($("lista-ass"), A.lista.map((s) => [s.nome, reais(s.mensal), `${reais(s.anual)} por ano`]));
+      const [c1, c2] = F.categorias;
+      $("cat-texto").append("A maior fatia foi ", el("strong", `${c1.nome.toLowerCase()} (${pct(c1.parte)})`), ", seguida de ", el("strong", `${c2.nome.toLowerCase()} (${pct(c2.parte)})`), ".");
+      F.categorias.forEach((c) => { const i = el("i"); i.style.width = pct(c.parte); i.title = c.nome; $("faixa").appendChild(i); });
+      linhas($("lista-cat"), F.categorias.map((c) => [c.nome, reais(c.total), pct(c.parte)]));
+      $("est-texto").append(`${F.estranhas.lista.length} itens para conferir, somando `, el("strong", reais(F.estranhas.total)), ".");
+      linhas($("lista-est"), F.estranhas.lista.map((x) => [x.oque, reais(x.valor), `${x.data} · ${x.porque}`]));
+      $("avisos").textContent = F.avisos.join(" ");
+    })();
+  </script>
+</body>
+</html>

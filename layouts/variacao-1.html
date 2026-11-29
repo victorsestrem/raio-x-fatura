@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'">
+  <title>Raio-X · Variação 1 · Painel</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="base.css">
+  <style>
+    .pagina { max-width: 1180px; margin: 0 auto; padding: 28px 36px 48px; }
+    .topo { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .topo h1 { font-size: 24px; }
+    .topo .sub { color: var(--suave); font-size: 14px; margin-top: 2px; }
+    .entrada { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 20px; }
+    .entrada .privacidade { flex-direction: column; justify-content: center; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+    .kpi { background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: 16px; padding: 16px; }
+    .kpi .v { font: 600 24px/1.2 var(--mono); margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi .d { font-size: 12px; color: var(--fraca); margin-top: 4px; }
+    .kpi.destaque { border-color: rgba(0, 102, 255, 0.45); background: rgba(0, 102, 255, 0.06); }
+    .kpi.destaque .v { color: var(--azul-claro); }
+    .grade { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+    .card { background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: 16px; padding: 18px; min-width: 0; }
+    .card h2 { font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .card .lead { font-size: 13px; color: var(--suave); margin-bottom: 12px; }
+    .c-cortar { grid-column: span 5; } .c-parcelas { grid-column: span 7; }
+    .c-cat { grid-column: span 5; } .c-ass { grid-column: span 4; } .c-est { grid-column: span 3; }
+    ol.cortar { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: c; }
+    ol.cortar li { padding: 12px; border: 1px solid var(--linha-suave); border-radius: 10px; background: rgba(255,255,255,.02); counter-increment: c; }
+    ol.cortar .t { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600; }
+    ol.cortar .t::before { content: counter(c, decimal-leading-zero); font: 11px var(--mono); color: var(--fraca); margin-right: 8px; padding-top: 3px; }
+    ol.cortar .t span:first-child { flex: 1; }
+    ol.cortar .ano { font: 600 13px var(--mono); color: var(--ok); white-space: nowrap; }
+    ol.cortar p { font-size: 13px; color: var(--suave); margin-top: 4px; }
+    .curva { display: flex; align-items: flex-end; gap: 6px; height: 140px; padding-top: 8px; border-bottom: 1px solid var(--linha); }
+    .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+    .col .b { width: 100%; max-width: 38px; background: var(--azul); border-radius: 6px 6px 2px 2px; min-height: 2px; }
+    .col:not(:first-child) .b { background: rgba(0, 102, 255, 0.45); }
+    .col .vv { font: 10px var(--mono); color: var(--fraca); }
+    .meses { display: flex; gap: 6px; margin-top: 6px; }
+    .meses span { flex: 1; text-align: center; font: 10px var(--mono); color: var(--fraca); }
+    ul.l { list-style: none; margin: 12px 0 0; padding: 0; }
+    ul.l li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--linha-suave); font-size: 13px; }
+    ul.l small { display: block; color: var(--fraca); font: 11px var(--mono); }
+    .l-valor { white-space: nowrap; }
+    .barra { display: grid; grid-template-columns: 92px 1fr 64px; align-items: center; gap: 10px; font-size: 13px; padding: 5px 0; }
+    .trilho { height: 8px; border-radius: 4px; background: rgba(255,255,255,.05); overflow: hidden; }
+    .trilho i { display: block; height: 100%; background: var(--azul); border-radius: 4px; }
+    .barra .num { font-size: 12px; text-align: right; color: var(--suave); }
+    .est li .l-valor { color: var(--perigo); }
+    .avisos { margin-top: 14px; font-size: 13px; color: var(--atencao); }
+    .rodape { margin-top: 28px; font-size: 12px; color: var(--fraca); text-align: center; }
+    @media (max-width: 960px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .grade > * { grid-column: span 12 !important; }
+      .c-ass, .c-est { grid-column: span 6 !important; }
+    }
+    @media (max-width: 640px) {
+      .pagina { padding: 20px 16px 40px; }
+      .entrada { grid-template-columns: 1fr; }
+      .c-ass, .c-est { grid-column: span 12 !important; }
+      .kpi .v { font-size: 19px; }
+      .col .vv { display: none; }
+      ol.cortar .t { display: block; }
+      ol.cortar .t span { display: block; }
+      ol.cortar .ano { margin-top: 2px; }
+      .meses, .curva { gap: 3px; }
+      .meses span { font-size: 8px; letter-spacing: -0.03em; }
+      .barra { grid-template-columns: 80px 1fr 56px; }
+    }
+  </style>
+</head>
+<body>
+  <p class="mockup-aviso">Mockup · Variação 1 · Painel em cartões · fatura inventada · <a href="index.html">ver as 4</a></p>
+  <div class="pagina">
+    <header class="topo">
+      <div>
+        <p class="sobre">Raio-X da Fatura · grátis e de código aberto</p>
+        <h1>Sua fatura, aberta em cartões</h1>
+        <p class="sub">Parcelas, assinaturas, para onde foi o dinheiro e onde cortar.</p>
+      </div>
+      <button class="botao sec" type="button">Ler outra fatura</button>
+    </header>
+
+    <section class="entrada" aria-label="Enviar fatura">
+      <label class="zona">
+        <strong>Arraste aqui o PDF da fatura do cartão</strong>
+        <span class="suave">ou clique para escolher o arquivo</span>
+        <small>Nubank · Inter · Itaú · Bradesco · C6</small>
+      </label>
+      <p class="privacidade" role="note"><b>Sua fatura não sai deste navegador.</b>
+        <span class="suave">A leitura acontece aqui, no seu computador. Não tem servidor, cadastro nem rastreador.</span></p>
+    </section>
+
+    <section class="kpis" id="kpis" aria-label="Resumo"></section>
+
+    <div class="grade">
+      <section class="card c-cortar"><h2>Onde cortar <span class="selo ok">economia</span></h2>
+        <p class="lead">O que mais pesa e dá para mexer.</p><ol class="cortar" id="cortar"></ol></section>
+      <section class="card c-parcelas"><h2>Parcelas <span class="selo" id="np"></span></h2>
+        <p class="lead" id="parc-lead"></p>
+        <div class="curva" id="curva" aria-label="Quanto de parcela entra em cada fatura"></div>
+        <div class="meses" id="meses"></div>
+        <ul class="l" id="parcelas"></ul></section>
+      <section class="card c-cat"><h2>Para onde foi o dinheiro</h2>
+        <p class="lead" id="cat-lead"></p><div id="barras"></div></section>
+      <section class="card c-ass"><h2>Assinaturas <span class="selo atencao">revisar</span></h2>
+        <p class="lead" id="ass-lead"></p><ul class="l" id="assinaturas"></ul></section>
+      <section class="card c-est"><h2>Cobranças estranhas <span class="selo perigo">conferir</span></h2>
+        <p class="lead" id="est-lead"></p><ul class="l est" id="estranhas"></ul></section>
+    </div>
+    <p class="avisos" id="avisos"></p>
+    <p class="rodape">A leitura é feita por regras escritas para cada banco. Confira sempre com o PDF.</p>
+  </div>
+
+  <script src="dados-exemplo.js"></script>
+  <script>
+    (function () {
+      const { FATURA: F, reais, pct, el, $, linhas } = Exemplo;
+      const totalCortar = F.cortar.reduce((s, c) => s + c.porAno, 0);
+      [
+        ["Total da fatura", reais(F.total), `${F.banco} · vence ${F.vencimento}`],
+        ["Parcelas no mês", reais(F.parcelas.totalMes), `${reais(F.parcelas.totalFalta)} ainda por pagar`],
+        ["Assinaturas", reais(F.assinaturas.mensal), `${reais(F.assinaturas.anual)} por ano`],
+        ["Dá para cortar", reais(totalCortar), "por ano, somando as 3 ideias", true],
+      ].forEach(([k, v, d, dest]) => {
+        const c = el("div", null, "kpi" + (dest ? " destaque" : ""));
+        c.append(el("p", k, "sobre"), el("p", v, "v"), el("p", d, "d"));
+        $("kpis").appendChild(c);
+      });
+      F.cortar.forEach((o) => {
+        const li = el("li"); const t = el("div", null, "t");
+        t.append(el("span", o.titulo), el("span", `até ${reais(o.porAno)}/ano`, "ano"));
+        li.append(t, el("p", o.detalhe)); $("cortar").appendChild(li);
+      });
+      const P = F.parcelas;
+      $("np").textContent = `${P.itens.length} compras`;
+      $("parc-lead").textContent = `${reais(P.totalMes)} nesta fatura. Em julho de 2027 a fatura fica livre de parcelas.`;
+      const maior = Math.max(...P.curva.map((c) => c.valor));
+      P.curva.forEach((c) => {
+        const col = el("div", null, "col"); col.title = `${c.mes}: ${reais(c.valor)}`;
+        const b = el("div", null, "b"); b.style.height = `${Math.max(2, (c.valor / maior) * 82)}%`;
+        col.append(el("span", c.valor ? Math.round(c.valor) : "0", "vv"), b);
+        $("curva").appendChild(col); $("meses").appendChild(el("span", c.mes));
+      });
+      linhas($("parcelas"), P.itens.map((i) => [i.loja, reais(i.valor), `${i.atual}/${i.total} · última em ${i.ultima} · ${i.falta ? `falta ${reais(i.falta)}` : "é a última parcela"}`]));
+      $("cat-lead").textContent = `${F.categorizado}% do valor categorizado.`;
+      F.categorias.forEach((c) => {
+        const b = el("div", null, "barra"); const tr = el("div", null, "trilho"); const i = el("i");
+        i.style.width = pct(c.parte); tr.appendChild(i);
+        b.append(el("span", c.nome), tr, el("span", reais(c.total).replace("R$", "").trim(), "num"));
+        b.title = `${c.nome}: ${reais(c.total)} · ${pct(c.parte)}`; $("barras").appendChild(b);
+      });
+      $("ass-lead").textContent = `${F.assinaturas.lista.length} serviços, ${reais(F.assinaturas.mensal)} por mês.`;
+      linhas($("assinaturas"), F.assinaturas.lista.map((s) => [s.nome, reais(s.mensal), `${reais(s.anual)} por ano`]));
+      $("est-lead").textContent = `${F.estranhas.lista.length} itens, ${reais(F.estranhas.total)}.`;
+      linhas($("estranhas"), F.estranhas.lista.map((x) => [x.oque, reais(x.valor), `${x.data} · ${x.porque}`]));
+      $("avisos").textContent = F.avisos.join(" ");
+    })();
+  </script>
+</body>
+</html>
