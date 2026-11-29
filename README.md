@@ -1,0 +1,144 @@
+# Raio-X da Fatura
+
+**Português** · [English](README.en.md)
+
+Arraste o PDF da fatura do cartão e veja parcelas, assinaturas, para onde foi o dinheiro,
+cobranças estranhas e onde cortar. Grátis e de código aberto. Tudo acontece no seu navegador:
+sem cadastro, sem servidor, sem instalar nada.
+
+## Abrir a página
+
+**https://victorsestrem.github.io/raio-x-fatura/** _(no ar no lançamento)_
+
+## Como usar pelo link
+
+1. Abra o link acima no computador (Chrome, Edge ou Safari).
+2. Baixe o PDF da fatura no app ou no site do banco.
+3. Arraste o PDF para a área da página, ou clique nela para escolher o arquivo.
+4. Se o PDF tiver senha, a página pede. No Inter e no C6, costuma ser os 6 primeiros dígitos do
+   CPF. A senha só destrava o arquivo ali; ela não é guardada.
+5. Pronto: aparecem o resumo, onde cortar, as parcelas, as assinaturas, as categorias e as
+   cobranças estranhas.
+
+Quer testar antes com a sua? Use um PDF inventado da pasta [`exemplos/`](exemplos/) — o do Inter
+tem a senha `123456`.
+
+## Como usar sem internet (baixando a pasta)
+
+A página também funciona aberta direto do computador, sem servidor e sem internet:
+
+1. No GitHub, clique em **Code → Download ZIP** e descompacte. Ou, com git:
+
+   ```bash
+   git clone https://github.com/victorsestrem/raio-x-fatura.git
+   ```
+
+2. Abra o arquivo `index.html` com dois cliques (ele abre no navegador como `file://`).
+3. Use do mesmo jeito: arraste o PDF da fatura.
+
+Toda a leitura de PDF vem junto, na pasta [`vendor/pdfjs/`](vendor/pdfjs/). Nada é baixado de fora.
+
+## O que a página mostra
+
+- **Parcelas:** cada compra parcelada, quanto falta pagar, quando acaba e quanto a fatura cai em
+  cada mês ("em março a fatura cai R$ X: acabam N parcelas").
+- **Assinaturas:** Netflix, Spotify, Google, Apple, Amazon Prime e outras, com o total por mês e
+  por ano.
+- **Para onde foi o dinheiro:** cada compra numa categoria. Dá para corrigir a categoria de uma
+  loja; a correção fica guardada no seu navegador e vale nas próximas faturas.
+- **Cobranças estranhas:** a mesma compra repetida no mesmo dia, tarifas, IOF, anuidade, juros,
+  multa, seguro e encargos.
+- **Onde cortar:** até 3 sugestões com a maior economia por ano.
+
+Parcelas, assinaturas e categorias são lidas por regras escritas no código, sem inteligência
+artificial.
+
+## Privacidade: a fatura não sai do navegador
+
+O PDF é lido dentro da sua aba. Não existe servidor do Raio-X: a página é só um arquivo HTML com
+JavaScript. Não tem cadastro, analytics nem rastreador, e nenhum script vem de outro site.
+
+Você não precisa acreditar na gente. Dá para conferir de dois jeitos:
+
+1. **A regra do próprio navegador.** O `index.html` traz uma política de segurança
+   (Content-Security-Policy) com `connect-src 'none'`. Ela manda o navegador **bloquear qualquer
+   conexão** que o JavaScript da página tente abrir — ou seja, mesmo que alguém quisesse, o código
+   não consegue enviar a fatura para lugar nenhum. Veja a linha no topo do
+   [`index.html`](index.html).
+2. **A aba Rede.** Abra as ferramentas do desenvolvedor (F12 ou `Cmd+Option+I` no Mac), vá na aba
+   **Rede** (Network), recarregue a página e leia uma fatura. Só aparecem os arquivos da própria
+   página (`.html`, `.css`, `.js`). Nenhuma requisição sai depois que você solta o PDF.
+
+O que fica no seu computador: só as correções de categoria que você fizer (nome da loja e
+categoria), no `localStorage` do navegador. O conteúdo da fatura não é guardado. Para apagar, limpe
+os dados do site no navegador.
+
+## Bancos suportados
+
+| Banco | Estado | Exemplo fictício |
+|---|---|---|
+| Nubank | Lê parcelas, assinaturas e categorias | [`fatura-ficticia-nubank.pdf`](exemplos/fatura-ficticia-nubank.pdf) |
+| Inter | Lê; pede a senha do PDF | [`fatura-ficticia-inter-senha-123456.pdf`](exemplos/fatura-ficticia-inter-senha-123456.pdf) |
+| Itaú | Lê, inclusive a fatura em duas colunas | [`fatura-ficticia-itau.pdf`](exemplos/fatura-ficticia-itau.pdf) |
+| Bradesco | Lê, inclusive parcela solta na linha | [`fatura-ficticia-bradesco.pdf`](exemplos/fatura-ficticia-bradesco.pdf) |
+| C6 Bank | **Aproximado**: formato ainda não conferido com uma fatura real | — |
+| Outros | Leitor genérico, **aproximado**; a página avisa "banco não reconhecido" | — |
+
+Os formatos vieram de pesquisa pública ([`docs/PESQUISA.md`](docs/PESQUISA.md), seção 2) e de
+faturas inventadas. Um banco pode mudar o layout sem aviso.
+
+## Limitações
+
+- **Leitura por regras.** Se o banco mudar o formato da fatura, a leitura pode falhar ou sair
+  errada. Confira sempre com o PDF.
+- **C6 e bancos fora da lista** saem aproximados.
+- **PDF escaneado** (foto da fatura) não funciona: a página lê o texto do PDF, não a imagem.
+- **Uma fatura por vez.** Ainda não junta vários meses nem exporta planilha.
+- **Datas das parcelas** saem do vencimento da fatura. Sem vencimento, elas são aproximadas (a
+  página avisa).
+- **Categorias** vêm de uma lista de lojas. Loja fora da lista cai em "Outros" até você corrigir.
+- **Firefox ainda não testado.** A página foi testada no Chrome e no Safari.
+- **Edge não testado à parte.** Ele usa o mesmo motor do Chrome.
+- **Sem IA nesta versão.**
+
+## Rodar os testes
+
+Precisa só de um [Node.js](https://nodejs.org/) recente (testado no 24). Sem `npm install`:
+
+```bash
+node --test tests/*.test.js
+```
+
+Os testes leem linhas inventadas de cada banco e os PDFs de [`exemplos/`](exemplos/) de ponta a
+ponta.
+
+Para ver a página por um servidor local enquanto desenvolve:
+
+```bash
+python3 -m http.server 8743 --bind 127.0.0.1
+```
+
+e abra `http://127.0.0.1:8743/`.
+
+## Como contribuir
+
+Sua fatura não leu direito, ou seu banco não está na lista? Ajuda é bem-vinda.
+
+- **Nunca envie fatura real**, nem print com dado real — nem em issue, nem em pull request. Isso
+  vale para a sua e para a de qualquer pessoa. O `.gitignore` já bloqueia `*.pdf` fora de
+  `exemplos/`.
+- **Para um layout novo de banco:** descreva o formato com dados inventados (como aparece a linha
+  de compra, a parcela, o cabeçalho, a seção de próximas faturas). Depois:
+  1. escreva o leitor em [`src/bancos.js`](src/bancos.js);
+  2. acrescente testes com linhas inventadas em [`tests/bancos.test.js`](tests/bancos.test.js);
+  3. se quiser um PDF de exemplo, gere um fictício em
+     [`ferramentas/gerar-exemplos.mjs`](ferramentas/gerar-exemplos.mjs) e rode
+     `node ferramentas/gerar-exemplos.mjs`;
+  4. rode `node --test tests/*.test.js` e abra o pull request.
+- **Regras do projeto:** nada de chamada de rede com a fatura, nada de script de terceiros ou
+  rastreador, textos da tela em português. Detalhes em [`AGENTS.md`](AGENTS.md).
+
+## Licença
+
+Código sob a [licença MIT](LICENSE). A leitura de PDF usa o [pdf.js](https://mozilla.github.io/pdf.js/)
+da Mozilla, sob a licença Apache-2.0 — veja [`THIRD_PARTY.md`](THIRD_PARTY.md).
