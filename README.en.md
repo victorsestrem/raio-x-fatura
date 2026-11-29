@@ -101,6 +101,7 @@ Portuguese) and from made-up bills. A bank can change its layout without notice.
 - **Categories** come from a list of stores. A store not on the list falls under "Outros" (Other)
   until you fix it.
 - **Firefox not tested yet.** The page has been tested in Chrome and Safari.
+- **Edge not tested separately.** It runs on the same engine as Chrome.
 - **No AI in this version.**
 
 ## Running the tests

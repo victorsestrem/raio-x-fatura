@@ -98,6 +98,7 @@ faturas inventadas. Um banco pode mudar o layout sem aviso.
   página avisa).
 - **Categorias** vêm de uma lista de lojas. Loja fora da lista cai em "Outros" até você corrigir.
 - **Firefox ainda não testado.** A página foi testada no Chrome e no Safari.
+- **Edge não testado à parte.** Ele usa o mesmo motor do Chrome.
 - **Sem IA nesta versão.**
 
 ## Rodar os testes
