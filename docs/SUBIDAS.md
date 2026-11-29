@@ -6,3 +6,4 @@
 | 2026-11-27 12:26 | PR #2 `2d01993` feat: protótipo — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:24 | Control aprovou | fechar o PR #2 |
 | 2026-11-27 12:31 | PR #1 merge `54a7879` docs(pesquisa) | main | Victor 12:31 ("1 merge") | Control aprovou | `git revert -m 1 54a7879` |
 | 2026-11-27 12:31 | PR #2 merge `11de77b` feat: protótipo | main | Victor 12:31 ("2 merge") | Control aprovou | `git revert -m 1 11de77b` |
+| 2026-11-29 11:05 | PR #3 `65f8a09` docs: registros e propostas — ramo enviado, PR aberto | GitHub (ramo) | Victor 11:04 | não se aplica | fechar o PR #3 |
