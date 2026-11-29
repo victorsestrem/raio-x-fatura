@@ -9,3 +9,4 @@
 - 2026-11-27 · v1 sai sem o modo Gemini: no plano grátis o Google pode treinar e ler; a IA da v1 é só a lista de lojas e o modelo no navegador · Victor (12:24, "Sem Gemini na v1")
 - 2026-11-27 · Protótipo testado pelo Victor com fatura dele: ok · Victor (12:31, "3 ok")
 - 2026-11-29 · Corrigir as duas falhas do protótipo (teto do PDF, correções do navegador) antes de o código ficar público · Victor (11:06, "Corrige antes")
+- 2026-11-29 · Licença MIT, "Copyright (c) 2026 SestremLabs" · Victor (12:08, "MIT")
