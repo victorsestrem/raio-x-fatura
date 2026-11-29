@@ -7,6 +7,7 @@
   <title>Raio-X · Variação 3 · Linha do tempo</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="base.css">
+  <script src="tema.js"></script>
   <style>
     .pagina { max-width: 1080px; margin: 0 auto; padding: 24px 36px 56px; }
     .barra-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -14,14 +15,14 @@
     .barra-topo .acoes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .mini-zona { font-size: 13px; color: var(--suave); border: 1px dashed var(--linha); border-radius: 10px; padding: 7px 12px; cursor: pointer; }
     .mini-zona:hover { border-color: var(--azul); color: var(--tinta); }
-    .tranca { font: 11px var(--mono); color: var(--ok); }
+    .tranca { display: inline-flex; align-items: center; gap: 8px; font: 11px var(--mono); color: var(--ok); }
     .hero { margin: 26px 0 14px; display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: end; }
     .hero h2 { font-size: clamp(24px, 4.5vw, 34px); line-height: 1.15; }
     .hero h2 .azul { color: var(--azul-claro); }
     .hero p { color: var(--suave); margin-top: 8px; font-size: 15px; }
     .contador { text-align: right; }
     .contador .v { font: 600 30px var(--mono); letter-spacing: -0.03em; }
-    .tempo { background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: 20px; padding: 20px; }
+    .tempo { background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: var(--raio-cartao); box-shadow: var(--sombra-cartao); padding: 20px; }
     .grade-t { display: grid; grid-template-columns: minmax(150px, 210px) repeat(8, 1fr); align-items: center; row-gap: 6px; column-gap: 4px; }
     .grade-t .cab { font: 10px var(--mono); color: var(--fraca); text-align: center; padding-bottom: 6px; }
     .grade-t .cab.agora { color: var(--azul-claro); }
@@ -29,9 +30,9 @@
     .nome small { display: block; font: 11px var(--mono); color: var(--fraca); }
     .faixa { grid-column: 2 / span var(--n); height: 26px; border-radius: 6px; background: rgba(0, 102, 255, 0.28); border: 1px solid rgba(0, 102, 255, 0.55);
       display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; font: 11px var(--mono); color: var(--tinta); white-space: nowrap; overflow: hidden; }
-    .faixa.ultima { background: var(--azul); border-color: var(--azul); }
+    .faixa.ultima { background: var(--azul); border-color: var(--azul); color: #fff; }
     .soma { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; align-items: end; height: 90px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--linha); }
-    .soma div { background: rgba(255,255,255,.12); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
+    .soma div { background: var(--vela-3); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
     .soma div:first-child { background: var(--azul); }
     .soma-rot { grid-column: 1; font-size: 12px; color: var(--suave); align-self: end; margin-top: 14px; }
     .valores { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
@@ -48,7 +49,7 @@
     .painel[hidden] { display: none; }
     .painel > p { color: var(--suave); font-size: 15px; margin-bottom: 8px; }
     ul.l { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-    ul.l li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--linha-suave); border-radius: 10px; background: var(--cartao); font-size: 14px; }
+    ul.l li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--linha-suave); border-radius: 12px; background: var(--cartao); font-size: 14px; box-shadow: var(--sombra-cartao); }
     ul.l small { display: block; color: var(--fraca); font: 11px var(--mono); margin-top: 2px; }
     .l-valor { white-space: nowrap; }
     .cortar .l-valor { color: var(--ok); }
@@ -76,8 +77,9 @@
     <header class="barra-topo">
       <h1>Raio-X da Fatura</h1>
       <div class="acoes">
-        <span class="tranca">● sua fatura não sai deste navegador</span>
+        <span class="tranca"><span class="ponto" aria-hidden="true"></span>sua fatura não sai deste navegador</span>
         <label class="mini-zona">Arraste outro PDF ou clique aqui</label>
+        <button class="botao sec peq botao-tema" type="button" data-alterna-tema>Escuro</button>
       </div>
     </header>
 

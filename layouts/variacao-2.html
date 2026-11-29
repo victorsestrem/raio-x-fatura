@@ -7,9 +7,11 @@
   <title>Raio-X · Variação 2 · Relatório</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="base.css">
+  <script src="tema.js"></script>
   <style>
     .coluna { max-width: 680px; margin: 0 auto; padding: 40px 20px 64px; }
     .capa { padding-bottom: 28px; border-bottom: 1px solid var(--linha); margin-bottom: 8px; }
+    .cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .capa h1 { font-size: clamp(30px, 6vw, 42px); line-height: 1.1; margin: 10px 0 12px; }
     .capa .sub { color: var(--suave); font-size: 17px; }
     .capa .zona { margin-top: 24px; padding: 20px 16px; }
@@ -19,7 +21,7 @@
     .manchete .num { color: var(--tinta); font-weight: 600; }
     .manchete .azul { color: var(--azul-claro); }
     .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; font: 12px var(--mono); color: var(--fraca); }
-    .sumario { margin: 24px 0 8px; padding: 14px 16px; border: 1px solid var(--linha-suave); border-radius: 10px; background: var(--cartao); }
+    .sumario { margin: 24px 0 8px; padding: 14px 16px; border: 1px solid var(--linha-suave); border-radius: var(--raio-painel); background: var(--cartao); box-shadow: var(--sombra-cartao); }
     .sumario ol { margin: 8px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
     .sumario a { color: var(--suave); text-decoration: none; font-size: 14px; }
     .sumario a:hover { color: var(--tinta); }
@@ -44,8 +46,8 @@
     .faixa { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin-top: 18px; gap: 2px; }
     .faixa i { display: block; background: var(--azul); }
     .faixa i:nth-child(2) { background: #3385FF; } .faixa i:nth-child(3) { background: #60A5FA; }
-    .faixa i:nth-child(n+4) { background: rgba(255,255,255,.18); }
-    .faixa i:nth-child(n+6) { background: rgba(255,255,255,.10); }
+    .faixa i:nth-child(n+4) { background: var(--vela-4); }
+    .faixa i:nth-child(n+6) { background: var(--vela-3); }
     .citacao { margin-top: 18px; font-size: 14px; color: var(--fraca); font-style: italic; }
     .estranha .l-valor { color: var(--perigo); }
     .fim { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--linha); font-size: 13px; color: var(--fraca); }
@@ -62,12 +64,12 @@
   <p class="mockup-aviso">Mockup · Variação 2 · Relatório em coluna única · fatura inventada · <a href="index.html">ver as 4</a></p>
   <article class="coluna">
     <header class="capa">
-      <p class="sobre">Raio-X da Fatura</p>
+      <div class="cab"><p class="sobre">Raio-X da Fatura</p><button class="botao sec peq botao-tema" type="button" data-alterna-tema>Escuro</button></div>
       <h1>O que a sua fatura diz, em linguagem de gente.</h1>
       <p class="sub">Parcelas, assinaturas, para onde foi o dinheiro e onde cortar.</p>
       <label class="zona"><strong>Arraste aqui o PDF da fatura</strong>
         <span class="suave">ou clique para escolher</span><small>Nubank · Inter · Itaú · Bradesco · C6</small></label>
-      <p class="privacidade" role="note"><span><b>Sua fatura não sai deste navegador.</b>
+      <p class="privacidade" role="note"><span class="ponto" aria-hidden="true"></span><span><b>Sua fatura não sai deste navegador.</b>
         <span class="suave"> Não tem servidor, cadastro nem rastreador.</span></span></p>
     </header>
 
