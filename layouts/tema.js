@@ -36,4 +36,11 @@
     pintar();
     if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", pintar);
   });
+
+  // Dentro do todas.html (num iframe), quem manda no tema é a página de fora.
+  window.addEventListener("message", (ev) => {
+    if (ev.source !== window.parent || !ev.data || (ev.data.raioxTema !== "claro" && ev.data.raioxTema !== "escuro")) return;
+    raiz.setAttribute("data-tema", ev.data.raioxTema);
+    pintar();
+  });
 })();
