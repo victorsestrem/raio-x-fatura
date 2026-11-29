@@ -14,7 +14,7 @@ The app's screens are in Brazilian Portuguese, because it reads bills from Brazi
 
 ## How to use it from the link
 
-1. Open the link above on a computer (Chrome, Edge, Firefox, or Safari).
+1. Open the link above on a computer (Chrome, Edge, or Safari).
 2. Download your bill PDF from your bank's app or website.
 3. Drag the PDF onto the page, or click the drop area to pick the file.
 4. If the PDF is password-protected, the page asks for it. For Inter and C6, it's usually the
@@ -100,6 +100,7 @@ Portuguese) and from made-up bills. A bank can change its layout without notice.
   page says so).
 - **Categories** come from a list of stores. A store not on the list falls under "Outros" (Other)
   until you fix it.
+- **Firefox not tested yet.** The page has been tested in Chrome and Safari.
 - **No AI in this version.**
 
 ## Running the tests

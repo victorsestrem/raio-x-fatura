@@ -12,7 +12,7 @@ sem cadastro, sem servidor, sem instalar nada.
 
 ## Como usar pelo link
 
-1. Abra o link acima no computador (Chrome, Edge, Firefox ou Safari).
+1. Abra o link acima no computador (Chrome, Edge ou Safari).
 2. Baixe o PDF da fatura no app ou no site do banco.
 3. Arraste o PDF para a área da página, ou clique nela para escolher o arquivo.
 4. Se o PDF tiver senha, a página pede. No Inter e no C6, costuma ser os 6 primeiros dígitos do
@@ -97,6 +97,7 @@ faturas inventadas. Um banco pode mudar o layout sem aviso.
 - **Datas das parcelas** saem do vencimento da fatura. Sem vencimento, elas são aproximadas (a
   página avisa).
 - **Categorias** vêm de uma lista de lojas. Loja fora da lista cai em "Outros" até você corrigir.
+- **Firefox ainda não testado.** A página foi testada no Chrome e no Safari.
 - **Sem IA nesta versão.**
 
 ## Rodar os testes
