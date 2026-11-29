@@ -1,0 +1,146 @@
+# Raio-X da Fatura (Credit Card Bill X-Ray)
+
+[Português](README.md) · **English**
+
+Drop your credit card bill PDF and see installments, subscriptions, where the money went, odd
+charges, and where to cut back. Free and open source. Everything happens in your browser: no
+sign-up, no server, nothing to install.
+
+The app's screens are in Brazilian Portuguese, because it reads bills from Brazilian banks.
+
+## Open the page
+
+**https://victorsestrem.github.io/raio-x-fatura/** _(goes live at launch)_
+
+## How to use it from the link
+
+1. Open the link above on a computer (Chrome, Edge, Firefox, or Safari).
+2. Download your bill PDF from your bank's app or website.
+3. Drag the PDF onto the page, or click the drop area to pick the file.
+4. If the PDF is password-protected, the page asks for it. For Inter and C6, it's usually the
+   first 6 digits of your CPF. The password only unlocks the file right there; it isn't stored.
+5. Done: you get the summary, where to cut back, installments, subscriptions, categories, and odd
+   charges.
+
+Want to try it first? Use a made-up PDF from the [`exemplos/`](exemplos/) folder — the Inter one
+has the password `123456`.
+
+## How to use it offline (downloading the folder)
+
+The page also works opened straight from your computer, with no server and no internet:
+
+1. On GitHub, click **Code → Download ZIP** and unzip it. Or, with git:
+
+   ```bash
+   git clone https://github.com/victorsestrem/raio-x-fatura.git
+   ```
+
+2. Double-click `index.html` (it opens in the browser as `file://`).
+3. Use it the same way: drop in your bill PDF.
+
+The whole PDF reader ships with it, in [`vendor/pdfjs/`](vendor/pdfjs/). Nothing is downloaded from
+anywhere else.
+
+## What the page shows
+
+- **Installments:** every purchase split into installments, how much is left, when it ends, and how
+  much the bill drops each month ("in March the bill drops R$ X: N installments end").
+- **Subscriptions:** Netflix, Spotify, Google, Apple, Amazon Prime, and others, with the total per
+  month and per year.
+- **Where the money went:** each purchase in a category. You can fix a store's category; the fix is
+  saved in your browser and applies to future bills.
+- **Odd charges:** the same purchase repeated on the same day, fees, IOF (Brazilian tax on foreign
+  purchases), annual fee, interest, late fees, insurance, and finance charges.
+- **Where to cut back:** up to 3 suggestions with the largest yearly savings.
+
+Installments, subscriptions, and categories are read by rules written in the code, with no
+artificial intelligence.
+
+## Privacy: your bill never leaves the browser
+
+The PDF is read inside your tab. There is no Raio-X server: the page is just an HTML file with
+JavaScript. No sign-up, no analytics, no trackers, and no script from any other site.
+
+You don't have to take our word for it. There are two ways to check:
+
+1. **The browser's own rule.** `index.html` carries a security policy (Content-Security-Policy)
+   with `connect-src 'none'`. It tells the browser to **block any connection** the page's
+   JavaScript tries to open — so even if someone wanted to, the code can't send your bill anywhere.
+   See the line at the top of [`index.html`](index.html).
+2. **The Network tab.** Open the developer tools (F12, or `Cmd+Option+I` on a Mac), go to the
+   **Network** tab, reload the page, and read a bill. Only the page's own files show up (`.html`,
+   `.css`, `.js`). No request goes out after you drop the PDF.
+
+What stays on your computer: only the category fixes you make (store name and category), in the
+browser's `localStorage`. The bill's content isn't stored. To erase it, clear the site's data in
+your browser.
+
+## Supported banks
+
+| Bank | Status | Made-up sample |
+|---|---|---|
+| Nubank | Reads installments, subscriptions, and categories | [`fatura-ficticia-nubank.pdf`](exemplos/fatura-ficticia-nubank.pdf) |
+| Inter | Reads; asks for the PDF password | [`fatura-ficticia-inter-senha-123456.pdf`](exemplos/fatura-ficticia-inter-senha-123456.pdf) |
+| Itaú | Reads, including the two-column bill | [`fatura-ficticia-itau.pdf`](exemplos/fatura-ficticia-itau.pdf) |
+| Bradesco | Reads, including an installment loose on the line | [`fatura-ficticia-bradesco.pdf`](exemplos/fatura-ficticia-bradesco.pdf) |
+| C6 Bank | **Approximate**: format not yet checked against a real bill | — |
+| Others | Generic reader, **approximate**; the page warns "bank not recognized" | — |
+
+The formats come from public research ([`docs/PESQUISA.md`](docs/PESQUISA.md), section 2, in
+Portuguese) and from made-up bills. A bank can change its layout without notice.
+
+## Limitations
+
+- **Rule-based reading.** If a bank changes its bill format, reading may fail or come out wrong.
+  Always double-check against the PDF.
+- **C6 and banks not on the list** come out approximate.
+- **Scanned PDFs** (a photo of the bill) don't work: the page reads the PDF's text, not the image.
+- **One bill at a time.** It doesn't combine months or export a spreadsheet yet.
+- **Installment dates** come from the bill's due date. Without a due date, they're approximate (the
+  page says so).
+- **Categories** come from a list of stores. A store not on the list falls under "Outros" (Other)
+  until you fix it.
+- **No AI in this version.**
+
+## Running the tests
+
+All you need is a recent [Node.js](https://nodejs.org/) (tested on 24). No `npm install`:
+
+```bash
+node --test tests/*.test.js
+```
+
+The tests read made-up lines from each bank and parse the PDFs in [`exemplos/`](exemplos/) end to
+end.
+
+To view the page through a local server while developing:
+
+```bash
+python3 -m http.server 8743 --bind 127.0.0.1
+```
+
+and open `http://127.0.0.1:8743/`.
+
+## Contributing
+
+Your bill didn't read right, or your bank isn't on the list? Help is welcome.
+
+- **Never send a real bill**, or a screenshot with real data — not in an issue, not in a pull
+  request. That goes for yours and for anyone else's. `.gitignore` already blocks `*.pdf` outside
+  `exemplos/`.
+- **For a new bank layout:** describe the format with made-up data (what a purchase line, an
+  installment, the header, and the upcoming-bills section look like). Then:
+  1. write the reader in [`src/bancos.js`](src/bancos.js);
+  2. add tests with made-up lines in [`tests/bancos.test.js`](tests/bancos.test.js);
+  3. if you want a sample PDF, generate a made-up one in
+     [`ferramentas/gerar-exemplos.mjs`](ferramentas/gerar-exemplos.mjs) and run
+     `node ferramentas/gerar-exemplos.mjs`;
+  4. run `node --test tests/*.test.js` and open the pull request.
+- **Project rules:** no network calls with the bill, no third-party scripts or trackers, on-screen
+  text in Portuguese. Details in [`AGENTS.md`](AGENTS.md) (in Portuguese).
+
+## License
+
+Code under the [MIT License](LICENSE). PDF reading uses Mozilla's
+[pdf.js](https://mozilla.github.io/pdf.js/), under the Apache-2.0 License — see
+[`THIRD_PARTY.md`](THIRD_PARTY.md).
