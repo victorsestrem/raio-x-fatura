@@ -10,97 +10,133 @@
   <meta name="description" content="Arraste o PDF da fatura do cartão e veja parcelas, assinaturas, para onde foi o dinheiro e onde cortar. Grátis, de código aberto, tudo no seu navegador.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="estilo.css">
+  <script src="src/tema.js"></script>
 </head>
 <body>
-  <header class="topo">
-    <h1>Raio-X da Fatura</h1>
-    <p class="sub">Parcelas, assinaturas, para onde foi o dinheiro e onde cortar.</p>
-    <p class="privacidade" role="note"><strong>Sua fatura não sai deste navegador.</strong>
-      A leitura acontece aqui, no seu computador. Não tem servidor, cadastro nem rastreador.</p>
-  </header>
+  <div class="app">
+    <aside class="lado sempre-escuro" aria-label="Navegação">
+      <div class="marca"><span class="ponto" aria-hidden="true"></span><span><b>Raio-X</b><small>da fatura</small></span></div>
+      <nav id="nav" class="nav">
+        <a href="#entrada" class="ativo">Ler fatura</a>
+        <a href="#s-resumo" data-resultado hidden>Resumo</a>
+        <a href="#s-cortar" data-resultado hidden>Onde cortar <span class="num" id="n-cortar"></span></a>
+        <a href="#s-parcelas" data-resultado hidden>Parcelas <span class="num" id="n-parcelas"></span></a>
+        <a href="#s-assinaturas" data-resultado hidden>Assinaturas <span class="num" id="n-assinaturas"></span></a>
+        <a href="#s-categorias" data-resultado hidden>Para onde foi <span class="num" id="n-categorias"></span></a>
+        <a href="#s-estranhas" data-resultado hidden>Estranhas <span class="num" id="n-estranhas"></span></a>
+      </nav>
+      <div class="lado-total" id="lado-total" hidden>
+        <p class="sobre">Total da fatura</p>
+        <p class="v" id="lado-valor"></p>
+        <p class="d" id="lado-meta"></p>
+      </div>
+      <p class="tranca"><span class="ponto" aria-hidden="true"></span>não sai deste navegador</p>
+      <button class="botao sec peq botao-tema" type="button" data-alterna-tema>Escuro</button>
+    </aside>
 
-  <main>
-    <section id="entrada" class="cartao">
-      <label id="zona" class="zona" for="arquivo">
-        <span class="zona-titulo">Arraste aqui o PDF da fatura do cartão</span>
-        <span class="zona-ou">ou clique para escolher o arquivo</span>
-        <span class="zona-bancos">Nubank · Inter · Itaú · Bradesco · C6 (aproximado)</span>
-      </label>
-      <input id="arquivo" type="file" accept="application/pdf,.pdf" class="escondido">
-      <p id="status" class="status" role="status" aria-live="polite"></p>
+    <main class="conteudo">
+      <header class="topo">
+        <p class="sobre">Raio-X da Fatura · grátis e de código aberto</p>
+        <h1>Sua fatura, aberta</h1>
+        <p class="sub">Parcelas, assinaturas, para onde foi o dinheiro e onde cortar.</p>
+        <p class="privacidade" role="note"><span class="ponto" aria-hidden="true"></span>
+          <span><strong>Sua fatura não sai deste navegador.</strong>
+          A leitura acontece aqui, no seu computador. Não tem servidor, cadastro nem rastreador.</span></p>
+      </header>
 
-      <form id="form-senha" class="senha" hidden>
-        <label for="senha">Este PDF tem senha.</label>
-        <p id="senha-erro" class="erro" hidden>Senha errada. Tente de novo.</p>
-        <ul class="dicas">
-          <li>Inter e C6: os 6 primeiros dígitos do seu CPF.</li>
-          <li>Outros bancos: a senha vem no e-mail junto com a fatura.</li>
-        </ul>
-        <div class="linha-form">
-          <input id="senha" type="password" autocomplete="off" inputmode="numeric">
-          <button type="submit">Abrir</button>
-          <button type="button" id="senha-cancelar" class="secundario">Cancelar</button>
-        </div>
-        <p class="nota">A senha só destrava o arquivo aqui no navegador. Ela não é guardada.</p>
-      </form>
+      <section id="entrada" class="cartao sec">
+        <label id="zona" class="zona" for="arquivo">
+          <span class="zona-titulo">Arraste aqui o PDF da fatura do cartão</span>
+          <span class="zona-ou">ou clique para escolher o arquivo</span>
+          <span class="zona-bancos">Nubank · Inter · Itaú · Bradesco · C6 (aproximado)</span>
+        </label>
+        <input id="arquivo" type="file" accept="application/pdf,.pdf" class="escondido">
+        <p id="status" class="status" role="status" aria-live="polite"></p>
 
-      <p class="nota">Quer testar antes? Use um PDF de exemplo da pasta <code>exemplos/</code>
-        (faturas inventadas; a do Inter tem a senha 123456).</p>
-    </section>
+        <form id="form-senha" class="senha" hidden>
+          <label for="senha">Este PDF tem senha.</label>
+          <p id="senha-erro" class="erro" hidden>Senha errada. Tente de novo.</p>
+          <ul class="dicas">
+            <li>Inter e C6: os 6 primeiros dígitos do seu CPF.</li>
+            <li>Outros bancos: a senha vem no e-mail junto com a fatura.</li>
+          </ul>
+          <div class="linha-form">
+            <input id="senha" class="campo" type="password" autocomplete="off" inputmode="numeric">
+            <button type="submit" class="botao">Abrir</button>
+            <button type="button" id="senha-cancelar" class="botao sec">Cancelar</button>
+          </div>
+          <p class="nota">A senha só destrava o arquivo aqui no navegador. Ela não é guardada.</p>
+        </form>
 
-    <div id="resultado" hidden>
-      <section class="cartao" aria-labelledby="t-resumo">
-        <div class="cabeca">
-          <h2 id="t-resumo">Resumo</h2>
-          <button type="button" id="outra" class="secundario">Ler outra fatura</button>
-        </div>
-        <dl id="resumo" class="resumo"></dl>
-        <ul id="avisos" class="avisos"></ul>
+        <p class="nota">Quer testar antes? Use um PDF de exemplo da pasta <code>exemplos/</code>
+          (faturas inventadas; a do Inter tem a senha 123456).</p>
       </section>
 
-      <section class="cartao" aria-labelledby="t-cortar">
-        <h2 id="t-cortar">Onde cortar</h2>
-        <ol id="cortar" class="cortar"></ol>
-      </section>
+      <div id="resultado" hidden>
+        <section id="s-resumo" class="sec" aria-labelledby="t-resumo">
+          <div class="sec-cab">
+            <h2 id="t-resumo" class="t-sec">Resumo</h2>
+            <button type="button" id="outra" class="botao peq">Ler outra fatura</button>
+          </div>
+          <div id="kpis" class="kpis"></div>
+          <div class="cartao">
+            <dl id="resumo" class="resumo"></dl>
+            <ul id="avisos" class="avisos"></ul>
+          </div>
+        </section>
 
-      <section class="cartao" aria-labelledby="t-parcelas">
-        <h2 id="t-parcelas">Parcelas</h2>
-        <p id="parcelas-resumo"></p>
-        <ul id="alivio" class="alivio"></ul>
-        <div id="curva" class="curva" aria-label="Quanto de parcela entra em cada fatura"></div>
-        <div class="rolagem"><table id="parcelas" class="tabela"></table></div>
-      </section>
+        <section id="s-cortar" class="sec" aria-labelledby="t-cortar">
+          <div class="sec-cab"><h2 id="t-cortar" class="t-sec">Onde cortar</h2><span class="lead" id="cortar-lead"></span></div>
+          <div class="cartao"><ol id="cortar" class="cortar"></ol></div>
+        </section>
 
-      <section class="cartao" aria-labelledby="t-assinaturas">
-        <h2 id="t-assinaturas">Assinaturas</h2>
-        <p id="assinaturas-resumo"></p>
-        <div class="rolagem"><table id="assinaturas" class="tabela"></table></div>
-      </section>
+        <section id="s-parcelas" class="sec" aria-labelledby="t-parcelas">
+          <div class="sec-cab"><h2 id="t-parcelas" class="t-sec">Parcelas</h2></div>
+          <div class="cartao">
+            <p id="parcelas-resumo"></p>
+            <ul id="alivio" class="alivio"></ul>
+            <div id="curva" class="curva" aria-label="Quanto de parcela entra em cada fatura"></div>
+            <div class="rolagem"><table id="parcelas" class="tabela"></table></div>
+          </div>
+        </section>
 
-      <section class="cartao" aria-labelledby="t-categorias">
-        <h2 id="t-categorias">Para onde foi o dinheiro</h2>
-        <div id="barras" class="barras"></div>
-        <details>
-          <summary>Ver e corrigir as categorias de cada compra</summary>
-          <p class="nota">Trocou a categoria? Ela fica guardada neste navegador e vale nas próximas faturas.</p>
-          <div class="rolagem"><table id="compras" class="tabela"></table></div>
-        </details>
-      </section>
+        <section id="s-assinaturas" class="sec" aria-labelledby="t-assinaturas">
+          <div class="sec-cab"><h2 id="t-assinaturas" class="t-sec">Assinaturas</h2></div>
+          <div class="cartao">
+            <p id="assinaturas-resumo"></p>
+            <div class="rolagem"><table id="assinaturas" class="tabela"></table></div>
+          </div>
+        </section>
 
-      <section class="cartao" aria-labelledby="t-estranhas">
-        <h2 id="t-estranhas">Cobranças estranhas</h2>
-        <p id="estranhas-resumo"></p>
-        <div class="rolagem"><table id="estranhas" class="tabela"></table></div>
-      </section>
+        <section id="s-categorias" class="sec" aria-labelledby="t-categorias">
+          <div class="sec-cab"><h2 id="t-categorias" class="t-sec">Para onde foi o dinheiro</h2></div>
+          <div class="cartao">
+            <div id="barras" class="barras"></div>
+            <details>
+              <summary>Ver e corrigir as categorias de cada compra</summary>
+              <p class="nota">Trocou a categoria? Ela fica guardada neste navegador e vale nas próximas faturas.</p>
+              <div class="rolagem"><table id="compras" class="tabela"></table></div>
+            </details>
+          </div>
+        </section>
 
-      <p class="nota rodape-nota">A leitura é feita por regras escritas para cada banco. Se algo não bateu,
-        o banco pode ter mudado o formato da fatura. Confira sempre com o PDF.</p>
-    </div>
-  </main>
+        <section id="s-estranhas" class="sec" aria-labelledby="t-estranhas">
+          <div class="sec-cab"><h2 id="t-estranhas" class="t-sec">Cobranças estranhas</h2></div>
+          <div class="cartao">
+            <p id="estranhas-resumo"></p>
+            <div class="rolagem"><table id="estranhas" class="tabela"></table></div>
+          </div>
+        </section>
 
-  <footer class="rodape">
-    <p>Grátis e de código aberto. Funciona sem internet: dá para baixar a pasta e abrir o <code>index.html</code>.</p>
-  </footer>
+        <p class="nota rodape-nota">A leitura é feita por regras escritas para cada banco. Se algo não bateu,
+          o banco pode ter mudado o formato da fatura. Confira sempre com o PDF.</p>
+      </div>
+
+      <footer class="rodape">
+        <p>Grátis e de código aberto. Funciona sem internet: dá para baixar a pasta e abrir o <code>index.html</code>.</p>
+      </footer>
+    </main>
+  </div>
 
   <script src="vendor/pdfjs/pdf.worker.min.js"></script>
   <script src="vendor/pdfjs/pdf.min.js"></script>

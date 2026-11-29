@@ -30,8 +30,9 @@
     const tbody = el("tbody");
     for (const l of linhas) {
       const r = el("tr");
-      l.forEach((c) => {
+      l.forEach((c, i) => {
         const td = el("td");
+        td.dataset.rotulo = cabecalho[i];
         if (c instanceof Node) td.appendChild(c); else td.textContent = c;
         if (typeof c === "string" && /^-?R\$/.test(c.replace(/\s/g, ""))) td.className = "num";
         r.appendChild(td);
@@ -75,6 +76,7 @@
   async function abrirArquivo(arquivo) {
     if (!arquivo) return;
     $("resultado").hidden = true;
+    mostrarNavResultado(false);
     status("Lendo o PDF…");
     let bytes;
     try {
@@ -110,12 +112,47 @@
   function desenhar() {
     const r = R.analise.analisar(linhasAtuais, correcoes);
     $("resultado").hidden = false;
+    desenharNumeros(r);
     desenharResumo(r);
     desenharCortar(r);
     desenharParcelas(r);
     desenharAssinaturas(r);
     desenharCategorias(r);
     desenharEstranhas(r);
+  }
+
+  // Números grandes do resumo, total na barra lateral e a contagem de cada seção na navegação.
+  function desenharNumeros(r) {
+    const k = limpar($("kpis"));
+    const est = r.estranhas.repetidas.length + r.estranhas.tarifas.length;
+    const cortarAno = r.cortar.reduce((s, o) => s + o.porAno, 0);
+    [
+      ["Parcelas no mês", U.dinheiro(r.parcelas.totalMes), `${U.dinheiro(r.parcelas.totalFalta)} ainda por pagar`, ""],
+      ["Assinaturas", U.dinheiro(r.assinaturas.mensal), `${U.dinheiro(r.assinaturas.anual)} por ano`, ""],
+      ["Cobranças estranhas", U.dinheiro(r.estranhas.total), est ? `${est} item(ns) para conferir` : "nada estranho", est ? "alerta" : ""],
+      ["Dá para cortar", U.dinheiro(cortarAno), "por ano, somando as ideias", "realce"],
+    ].forEach(([rot, v, d, cls]) => {
+      const c = el("div", null, "kpi" + (cls ? " " + cls : ""));
+      c.append(el("p", rot, "sobre"), el("p", v, "v"), el("p", d, "d"));
+      k.appendChild(c);
+    });
+    $("lado-total").hidden = false;
+    $("lado-valor").textContent = U.dinheiro(r.totalCompras);
+    $("lado-meta").textContent = r.vencimento
+      ? `${r.nomeBanco} · vence ${String(r.vencimento.dia).padStart(2, "0")}/${String(r.vencimento.mes).padStart(2, "0")}`
+      : r.nomeBanco;
+    $("cortar-lead").textContent = cortarAno ? `até ${U.dinheiro(cortarAno)} por ano` : "";
+    $("n-cortar").textContent = r.cortar.length;
+    $("n-parcelas").textContent = r.parcelas.itens.length;
+    $("n-assinaturas").textContent = r.assinaturas.lista.length;
+    $("n-categorias").textContent = r.categorias.lista.length;
+    $("n-estranhas").textContent = est;
+    mostrarNavResultado(true);
+  }
+
+  function mostrarNavResultado(sim) {
+    document.querySelectorAll("#nav [data-resultado]").forEach((a) => { a.hidden = !sim; });
+    if (!sim) $("lado-total").hidden = true;
   }
 
   function desenharResumo(r) {
@@ -187,17 +224,18 @@
 
   function desenharCategorias(r) {
     const barras = limpar($("barras"));
-    for (const c of r.categorias.lista) {
+    r.categorias.lista.forEach((c, i) => {
       const linha = el("div", null, "barra-linha");
       linha.appendChild(el("span", c.categoria, "barra-nome"));
       const trilho = el("div", null, "trilho");
       const barra = el("div", null, "barra-h");
       barra.style.width = `${Math.max(1, Math.round(c.parte * 100))}%`;
+      barra.style.background = `var(--tom-${Math.min(i, 8)})`;
       trilho.appendChild(barra);
       linha.appendChild(trilho);
       linha.appendChild(el("span", `${U.dinheiro(c.total)} · ${Math.round(c.parte * 100)}%`, "barra-valor"));
       barras.appendChild(linha);
-    }
+    });
     const compras = r.transacoes.filter((t) => t.secao === "atual" && t.tipo === "compra")
       .sort((a, b) => (a.categoria === "Outros" ? -1 : 0) - (b.categoria === "Outros" ? -1 : 0) || b.valor - a.valor);
     tabela($("compras"), ["Data", "Compra", "Valor", "Categoria"], compras.map((t) => {
@@ -229,6 +267,15 @@
     ]));
   }
 
+  // ---------- navegação ----------
+  const links = [...document.querySelectorAll("#nav a")];
+  if ("IntersectionObserver" in raiz) {
+    const obs = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) links.forEach((a) => a.classList.toggle("ativo", a.hash === `#${e.target.id}`));
+    }), { rootMargin: "-30% 0px -60% 0px" });
+    document.querySelectorAll("section.sec").forEach((s) => obs.observe(s));
+  }
+
   // ---------- eventos ----------
   const zona = $("zona");
   $("arquivo").addEventListener("change", (ev) => abrirArquivo(ev.target.files[0]));
@@ -241,6 +288,7 @@
   $("outra").addEventListener("click", () => {
     linhasAtuais = null;
     $("resultado").hidden = true;
+    mostrarNavResultado(false);
     status("");
     $("entrada").scrollIntoView({ behavior: "smooth" });
     $("arquivo").click();
