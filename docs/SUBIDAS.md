@@ -12,3 +12,4 @@
 | 2026-11-29 12:17 | PR #5 `3488be2` docs: README pt/en, MIT e Pages — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:16 | Control aprovou com ressalva (Firefox/Edge) | fechar o PR #5 |
 | 2026-11-29 12:23 | PR #4 merge `9b754b9` fix: teto do PDF e correções do navegador | main | Victor 12:22 ("Merge") | Control aprovou | `git revert -m 1 9b754b9` |
 | 2026-11-29 12:23 | PR #5 merge `a919822` docs: README pt/en, MIT e Pages | main | Victor 12:22 ("Merge") | Control aprovou com ressalva | `git revert -m 1 a919822` |
+| 2026-12-02 09:05 | PR #6 `f35e7a8` feat(pagina): visual da variação 6 — ramo enviado, PR aberto | GitHub (ramo) | Victor 09:05 ("push", na sessão Layouts) | Control aprovou | fechar o PR #6 |
