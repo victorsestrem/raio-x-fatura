@@ -12,10 +12,12 @@
   let linhasAtuais = null;
 
   // ---------- ajudantes de DOM ----------
-  function el(tag, texto, classe) {
+  // el("p", "texto", "classe", ...filhos): texto sempre por textContent.
+  function el(tag, texto, classe, ...filhos) {
     const e = document.createElement(tag);
     if (texto !== undefined && texto !== null) e.textContent = texto;
     if (classe) e.className = classe;
+    e.append(...filhos);
     return e;
   }
   function limpar(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
@@ -23,10 +25,7 @@
     limpar(alvo);
     if (!linhas.length) { alvo.hidden = true; return; }
     alvo.hidden = false;
-    const thead = el("thead");
-    const tr = el("tr");
-    cabecalho.forEach((c) => tr.appendChild(el("th", c)));
-    thead.appendChild(tr);
+    const thead = el("thead", null, null, el("tr", null, null, ...cabecalho.map((c) => el("th", c))));
     const tbody = el("tbody");
     for (const l of linhas) {
       const r = el("tr");
@@ -39,8 +38,7 @@
       });
       tbody.appendChild(r);
     }
-    alvo.appendChild(thead);
-    alvo.appendChild(tbody);
+    alvo.append(thead, tbody);
   }
   const mesCurto = (m) => `${U.MESES[m.mes - 1].toLowerCase()}/${String(m.ano).slice(2)}`;
 
@@ -143,9 +141,8 @@
       ["Cobranças estranhas", U.dinheiro(r.estranhas.total), est ? `${est} item(ns) para conferir` : "nada estranho", est ? "alerta" : ""],
       ["Dá para cortar", U.dinheiro(cortarAno), "por ano, somando as ideias", "realce"],
     ].forEach(([rot, v, d, cls]) => {
-      const c = el("div", null, "kpi" + (cls ? " " + cls : ""));
-      c.append(el("p", rot, "sobre"), el("p", v, "v"), el("p", d, "d"));
-      k.appendChild(c);
+      k.appendChild(el("div", null, "kpi" + (cls ? " " + cls : ""),
+        el("p", rot, "sobre"), el("p", v, "v"), el("p", d, "d")));
     });
     $("lado-total").hidden = false;
     $("lado-valor").textContent = U.dinheiro(r.totalCompras);
@@ -186,7 +183,7 @@
       ["Lançamentos lidos", `${r.compras.length} compras · ${r.transacoes.length - r.compras.length - r.proximas} pagamentos e créditos`],
       ["Categorizado", `${r.categorias.percentualCategorizado}% do valor`],
     ];
-    for (const [k, v] of itens) { dl.appendChild(el("dt", k)); dl.appendChild(el("dd", v)); }
+    for (const [k, v] of itens) dl.append(el("dt", k), el("dd", v));
     const av = limpar($("avisos"));
     const avisos = r.avisos.slice();
     if (!r.compras.length) avisos.push("Não reconheci nenhuma compra. O formato desta fatura pode ser novo para o Raio-X.");
@@ -198,13 +195,8 @@
     const ol = limpar($("cortar"));
     if (!r.cortar.length) { ol.appendChild(el("li", "Nada óbvio para cortar nesta fatura.")); return; }
     for (const o of r.cortar) {
-      const li = el("li");
-      const topo = el("div", null, "cortar-topo");
-      topo.appendChild(el("strong", o.titulo));
-      topo.appendChild(el("span", `até ${U.dinheiro(o.porAno)} por ano`, "destaque"));
-      li.appendChild(topo);
-      li.appendChild(el("p", o.detalhe));
-      ol.appendChild(li);
+      const topo = el("div", null, "cortar-topo", el("strong", o.titulo), el("span", `até ${U.dinheiro(o.porAno)} por ano`, "destaque"));
+      ol.appendChild(el("li", null, null, topo, el("p", o.detalhe)));
     }
   }
 
@@ -222,12 +214,10 @@
     p.alivio.slice(0, 6).forEach((g) => ul.appendChild(el("li", R.parcelas.fraseAlivio(g))));
     const maior = Math.max(...p.curva.map((c) => c.valor), 1);
     for (const c of p.curva.slice(0, 18)) {
-      const col = el("div", null, "coluna");
-      col.title = `${U.nomeMes(c.mes)}: ${U.dinheiro(c.valor)}`;
       const barra = el("div", null, "barra-v");
       barra.style.height = `${Math.max(2, Math.round((c.valor / maior) * 100))}%`;
-      col.appendChild(barra);
-      col.appendChild(el("span", mesCurto(c.mes), "rotulo"));
+      const col = el("div", null, "coluna", barra, el("span", mesCurto(c.mes), "rotulo"));
+      col.title = `${U.nomeMes(c.mes)}: ${U.dinheiro(c.valor)}`;
       curva.appendChild(col);
     }
     tabela($("parcelas"), ["Compra", "Parcela", "Valor", "Falta pagar", "Última em"],
@@ -246,16 +236,13 @@
   function desenharCategorias(r) {
     const barras = limpar($("barras"));
     r.categorias.lista.forEach((c, i) => {
-      const linha = el("div", null, "barra-linha");
-      linha.appendChild(el("span", c.categoria, "barra-nome"));
-      const trilho = el("div", null, "trilho");
       const barra = el("div", null, "barra-h");
       barra.style.width = `${Math.max(1, Math.round(c.parte * 100))}%`;
       barra.style.background = `var(--tom-${Math.min(i, 8)})`;
-      trilho.appendChild(barra);
-      linha.appendChild(trilho);
-      linha.appendChild(el("span", `${U.dinheiro(c.total)} · ${Math.round(c.parte * 100)}%`, "barra-valor"));
-      barras.appendChild(linha);
+      barras.appendChild(el("div", null, "barra-linha",
+        el("span", c.categoria, "barra-nome"),
+        el("div", null, "trilho", barra),
+        el("span", `${U.dinheiro(c.total)} · ${Math.round(c.parte * 100)}%`, "barra-valor")));
     });
     const compras = [...r.compras]
       .sort((a, b) => (a.categoria === "Outros" ? -1 : 0) - (b.categoria === "Outros" ? -1 : 0) || b.valor - a.valor);
