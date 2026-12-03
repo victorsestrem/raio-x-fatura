@@ -141,7 +141,7 @@
       ["Cobranças estranhas", U.dinheiro(r.estranhas.total), est ? `${est} item(ns) para conferir` : "nada estranho", est ? "alerta" : ""],
       ["Dá para cortar", U.dinheiro(cortarAno), "por ano, somando as ideias", "realce"],
     ].forEach(([rot, v, d, cls]) => {
-      k.appendChild(el("div", null, "kpi" + (cls ? " " + cls : ""),
+      k.appendChild(el("div", null, "cartao kpi" + (cls ? " " + cls : ""),
         el("p", rot, "sobre"), el("p", v, "v"), el("p", d, "d")));
     });
     $("lado-total").hidden = false;
