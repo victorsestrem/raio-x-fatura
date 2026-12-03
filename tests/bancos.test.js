@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const { agruparLinhas } = require("../src/linhas.js");
 const { detectarBanco, acharVencimento, lerFatura } = require("../src/bancos.js");
 
-const L = (...textos) => textos.map((texto, i) => ({ texto, pagina: 1, y: 800 - i * 12 }));
+const L = (...textos) => textos.map((texto) => ({ texto }));
 
 test("agrupa pedaços do pdf.js em linhas pela posição, não pela ordem", () => {
   const item = (str, x, y, w = 30) => ({ str, transform: [10, 0, 0, 10, x, y], width: w, height: 10 });

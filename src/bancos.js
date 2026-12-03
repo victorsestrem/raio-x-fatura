@@ -10,13 +10,13 @@
   const VALOR = "(\\d{1,3}(?:\\.\\d{3})*,\\d{2})";
   const MENOS = "[-−–]"; // hífen, sinal de menos Unicode (Nubank) e meia-risca
 
-  const BANCOS = {
-    nubank: { nome: "Nubank", senha: "A fatura do Nubank costuma vir sem senha." },
-    inter: { nome: "Inter", senha: "No Inter, a senha são os 6 primeiros dígitos do seu CPF." },
-    itau: { nome: "Itaú", senha: "Tente a senha que o Itaú informou no e-mail da fatura." },
-    bradesco: { nome: "Bradesco", senha: "Tente a senha que o Bradesco informou no e-mail da fatura." },
-    c6: { nome: "C6 Bank", senha: "No C6, a senha são os 6 primeiros dígitos do seu CPF ou CNPJ." },
-    generico: { nome: "Banco não reconhecido", senha: "Use a senha que o banco informou junto com a fatura." },
+  const NOME_DO_BANCO = {
+    nubank: "Nubank",
+    inter: "Inter",
+    itau: "Itaú",
+    bradesco: "Bradesco",
+    c6: "C6 Bank",
+    generico: "Banco não reconhecido",
   };
 
   // Ordem importa: o mais específico primeiro.
@@ -44,24 +44,25 @@
 
   // Cada leitor recebe o texto de uma linha e devolve 0, 1 ou mais transações cruas
   // { dia, mes, ano?, descricao, valor } — valor negativo é crédito/pagamento.
+
+  // Leitor de uma transação por linha. O padrão marca os grupos dia, mes (nome), ano (se houver),
+  // descricao, credito (o sinal, se houver) e valor.
+  function porLinha(padrao) {
+    const re = new RegExp(padrao, "i");
+    return (linha) => {
+      const g = (linha.match(re) || {}).groups;
+      if (!g) return [];
+      const v = U.valorBR(g.valor);
+      return [{ dia: +g.dia, mes: U.mesDeNome(g.mes), ano: g.ano && +g.ano, descricao: g.descricao, valor: g.credito ? -v : v }];
+    };
+  }
+
   const LEITORES = {
     // "13 SET •••• 1234 LOJA - Parcela 3/10 R$ 1.234,56"  ·  crédito com "−R$"
-    nubank(linha) {
-      const re = new RegExp(`^(\\d{2}) ${MES}\\s+(?:[•*.]{4}\\s*\\d{4}\\s+)?(.+?)\\s+(${MENOS})?\\s*R\\$\\s*${VALOR}$`, "i");
-      const m = linha.match(re);
-      if (!m) return [];
-      const v = U.valorBR(m[5]);
-      return [{ dia: +m[1], mes: U.mesDeNome(m[2]), descricao: m[3], valor: m[4] ? -v : v }];
-    },
+    nubank: porLinha(`^(?<dia>\\d{2}) (?<mes>${MES})\\s+(?:[•*.]{4}\\s*\\d{4}\\s+)?(?<descricao>.+?)\\s+(?<credito>${MENOS})?\\s*R\\$\\s*(?<valor>${VALOR})$`),
 
     // "12 de out. 2025 LOJA (Parcela 08 de 10) - R$ 57,04"  ·  crédito "- + R$ 388,41"
-    inter(linha) {
-      const re = new RegExp(`^(\\d{1,2}) de ${MES}[a-z]*\\.? (?:de )?(\\d{4})\\s+(.+?)\\s+(?:${MENOS}\\s*)?(\\+)?\\s*R\\$\\s*${VALOR}$`, "i");
-      const m = linha.match(re);
-      if (!m) return [];
-      const v = U.valorBR(m[6]);
-      return [{ dia: +m[1], mes: U.mesDeNome(m[2]), ano: +m[3], descricao: m[4], valor: m[5] ? -v : v }];
-    },
+    inter: porLinha(`^(?<dia>\\d{1,2}) de (?<mes>${MES})[a-z]*\\.? (?:de )?(?<ano>\\d{4})\\s+(?<descricao>.+?)\\s+(?:${MENOS}\\s*)?(?<credito>\\+)?\\s*R\\$\\s*(?<valor>${VALOR})$`),
 
     // "DD/MM LOJA 03/10 1.234,56" — Itaú e Bradesco. Itaú pode ter duas colunas na mesma linha;
     // Bradesco marca crédito com "-" no fim. Itaú, com "-" antes do valor.
@@ -80,13 +81,7 @@
     },
 
     // C6 (não confirmado): "01 mai LOJA 102,99"
-    c6(linha) {
-      const re = new RegExp(`^(\\d{2}) ${MES}\\.?\\s+(.+?)\\s+(${MENOS})?\\s*(?:R\\$\\s*)?${VALOR}$`, "i");
-      const m = linha.match(re);
-      if (!m) return [];
-      const v = U.valorBR(m[5]);
-      return [{ dia: +m[1], mes: U.mesDeNome(m[2]), descricao: m[3], valor: m[4] ? -v : v }];
-    },
+    c6: porLinha(`^(?<dia>\\d{2}) (?<mes>${MES})\\.?\\s+(?<descricao>.+?)\\s+(?<credito>${MENOS})?\\s*(?:R\\$\\s*)?(?<valor>${VALOR})$`),
   };
 
   const LEITOR_DO_BANCO = {
@@ -106,7 +101,7 @@
   const PAGAMENTO = /\b(PAGAMENTO|PAGTO|PGTO|ESTORNO|CREDITO DE|DEVOLUCAO)\b/;
   const LINHA_DE_TOTAL = /^(TOTAL|SUBTOTAL|SALDO|LIMITE|FATURA ANTERIOR|VALOR MINIMO)/;
 
-  // linhas: [{ texto, pagina }] (saída de linhas.agruparLinhas, todas as páginas em ordem)
+  // linhas: [{ texto }] (saída de linhas.agruparLinhas, todas as páginas em ordem)
   function lerFatura(linhas, bancoForcado) {
     const textoTodo = linhas.map((l) => l.texto).join("\n");
     const banco = bancoForcado || detectarBanco(textoTodo);
@@ -120,7 +115,7 @@
     let secao = "atual";
     let pendente = null; // linha com data e descrição, sem valor (Bradesco)
 
-    linhas.forEach((l, indice) => {
+    linhas.forEach((l) => {
       const norm = U.normalizar(l.texto);
       const temValor = /\d,\d{2}(?!\d)/.test(l.texto);
       if (!temValor && INICIO_PROXIMAS.test(norm)) { secao = "proximas"; return; }
@@ -157,14 +152,12 @@
           tipo,
           secao,
           parcela: tipo === "compra" ? P.extrairParcela(descricao) : null,
-          pagina: l.pagina,
-          linha: indice,
         });
       }
     });
 
     if (!vencimento) avisos.push("Não achei a data de vencimento: as datas das parcelas são aproximadas.");
-    return { banco, nomeBanco: BANCOS[banco].nome, vencimento, transacoes, linhasLidas: linhas.length, avisos };
+    return { banco, nomeBanco: NOME_DO_BANCO[banco], vencimento, transacoes, avisos };
   }
 
   // Nubank e Itaú só mostram dia/mês: o ano sai do vencimento.
@@ -173,7 +166,7 @@
     return mes > vencimento.mes ? vencimento.ano - 1 : vencimento.ano;
   }
 
-  const api = { BANCOS, detectarBanco, acharVencimento, lerFatura, LEITORES };
+  const api = { detectarBanco, acharVencimento, lerFatura };
   if (emNode) module.exports = api;
   else (raiz.RaioX = raiz.RaioX || {}).bancos = api;
 })(globalThis);

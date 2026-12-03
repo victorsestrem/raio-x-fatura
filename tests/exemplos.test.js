@@ -13,20 +13,16 @@ vm.runInThisContext(fs.readFileSync(path.join(raiz, "vendor/pdfjs/pdf.worker.min
 vm.runInThisContext(fs.readFileSync(path.join(raiz, "vendor/pdfjs/pdf.min.js"), "utf8"));
 console.log = logOriginal;
 console.warn = warnOriginal;
-const { agruparLinhas } = require("../src/linhas.js");
+globalThis.RaioX = { linhas: require("../src/linhas.js") };
+require("../src/leitor-pdf.js");
 const { analisar } = require("../src/analise.js");
 
-async function ler(nome, password) {
-  const data = new Uint8Array(fs.readFileSync(path.join(raiz, "exemplos", nome)));
-  const tarefa = globalThis.pdfjsLib.getDocument({ data, password, isEvalSupported: false, verbosity: 0 });
-  const doc = await tarefa.promise;
-  let linhas = [];
-  for (let p = 1; p <= doc.numPages; p++) {
-    const pagina = await doc.getPage(p);
-    linhas = linhas.concat(agruparLinhas((await pagina.getTextContent()).items, p));
-  }
-  await tarefa.destroy();
-  return analisar(linhas);
+// Lê pelo mesmo leitor da página (opções e tetos de verdade). senhas: o que a pessoa digitaria, em ordem.
+const pedidos = [];
+async function ler(nome, senhas = []) {
+  const bytes = new Uint8Array(fs.readFileSync(path.join(raiz, "exemplos", nome)));
+  const pedirSenha = async (errou) => { pedidos.push(errou); return senhas.shift() ?? null; };
+  return analisar((await globalThis.RaioX.leitorPdf.lerPDF(bytes, pedirSenha)).linhas);
 }
 
 test("Nubank fictício", async () => {
@@ -41,9 +37,11 @@ test("Nubank fictício", async () => {
 });
 
 test("Inter fictício com senha 123456; sem senha pede senha", async () => {
-  await assert.rejects(ler("fatura-ficticia-inter-senha-123456.pdf"), (e) => e.name === "PasswordException");
-  await assert.rejects(ler("fatura-ficticia-inter-senha-123456.pdf", "000000"), (e) => e.name === "PasswordException");
-  const r = await ler("fatura-ficticia-inter-senha-123456.pdf", "123456");
+  pedidos.length = 0;
+  await assert.rejects(ler("fatura-ficticia-inter-senha-123456.pdf"), (e) => e.name === "PasswordException"); // desistiu
+  await assert.rejects(ler("fatura-ficticia-inter-senha-123456.pdf", ["000000"]), (e) => e.name === "PasswordException");
+  assert.deepEqual(pedidos, [false, false, true]);
+  const r = await ler("fatura-ficticia-inter-senha-123456.pdf", ["123456"]);
   assert.equal(r.banco, "inter");
   assert.equal(r.parcelas.itens.length, 2);
   assert.equal(r.proximas, 1);

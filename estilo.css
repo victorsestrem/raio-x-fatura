@@ -17,7 +17,6 @@
   --linha-suave: rgba(15, 23, 42, 0.09);
   --vela-1: rgba(15, 23, 42, 0.025);
   --vela-2: rgba(15, 23, 42, 0.06);
-  --vela-3: rgba(15, 23, 42, 0.10);
   --sombra: 0 1px 2px rgba(15, 23, 42, 0.04);
   /* escala de azul da SLabs: tons das categorias, do mais forte ao mais leve */
   --tom-0: #003D99; --tom-1: #0052CC; --tom-2: #0066FF; --tom-3: #1A75FF; --tom-4: #3385FF;
@@ -28,37 +27,20 @@
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
-/* escuro: os tokens do SLabs HQ */
-:root[data-tema="escuro"] {
+/* escuro: os tokens do SLabs HQ. src/tema.js grava data-tema também quando segue o sistema.
+   A barra lateral (.sempre-escuro) usa os mesmos tokens nos dois temas. */
+:root[data-tema="escuro"], .sempre-escuro {
   --fundo: #050505; --cartao: #0A0A0A; --campo: #0D0D0D;
   --tinta: #E5E7EB; --suave: #9CA3AF; --fraca: #8A93A3;
   --azul-texto: #60A5FA; --link: #3385FF; --perigo: #EF4444;
   --linha: rgba(255, 255, 255, 0.10); --linha-suave: rgba(255, 255, 255, 0.07);
-  --vela-1: rgba(255, 255, 255, 0.02); --vela-2: rgba(255, 255, 255, 0.05); --vela-3: rgba(255, 255, 255, 0.10);
+  --vela-1: rgba(255, 255, 255, 0.02); --vela-2: rgba(255, 255, 255, 0.05);
   --sombra: none;
   color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema]) {
-    --fundo: #050505; --cartao: #0A0A0A; --campo: #0D0D0D;
-    --tinta: #E5E7EB; --suave: #9CA3AF; --fraca: #8A93A3;
-    --azul-texto: #60A5FA; --link: #3385FF; --perigo: #EF4444;
-    --linha: rgba(255, 255, 255, 0.10); --linha-suave: rgba(255, 255, 255, 0.07);
-    --vela-1: rgba(255, 255, 255, 0.02); --vela-2: rgba(255, 255, 255, 0.05); --vela-3: rgba(255, 255, 255, 0.10);
-    --sombra: none;
-    color-scheme: dark;
-  }
-}
-/* a barra lateral é escura nos dois temas; no escuro desce para o preto do painel do HQ */
-.sempre-escuro {
-  --fundo: #050505; --cartao: #0A0A0A; --tinta: #E5E7EB; --suave: #9CA3AF; --fraca: #8A93A3;
-  --azul-texto: #60A5FA; --link: #3385FF;
-  --linha: rgba(255, 255, 255, 0.10); --linha-suave: rgba(255, 255, 255, 0.07);
-  --vela-1: rgba(255, 255, 255, 0.02); --vela-2: rgba(255, 255, 255, 0.05);
-  background: var(--fundo); color: var(--tinta); color-scheme: dark;
-}
+.sempre-escuro { background: var(--fundo); color: var(--tinta); }
+/* no escuro, a barra desce para o preto do painel do HQ */
 :root[data-tema="escuro"] .sempre-escuro { --fundo: #000000; }
-@media (prefers-color-scheme: dark) { :root:not([data-tema]) .sempre-escuro { --fundo: #000000; } }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -72,6 +54,7 @@ a { color: var(--link); }
 code { font: 0.85em var(--mono); background: var(--vela-2); padding: 1px 5px; border-radius: 6px; }
 :focus-visible { outline: 2px solid var(--azul-texto); outline-offset: 2px; }
 [hidden] { display: none !important; }
+.avisos:empty, .alivio:empty, .curva:empty { display: none; } /* listas que a tela enche: vazias, somem */
 .escondido { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 /* tipografia e peças do HQ */
@@ -143,7 +126,7 @@ code { font: 0.85em var(--mono); background: var(--vela-2); padding: 1px 5px; bo
 
 /* ---------- resumo ---------- */
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
-.kpi { background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: var(--raio-cartao); box-shadow: var(--sombra); padding: 16px 18px; min-width: 0; }
+.kpi { padding: 16px 18px; } /* é também um .cartao */
 .kpi .v { font: 600 24px/1.2 var(--mono); letter-spacing: -0.02em; margin-top: 6px; overflow-wrap: anywhere; }
 .kpi .d { font-size: 12px; color: var(--fraca); margin-top: 3px; }
 .kpi.realce { border-color: rgba(0, 102, 255, .45); background: rgba(0, 102, 255, .06); }
@@ -153,7 +136,6 @@ code { font: 0.85em var(--mono); background: var(--vela-2); padding: 1px 5px; bo
 .resumo dt { color: var(--fraca); }
 .resumo dd { margin: 0; font-weight: 600; }
 .avisos { margin: 14px 0 0; padding: 12px 14px 12px 32px; border-radius: 12px; background: var(--vela-2); color: var(--suave); font-size: 14px; }
-.avisos:empty { display: none; }
 
 /* ---------- onde cortar ---------- */
 .cortar { list-style: none; margin: 0; padding: 0; counter-reset: c; }
@@ -167,9 +149,7 @@ code { font: 0.85em var(--mono); background: var(--vela-2); padding: 1px 5px; bo
 
 /* ---------- parcelas ---------- */
 .alivio { margin: 10px 0 0; padding-left: 20px; color: var(--suave); font-size: 14px; }
-.alivio:empty { display: none; }
 .curva { display: flex; align-items: flex-end; gap: 5px; height: 140px; margin: 16px 0 26px; border-bottom: 1px solid var(--linha); }
-.curva:empty { display: none; }
 .coluna { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; min-width: 0; }
 .barra-v { width: 100%; max-width: 36px; background: rgba(0, 102, 255, .45); border-radius: 6px 6px 2px 2px; }
 .coluna:first-child .barra-v { background: var(--azul); }

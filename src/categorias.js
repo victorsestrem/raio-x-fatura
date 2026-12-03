@@ -92,18 +92,11 @@
 
   // Só compras da fatura atual, sem parcela (assinatura não é parcelada).
   function acharAssinaturas(transacoes) {
-    const grupos = new Map();
-    for (const t of transacoes) {
-      if (t.tipo !== "compra" || t.secao !== "atual" || t.parcela) continue;
-      const nome = assinaturaDe(t.descricao);
-      if (!nome) continue;
-      const g = grupos.get(nome) || { nome, mensal: 0, cobrancas: 0, descricoes: [] };
-      g.mensal = U.centavos(g.mensal + t.valor);
-      g.cobrancas += 1;
-      g.descricoes.push(t.descricao);
-      grupos.set(nome, g);
-    }
-    const lista = [...grupos.values()].map((g) => Object.assign(g, { anual: U.centavos(g.mensal * 12) }))
+    const candidatas = transacoes.filter((t) => t.tipo === "compra" && t.secao === "atual" && !t.parcela);
+    const lista = [...U.agrupar(candidatas, (t) => assinaturaDe(t.descricao))]
+      .filter(([nome]) => nome)
+      .map(([nome, g]) => ({ nome, mensal: U.centavos(g.reduce((s, t) => s + t.valor, 0)) }))
+      .map((g) => Object.assign(g, { anual: U.centavos(g.mensal * 12) }))
       .sort((a, b) => b.mensal - a.mensal);
     const mensal = U.centavos(lista.reduce((s, g) => s + g.mensal, 0));
     return { lista, mensal, anual: U.centavos(mensal * 12) };

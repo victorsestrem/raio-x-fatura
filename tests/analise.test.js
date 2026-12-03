@@ -47,8 +47,8 @@ test("cobranças estranhas: repetidas no mesmo dia/valor e tarifas", () => {
   const r = A.acharEstranhas([
     compra("UBER *TRIP", 18.5), compra("UBER *TRIP", 18.5), compra("UBER *TRIP", 18.5),
     compra("UBER *TRIP", 22), // valor diferente: não é repetida
-    compra("ANUIDADE DIFERENCIADA", 35),
-    compra("IOF COMPRA INTERNACIONAL", 3.2),
+    compra("ANUIDADE DIFERENCIADA", 35, "Tarifas e juros"),
+    compra("IOF COMPRA INTERNACIONAL", 3.2, "Tarifas e juros"),
     compra("LOJA - Parcela 2/3", 50, "Outros", { parcela: { loja: "LOJA", atual: 2, total: 3 } }),
     compra("LOJA - Parcela 2/3", 50, "Outros", { parcela: { loja: "LOJA", atual: 2, total: 3 } }),
   ]);
@@ -56,6 +56,16 @@ test("cobranças estranhas: repetidas no mesmo dia/valor e tarifas", () => {
   assert.equal(r.repetidas[0].vezes, 3);
   assert.equal(r.repetidas[0].excesso, 37);
   assert.equal(r.tarifas.length, 2);
+});
+
+test("tarifa é a mesma nas estranhas e nas barras (QA-006)", () => {
+  const transacoes = C.categorizar([compra("PORTO SEGURO AUTO", 180), compra("SEGURO CARTAO PROTEGIDO", 9.9)]);
+  const estranhas = A.acharEstranhas(transacoes);
+  assert.deepEqual(estranhas.tarifas.map((t) => t.descricao), ["SEGURO CARTAO PROTEGIDO"]);
+  const barras = Object.fromEntries(A.somarCategorias(transacoes).lista.map((c) => [c.categoria, c.total]));
+  assert.deepEqual(barras, { Outros: 180, "Tarifas e juros": 9.9 });
+  const corrigidas = C.categorizar(transacoes, { [C.chaveLoja("SEGURO CARTAO PROTEGIDO")]: "Outros" });
+  assert.equal(A.acharEstranhas(corrigidas).tarifas.length, 0); // a correção da pessoa vale nas estranhas
 });
 
 test("onde cortar: 3 maiores economias por ano", () => {

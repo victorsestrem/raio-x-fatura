@@ -7,19 +7,13 @@
     : raiz.RaioX;
   const U = R.util;
 
-  const TARIFA = /\bIOF\b|\bANUIDADE\b|\bJUROS\b|\bMULTA\b|\bENCARGO|\bTARIFA\b|\bSEGURO\b|\bPROTECAO\b|\bAVAL EMERG|\bSAQUE\b/;
+  // compras: só as compras da fatura atual (analisar filtra uma vez e passa adiante).
 
   // Repetidas (mesma loja, mesmo valor, mesmo dia, sem parcela) e tarifas.
-  function acharEstranhas(transacoes) {
-    const compras = transacoes.filter((t) => t.tipo === "compra" && t.secao === "atual");
-    const grupos = new Map();
-    for (const t of compras) {
-      if (t.parcela) continue;
-      const k = [t.data.ano, t.data.mes, t.data.dia, U.normalizar(t.descricao), t.valor.toFixed(2)].join("|");
-      const g = grupos.get(k) || [];
-      g.push(t);
-      grupos.set(k, g);
-    }
+  // Tarifa é o que ficou na categoria "Tarifas e juros": a mesma regra das barras, e a correção da pessoa vale aqui também.
+  function acharEstranhas(compras) {
+    const grupos = U.agrupar(compras.filter((t) => !t.parcela),
+      (t) => [t.data.ano, t.data.mes, t.data.dia, U.normalizar(t.descricao), t.valor.toFixed(2)].join("|"));
     const repetidas = [...grupos.values()].filter((g) => g.length > 1).map((g) => ({
       tipo: "repetida",
       descricao: g[0].descricao,
@@ -28,7 +22,7 @@
       vezes: g.length,
       excesso: U.centavos(g[0].valor * (g.length - 1)),
     }));
-    const tarifas = compras.filter((t) => TARIFA.test(U.normalizar(t.descricao))).map((t) => ({
+    const tarifas = compras.filter((t) => t.categoria === "Tarifas e juros").map((t) => ({
       tipo: "tarifa",
       descricao: t.descricao,
       data: t.data,
@@ -36,29 +30,23 @@
       vezes: 1,
       excesso: t.valor,
     }));
-    return { repetidas, tarifas, total: U.centavos([...repetidas, ...tarifas].reduce((s, e) => s + e.excesso, 0)) };
+    const somar = (lista) => U.centavos(lista.reduce((s, e) => s + e.excesso, 0));
+    const soma = { repetidas: somar(repetidas), tarifas: somar(tarifas) };
+    return { repetidas, tarifas, soma, total: U.centavos(soma.repetidas + soma.tarifas) };
   }
 
-  // Soma por categoria (só compras da fatura atual).
-  function somarCategorias(transacoes) {
-    const compras = transacoes.filter((t) => t.tipo === "compra" && t.secao === "atual");
+  // Soma por categoria.
+  function somarCategorias(compras) {
     const total = compras.reduce((s, t) => s + t.valor, 0);
-    const mapa = new Map();
-    for (const t of compras) {
-      const g = mapa.get(t.categoria) || { categoria: t.categoria, total: 0, quantidade: 0 };
-      g.total = U.centavos(g.total + t.valor);
-      g.quantidade += 1;
-      mapa.set(t.categoria, g);
-    }
-    const lista = [...mapa.values()].sort((a, b) => b.total - a.total)
+    const lista = [...U.agrupar(compras, (t) => t.categoria)]
+      .map(([categoria, g]) => ({ categoria, total: U.centavos(g.reduce((s, t) => s + t.valor, 0)) }))
+      .sort((a, b) => b.total - a.total)
       .map((g) => Object.assign(g, { parte: total ? g.total / total : 0 }));
     const conhecido = compras.filter((t) => t.categoria !== "Outros").reduce((s, t) => s + t.valor, 0);
     return {
       lista,
       total: U.centavos(total),
       percentualCategorizado: total ? Math.round((conhecido / total) * 100) : 0,
-      linhasCategorizadas: compras.filter((t) => t.categoria !== "Outros").length,
-      linhasCompras: compras.length,
     };
   }
 
@@ -75,19 +63,17 @@
       });
     }
     if (estranhas.tarifas.length) {
-      const soma = U.centavos(estranhas.tarifas.reduce((s, t) => s + t.valor, 0));
       opcoes.push({
         titulo: "Cortar tarifas, juros e IOF",
-        detalhe: `${U.dinheiro(soma)} nesta fatura. Peça isenção da anuidade e evite compra no exterior e atraso.`,
-        porAno: U.centavos(soma * 12),
+        detalhe: `${U.dinheiro(estranhas.soma.tarifas)} nesta fatura. Peça isenção da anuidade e evite compra no exterior e atraso.`,
+        porAno: U.centavos(estranhas.soma.tarifas * 12),
       });
     }
     if (estranhas.repetidas.length) {
-      const soma = U.centavos(estranhas.repetidas.reduce((s, t) => s + t.excesso, 0));
       opcoes.push({
         titulo: "Contestar cobranças repetidas",
-        detalhe: `${estranhas.repetidas.length} cobrança(s) iguais no mesmo dia somam ${U.dinheiro(soma)} a mais. Confira e peça estorno ao banco.`,
-        porAno: soma,
+        detalhe: `${estranhas.repetidas.length} cobrança(s) iguais no mesmo dia somam ${U.dinheiro(estranhas.soma.repetidas)} a mais. Confira e peça estorno ao banco.`,
+        porAno: estranhas.soma.repetidas,
       });
     }
     const variavel = categorias.lista.find((c) => !NAO_CORTAVEL.has(c.categoria));
@@ -109,20 +95,18 @@
     const ref = fatura.vencimento || referenciaPelasDatas(transacoes);
     const parcelas = R.parcelas.calcularParcelas(transacoes, ref);
     const assinaturas = R.categorias.acharAssinaturas(transacoes);
-    const estranhas = acharEstranhas(transacoes);
-    const categorias = somarCategorias(transacoes);
+    const compras = transacoes.filter((t) => t.tipo === "compra" && t.secao === "atual");
+    const estranhas = acharEstranhas(compras);
+    const categorias = somarCategorias(compras);
     const cortar = ondeCortar({ assinaturas, estranhas, categorias });
-    const atuais = transacoes.filter((t) => t.secao === "atual");
     return {
       banco: fatura.banco,
       nomeBanco: fatura.nomeBanco,
       vencimento: fatura.vencimento,
-      referencia: ref,
       avisos: fatura.avisos,
-      linhasLidas: fatura.linhasLidas,
       transacoes,
+      compras,
       totalCompras: categorias.total,
-      creditos: U.centavos(atuais.filter((t) => t.tipo !== "compra").reduce((s, t) => s + t.valor, 0)),
       proximas: transacoes.filter((t) => t.secao === "proximas").length,
       parcelas,
       assinaturas,
@@ -132,16 +116,13 @@
     };
   }
 
+  // Sem vencimento: o mês da compra mais recente (sem compra nenhuma, o mês de hoje).
   function referenciaPelasDatas(transacoes) {
-    let maior = null;
-    for (const t of transacoes) {
-      const v = t.data.ano * 12 + t.data.mes;
-      if (maior === null || v > maior) maior = v;
+    if (!transacoes.length) {
+      const hoje = new Date();
+      return { ano: hoje.getFullYear(), mes: hoje.getMonth() + 1 };
     }
-    if (maior === null) {
-      const d = new Date();
-      return { ano: d.getFullYear(), mes: d.getMonth() + 1 };
-    }
+    const maior = Math.max(...transacoes.map((t) => t.data.ano * 12 + t.data.mes));
     return { ano: Math.floor((maior - 1) / 12), mes: ((maior - 1) % 12) + 1 };
   }
 

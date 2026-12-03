@@ -43,11 +43,27 @@
     return Math.round(v * 100) / 100;
   }
 
+  // Separa a lista por chave: Map(chave -> itens com essa chave), na ordem em que aparecem.
+  function agrupar(lista, chaveDe) {
+    const grupos = new Map();
+    for (const item of lista) {
+      const chave = chaveDe(item);
+      if (!grupos.has(chave)) grupos.set(chave, []);
+      grupos.get(chave).push(item);
+    }
+    return grupos;
+  }
+
+  // { dia: 5, mes: 3 } -> "05/03"
+  function dataCurta(d) {
+    return `${String(d.dia).padStart(2, "0")}/${String(d.mes).padStart(2, "0")}`;
+  }
+
   function dinheiro(v) {
     return centavos(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   }
 
-  const api = { MESES, MESES_NOME, semAcento, normalizar, valorBR, mesDeNome, somarMeses, nomeMes, centavos, dinheiro };
+  const api = { MESES, MESES_NOME, semAcento, normalizar, valorBR, mesDeNome, somarMeses, nomeMes, centavos, dataCurta, dinheiro, agrupar };
   if (emNode) module.exports = api;
   else (raiz.RaioX = raiz.RaioX || {}).util = api;
 })(globalThis);
