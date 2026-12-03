@@ -1,5 +1,7 @@
 # Raio-X da Fatura (Credit Card Bill X-Ray)
 
+[![testes](https://github.com/victorsestrem/raio-x-fatura/actions/workflows/testes.yml/badge.svg)](https://github.com/victorsestrem/raio-x-fatura/actions/workflows/testes.yml)
+
 [Português](README.md) · **English**
 
 Drop your credit card bill PDF and see installments, subscriptions, where the money went, odd
