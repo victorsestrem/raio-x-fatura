@@ -58,16 +58,22 @@ artificial.
 O PDF é lido dentro da sua aba. Não existe servidor do Raio-X: a página é só um arquivo HTML com
 JavaScript. Não tem cadastro, analytics nem rastreador, e nenhum script vem de outro site.
 
-Você não precisa acreditar na gente. Dá para conferir de dois jeitos:
+Você não precisa acreditar na gente. Dá para conferir de três jeitos:
 
-1. **A regra do próprio navegador.** O `index.html` traz uma política de segurança
-   (Content-Security-Policy) com `connect-src 'none'`. Ela manda o navegador **bloquear qualquer
-   conexão** que o JavaScript da página tente abrir — ou seja, mesmo que alguém quisesse, o código
-   não consegue enviar a fatura para lugar nenhum. Veja a linha no topo do
-   [`index.html`](index.html).
-2. **A aba Rede.** Abra as ferramentas do desenvolvedor (F12 ou `Cmd+Option+I` no Mac), vá na aba
+1. **O código é aberto e curto.** Qualquer pessoa lê os arquivos de [`src/`](src/) e confere que
+   nada da fatura é enviado. Essa é a garantia principal.
+2. **A regra do próprio navegador.** O `index.html` traz uma política de segurança
+   (Content-Security-Policy) com `connect-src 'none'`. Ela manda o navegador **bloquear as
+   conexões** que o JavaScript da página tente abrir: `fetch`, XHR, WebSocket, imagens e scripts de
+   outros sites. Veja a linha no topo do [`index.html`](index.html). Ela tem limite: não impede a
+   página de **ir para outro endereço** (um link, um redirecionamento) nem o **WebRTC** (o canal de
+   chamada de voz e vídeo do navegador). É uma segunda trava, não a única.
+3. **A aba Rede.** Abra as ferramentas do desenvolvedor (F12 ou `Cmd+Option+I` no Mac), vá na aba
    **Rede** (Network), recarregue a página e leia uma fatura. Só aparecem os arquivos da própria
    página (`.html`, `.css`, `.js`). Nenhuma requisição sai depois que você solta o PDF.
+
+Quer certeza total? Baixe a pasta e abra o `index.html` com a internet desligada (veja
+[Como usar sem internet](#como-usar-sem-internet-baixando-a-pasta)). Sem rede, nada sai.
 
 O que fica no seu computador: só as correções de categoria que você fizer (nome da loja e
 categoria), no `localStorage` do navegador. O conteúdo da fatura não é guardado. Para apagar, limpe
@@ -100,6 +106,10 @@ faturas inventadas. Um banco pode mudar o layout sem aviso.
 - **Firefox ainda não testado.** A página foi testada no Chrome e no Safari.
 - **Edge não testado à parte.** Ele usa o mesmo motor do Chrome.
 - **Sem IA nesta versão.**
+- **Use só o endereço oficial** (no topo) ou a pasta baixada. Outro site pode mostrar a página
+  dentro dele, num quadro, para enganar: ele não lê a fatura, mas pode pôr botões falsos por cima.
+- **PDF adulterado.** A página lê o texto do PDF como ele está, até texto invisível. Uma fatura
+  falsa pode esconder uma linha que não aparece na tela e vira compra na análise.
 
 ## Rodar os testes
 
