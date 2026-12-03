@@ -106,6 +106,10 @@ faturas inventadas. Um banco pode mudar o layout sem aviso.
 - **Firefox ainda não testado.** A página foi testada no Chrome e no Safari.
 - **Edge não testado à parte.** Ele usa o mesmo motor do Chrome.
 - **Sem IA nesta versão.**
+- **Use só o endereço oficial** (no topo) ou a pasta baixada. Outro site pode mostrar a página
+  dentro dele, num quadro, para enganar: ele não lê a fatura, mas pode pôr botões falsos por cima.
+- **PDF adulterado.** A página lê o texto do PDF como ele está, até texto invisível. Uma fatura
+  falsa pode esconder uma linha que não aparece na tela e vira compra na análise.
 
 ## Rodar os testes
 

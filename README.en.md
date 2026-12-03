@@ -111,6 +111,11 @@ Portuguese) and from made-up bills. A bank can change its layout without notice.
 - **Firefox not tested yet.** The page has been tested in Chrome and Safari.
 - **Edge not tested separately.** It runs on the same engine as Chrome.
 - **No AI in this version.**
+- **Only use the official address** (at the top) or the downloaded folder. Another site can show
+  the page inside itself, in a frame, to trick you: it can't read your bill, but it can lay fake
+  buttons over it.
+- **Tampered PDFs.** The page reads the PDF's text as is, even invisible text. A fake bill can hide
+  a line that doesn't show on screen and turns into a purchase in the analysis.
 
 ## Running the tests
 
