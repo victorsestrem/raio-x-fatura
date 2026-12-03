@@ -13,3 +13,5 @@
 - 2026-11-29 · Layout da página: variação 6 (barra lateral escura, tons de azul, claro por padrão com escuro) · Victor (12:46)
 - 2026-12-03 · Lançamento (repo público + Pages) só depois da auditoria e da correção do código · Victor (09:16)
 - 2026-12-03 · Post longo sem a frase "há mais de 10 anos" · Victor (09:16)
+- 2026-12-03 · Histórico reescrito com o e-mail noreply do GitHub antes de o repositório ficar público · Victor (09:31, "Troca pelo anônimo")
+- 2026-12-03 · Corrigir os 19 achados do laudo de 03/12 nos 6 lotes antes do lançamento · Victor (09:31, "Os 6 lotes")
