@@ -85,8 +85,7 @@
     if (cancelarAnterior) cancelarAnterior.abort();
     if (fecharSenha) fecharSenha();
     const controle = (cancelarAnterior = new AbortController());
-    $("resultado").hidden = true;
-    mostrarNavResultado(false);
+    apagarResultado();
     status("Lendo o PDF…");
     let bytes;
     try {
@@ -161,6 +160,17 @@
     $("n-categorias").textContent = r.categorias.lista.length;
     $("n-estranhas").textContent = est;
     mostrarNavResultado(true);
+  }
+
+  // Apaga a fatura da página (não só esconde): nada dela fica no DOM para extensão, inspetor ou "Salvar como".
+  const COM_DADOS = ["kpis", "resumo", "avisos", "cortar", "cortar-lead", "parcelas-resumo", "alivio", "curva", "parcelas",
+    "assinaturas-resumo", "assinaturas", "barras", "compras", "estranhas-resumo", "estranhas", "lado-valor", "lado-meta",
+    "n-cortar", "n-parcelas", "n-assinaturas", "n-categorias", "n-estranhas"];
+  function apagarResultado() {
+    linhasAtuais = null;
+    $("resultado").hidden = true;
+    mostrarNavResultado(false);
+    COM_DADOS.forEach((id) => limpar($(id)));
   }
 
   function mostrarNavResultado(sim) {
@@ -299,9 +309,7 @@
   window.addEventListener("dragover", (ev) => ev.preventDefault());
   window.addEventListener("drop", (ev) => ev.preventDefault());
   $("outra").addEventListener("click", () => {
-    linhasAtuais = null;
-    $("resultado").hidden = true;
-    mostrarNavResultado(false);
+    apagarResultado();
     status("");
     $("entrada").scrollIntoView({ behavior: "smooth" });
     $("arquivo").click();
