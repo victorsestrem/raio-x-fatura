@@ -43,11 +43,16 @@
     return Math.round(v * 100) / 100;
   }
 
+  // { dia: 5, mes: 3 } -> "05/03"
+  function dataCurta(d) {
+    return `${String(d.dia).padStart(2, "0")}/${String(d.mes).padStart(2, "0")}`;
+  }
+
   function dinheiro(v) {
     return centavos(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   }
 
-  const api = { MESES, MESES_NOME, semAcento, normalizar, valorBR, mesDeNome, somarMeses, nomeMes, centavos, dinheiro };
+  const api = { MESES, MESES_NOME, semAcento, normalizar, valorBR, mesDeNome, somarMeses, nomeMes, centavos, dataCurta, dinheiro };
   if (emNode) module.exports = api;
   else (raiz.RaioX = raiz.RaioX || {}).util = api;
 })(globalThis);

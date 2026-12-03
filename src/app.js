@@ -42,7 +42,6 @@
     alvo.appendChild(thead);
     alvo.appendChild(tbody);
   }
-  const data = (d) => `${String(d.dia).padStart(2, "0")}/${String(d.mes).padStart(2, "0")}`;
   const mesCurto = (m) => `${U.MESES[m.mes - 1].toLowerCase()}/${String(m.ano).slice(2)}`;
 
   // ---------- status e senha ----------
@@ -151,7 +150,7 @@
     $("lado-total").hidden = false;
     $("lado-valor").textContent = U.dinheiro(r.totalCompras);
     $("lado-meta").textContent = r.vencimento
-      ? `${r.nomeBanco} · vence ${String(r.vencimento.dia).padStart(2, "0")}/${String(r.vencimento.mes).padStart(2, "0")}`
+      ? `${r.nomeBanco} · vence ${U.dataCurta(r.vencimento)}`
       : r.nomeBanco;
     $("cortar-lead").textContent = cortarAno ? `até ${U.dinheiro(cortarAno)} por ano` : "";
     $("n-cortar").textContent = r.cortar.length;
@@ -180,18 +179,17 @@
 
   function desenharResumo(r) {
     const dl = limpar($("resumo"));
-    const compras = r.transacoes.filter((t) => t.secao === "atual" && t.tipo === "compra");
     const itens = [
       ["Banco", r.nomeBanco],
-      ["Vencimento", r.vencimento ? `${String(r.vencimento.dia).padStart(2, "0")}/${String(r.vencimento.mes).padStart(2, "0")}/${r.vencimento.ano}` : "não encontrado"],
+      ["Vencimento", r.vencimento ? `${U.dataCurta(r.vencimento)}/${r.vencimento.ano}` : "não encontrado"],
       ["Compras nesta fatura", U.dinheiro(r.totalCompras)],
-      ["Lançamentos lidos", `${compras.length} compras · ${r.transacoes.length - compras.length - r.proximas} pagamentos e créditos`],
+      ["Lançamentos lidos", `${r.compras.length} compras · ${r.transacoes.length - r.compras.length - r.proximas} pagamentos e créditos`],
       ["Categorizado", `${r.categorias.percentualCategorizado}% do valor`],
     ];
     for (const [k, v] of itens) { dl.appendChild(el("dt", k)); dl.appendChild(el("dd", v)); }
     const av = limpar($("avisos"));
     const avisos = r.avisos.slice();
-    if (!compras.length) avisos.push("Não reconheci nenhuma compra. O formato desta fatura pode ser novo para o Raio-X.");
+    if (!r.compras.length) avisos.push("Não reconheci nenhuma compra. O formato desta fatura pode ser novo para o Raio-X.");
     if (r.proximas) avisos.push(`${r.proximas} lançamento(s) de próximas faturas ficaram fora da conta deste mês.`);
     avisos.forEach((a) => av.appendChild(el("li", a)));
   }
@@ -259,7 +257,7 @@
       linha.appendChild(el("span", `${U.dinheiro(c.total)} · ${Math.round(c.parte * 100)}%`, "barra-valor"));
       barras.appendChild(linha);
     });
-    const compras = r.transacoes.filter((t) => t.secao === "atual" && t.tipo === "compra")
+    const compras = [...r.compras]
       .sort((a, b) => (a.categoria === "Outros" ? -1 : 0) - (b.categoria === "Outros" ? -1 : 0) || b.valor - a.valor);
     tabela($("compras"), ["Data", "Compra", "Valor", "Categoria"], compras.map((t) => {
       const sel = el("select");
@@ -274,7 +272,7 @@
         correcoes = R.categorias.salvarCorrecao(armazem, correcoes, t.chave, sel.value);
         desenhar();
       });
-      return [data(t.data), t.descricao, U.dinheiro(t.valor), sel];
+      return [U.dataCurta(t.data), t.descricao, U.dinheiro(t.valor), sel];
     }));
   }
 
@@ -285,7 +283,7 @@
       ? `${lista.length} item(ns) para conferir, somando ${U.dinheiro(e.total)}.`
       : "Nada estranho: nenhuma cobrança repetida e nenhuma tarifa.";
     tabela($("estranhas"), ["O quê", "Data", "Valor", "Por quê"], lista.map((x) => [
-      x.descricao, data(x.data), U.dinheiro(x.excesso),
+      x.descricao, U.dataCurta(x.data), U.dinheiro(x.excesso),
       x.tipo === "repetida" ? `cobrada ${x.vezes} vezes no mesmo dia, mesmo valor` : "tarifa, juros ou IOF",
     ]));
   }

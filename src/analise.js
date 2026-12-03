@@ -7,10 +7,11 @@
     : raiz.RaioX;
   const U = R.util;
 
+  // compras: só as compras da fatura atual (analisar filtra uma vez e passa adiante).
+
   // Repetidas (mesma loja, mesmo valor, mesmo dia, sem parcela) e tarifas.
   // Tarifa é o que ficou na categoria "Tarifas e juros": a mesma regra das barras, e a correção da pessoa vale aqui também.
-  function acharEstranhas(transacoes) {
-    const compras = transacoes.filter((t) => t.tipo === "compra" && t.secao === "atual");
+  function acharEstranhas(compras) {
     const grupos = new Map();
     for (const t of compras) {
       if (t.parcela) continue;
@@ -35,12 +36,13 @@
       vezes: 1,
       excesso: t.valor,
     }));
-    return { repetidas, tarifas, total: U.centavos([...repetidas, ...tarifas].reduce((s, e) => s + e.excesso, 0)) };
+    const somar = (lista) => U.centavos(lista.reduce((s, e) => s + e.excesso, 0));
+    const soma = { repetidas: somar(repetidas), tarifas: somar(tarifas) };
+    return { repetidas, tarifas, soma, total: U.centavos(soma.repetidas + soma.tarifas) };
   }
 
-  // Soma por categoria (só compras da fatura atual).
-  function somarCategorias(transacoes) {
-    const compras = transacoes.filter((t) => t.tipo === "compra" && t.secao === "atual");
+  // Soma por categoria.
+  function somarCategorias(compras) {
     const total = compras.reduce((s, t) => s + t.valor, 0);
     const mapa = new Map();
     for (const t of compras) {
@@ -71,19 +73,17 @@
       });
     }
     if (estranhas.tarifas.length) {
-      const soma = U.centavos(estranhas.tarifas.reduce((s, t) => s + t.valor, 0));
       opcoes.push({
         titulo: "Cortar tarifas, juros e IOF",
-        detalhe: `${U.dinheiro(soma)} nesta fatura. Peça isenção da anuidade e evite compra no exterior e atraso.`,
-        porAno: U.centavos(soma * 12),
+        detalhe: `${U.dinheiro(estranhas.soma.tarifas)} nesta fatura. Peça isenção da anuidade e evite compra no exterior e atraso.`,
+        porAno: U.centavos(estranhas.soma.tarifas * 12),
       });
     }
     if (estranhas.repetidas.length) {
-      const soma = U.centavos(estranhas.repetidas.reduce((s, t) => s + t.excesso, 0));
       opcoes.push({
         titulo: "Contestar cobranças repetidas",
-        detalhe: `${estranhas.repetidas.length} cobrança(s) iguais no mesmo dia somam ${U.dinheiro(soma)} a mais. Confira e peça estorno ao banco.`,
-        porAno: soma,
+        detalhe: `${estranhas.repetidas.length} cobrança(s) iguais no mesmo dia somam ${U.dinheiro(estranhas.soma.repetidas)} a mais. Confira e peça estorno ao banco.`,
+        porAno: estranhas.soma.repetidas,
       });
     }
     const variavel = categorias.lista.find((c) => !NAO_CORTAVEL.has(c.categoria));
@@ -105,8 +105,9 @@
     const ref = fatura.vencimento || referenciaPelasDatas(transacoes);
     const parcelas = R.parcelas.calcularParcelas(transacoes, ref);
     const assinaturas = R.categorias.acharAssinaturas(transacoes);
-    const estranhas = acharEstranhas(transacoes);
-    const categorias = somarCategorias(transacoes);
+    const compras = transacoes.filter((t) => t.tipo === "compra" && t.secao === "atual");
+    const estranhas = acharEstranhas(compras);
+    const categorias = somarCategorias(compras);
     const cortar = ondeCortar({ assinaturas, estranhas, categorias });
     return {
       banco: fatura.banco,
@@ -114,6 +115,7 @@
       vencimento: fatura.vencimento,
       avisos: fatura.avisos,
       transacoes,
+      compras,
       totalCompras: categorias.total,
       proximas: transacoes.filter((t) => t.secao === "proximas").length,
       parcelas,
