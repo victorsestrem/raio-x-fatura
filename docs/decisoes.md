@@ -11,3 +11,5 @@
 - 2026-11-29 · Corrigir as duas falhas do protótipo (teto do PDF, correções do navegador) antes de o código ficar público · Victor (11:06, "Corrige antes")
 - 2026-11-29 · Licença MIT, "Copyright (c) 2026 SestremLabs" · Victor (12:08, "MIT")
 - 2026-11-29 · Layout da página: variação 6 (barra lateral escura, tons de azul, claro por padrão com escuro) · Victor (12:46)
+- 2026-12-03 · Lançamento (repo público + Pages) só depois da auditoria e da correção do código · Victor (09:16)
+- 2026-12-03 · Post longo sem a frase "há mais de 10 anos" · Victor (09:16)
