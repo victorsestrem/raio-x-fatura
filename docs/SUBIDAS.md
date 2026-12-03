@@ -29,3 +29,5 @@
 | 2026-12-03 14:12 | PR #14 `d0e9192` refactor: uma regra de tarifa, código morto e repetido fora (Lote 5, −52 linhas) — ramo enviado, PR aberto | GitHub (ramo) | Victor 14:12 ("Push", botão) | Control aprovou | fechar o PR #14 |
 | 2026-12-03 14:16 | PR #14 merge `3a6b3d0` refactor: uma regra de tarifa, código morto e repetido fora (Lote 5, −52 linhas) | main | Victor 14:16 ("1 merge") | Control aprovou · CI verde | `git revert -m 1 3a6b3d0` |
 | 2026-12-03 20:07 | PR #15 `889ce5f` fix(acessibilidade): foco, curva falada, ano fixo, senha (Lote 6) — ramo enviado, PR aberto | GitHub (ramo) | Victor 20:06 ("Push privado", botão) | Control aprovou · 41/41 | fechar o PR #15 |
+| 2026-12-03 20:09 | PR #15 merge `97579e4` fix(acessibilidade): foco, curva falada, ano fixo, senha (Lote 6) | main | Victor 20:09 ("2 merge") | Control aprovou · CI verde | `git revert -m 1 97579e4` |
+| 2026-12-03 20:09 | PR #16 `9c0518e` docs: vitrine, README explica o processo, npm test (Lote 7) — ramo enviado, PR aberto | GitHub (ramo) | Victor 20:09 ("3 push") | Control aprovou · 40/40 | fechar o PR #16 |

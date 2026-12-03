@@ -19,3 +19,6 @@
 - 2026-12-03 · PDF-bomba no arquivo baixado (file://) segue travando a aba: aceito, com aviso no README · Victor (12:20, "1 A")
 - 2026-12-03 · O worker do pdf.js não herda a CSP da página: aceito (pdf.js conferido pelo CI), contado no README · Victor (12:20, "2 aceita")
 - 2026-12-03 · Polimento visual: aplicar as 8 mudanças do estudo (M1–M8, 30 linhas de CSS) · Victor (12:23, "Todas as 8")
+
+## 03/12/2026 20:09 — modelo de PR fica no público
+O `.github/pull_request_template.md` (campos DNS, deploy, senhas, cobrança) fica como está no repositório público. Victor: "1 manter".
