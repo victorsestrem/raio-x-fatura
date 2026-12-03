@@ -197,6 +197,46 @@ details summary { cursor: pointer; color: var(--azul-texto); font-size: 14px; ma
 .rodape-nota { text-align: center; margin-top: 24px; }
 .rodape { color: var(--fraca); font-size: 13px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--linha-suave); }
 
+/* ===== polimento 03/12 (proposta) ===== */
+/* M1 · números em Inter com algarismos de mesma largura; a mono fica só nos rótulos pequenos */
+.kpi .v, .lado-total .v { font-family: var(--sans); font-weight: 650; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+.destaque, .barra-valor, .tabela td.num, .nav .num { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.destaque { font-size: 14px; }
+.tabela td.num { font-size: 14px; }
+.barra-valor { font-size: 13px; }
+.nav .num { font-size: 12px; }
+/* M2 · hierarquia: título de seção maior e mais ar entre as seções */
+.topo h1 { font-size: 30px; letter-spacing: -0.03em; }
+.t-sec { font-size: 18px; letter-spacing: -0.02em; }
+.sec { margin-top: 40px; }
+.sec-cab { margin-bottom: 14px; }
+/* M3 · depois de ler, a área de arrastar encolhe e para de competir com o resultado */
+.conteudo:has(#resultado:not([hidden])) .zona { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 10px; padding: 14px 16px; }
+.conteudo:has(#resultado:not([hidden])) .zona-titulo { font-size: 15px; }
+.conteudo:has(#resultado:not([hidden])) .zona-bancos { display: none; }
+.conteudo:has(#resultado:not([hidden])) #entrada .nota { display: none; }
+/* M4 · faixa de privacidade mais calma: sem moldura azul, só o ponto e a frase em azul */
+.privacidade { border-color: var(--linha-suave); background: var(--cartao); box-shadow: var(--sombra); }
+/* M5 · gráfico de parcelas: grade leve, barras mais finas, mês atual destacado */
+.curva { gap: 10px; background: repeating-linear-gradient(to top, transparent 0 34px, var(--linha-suave) 34px 35px); }
+.barra-v { max-width: 28px; background: var(--tom-5); opacity: .5; border-radius: 4px 4px 0 0; }
+.coluna:first-child .barra-v { background: var(--azul); opacity: 1; }
+.rotulo { font: 11px var(--sans); }
+.coluna:first-child .rotulo { color: var(--tinta); font-weight: 600; }
+/* M6 · tabela: cabeçalho mais discreto, linhas com mais ar e destaque ao passar o mouse */
+.tabela th { font-weight: 600; font-size: 10.5px; padding: 8px 10px; }
+.tabela td { padding: 12px 10px; }
+.tabela tbody tr:hover td { background: var(--vela-1); }
+.tabela td:first-child { font-weight: 500; }
+/* M7 · cartões: canto e sombra mais finos; o realce vira só a borda azul */
+:root { --raio-cartao: 16px; --raio-painel: 12px; --sombra: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 16px -8px rgba(15, 23, 42, .08); }
+.kpi.realce { background: var(--cartao); box-shadow: var(--sombra), inset 0 3px 0 var(--azul); border-color: var(--linha-suave); }
+/* M8 · barras de categoria: trilho fino e redondo, nome e valor alinhados */
+.barras { gap: 12px; }
+.trilho { height: 6px; border-radius: 999px; }
+.barra-h { border-radius: 999px; }
+.barra-nome { color: var(--tinta); }
+
 @media (max-width: 1100px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
