@@ -23,7 +23,7 @@ async function ler(nome, password) {
   let linhas = [];
   for (let p = 1; p <= doc.numPages; p++) {
     const pagina = await doc.getPage(p);
-    linhas = linhas.concat(agruparLinhas((await pagina.getTextContent()).items, p));
+    linhas = linhas.concat(agruparLinhas((await pagina.getTextContent()).items));
   }
   await tarefa.destroy();
   return analisar(linhas);

@@ -5,7 +5,7 @@
   const emNode = typeof module === "object" && module.exports;
 
   // itens: o "items" de page.getTextContent() — { str, transform: [a,b,c,d,x,y], width, height }
-  function agruparLinhas(itens, pagina = 1) {
+  function agruparLinhas(itens) {
     const pedacos = [];
     for (const it of itens) {
       if (!it || typeof it.str !== "string" || it.str.trim() === "") continue;
@@ -41,7 +41,7 @@
         texto += p.s;
         fimAnterior = p.x + p.w;
       }
-      return { pagina, y: l.y, texto: texto.replace(/\s+/g, " ").trim() };
+      return { texto: texto.replace(/\s+/g, " ").trim() };
     });
   }
 

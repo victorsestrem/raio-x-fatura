@@ -10,13 +10,13 @@
   const VALOR = "(\\d{1,3}(?:\\.\\d{3})*,\\d{2})";
   const MENOS = "[-−–]"; // hífen, sinal de menos Unicode (Nubank) e meia-risca
 
-  const BANCOS = {
-    nubank: { nome: "Nubank", senha: "A fatura do Nubank costuma vir sem senha." },
-    inter: { nome: "Inter", senha: "No Inter, a senha são os 6 primeiros dígitos do seu CPF." },
-    itau: { nome: "Itaú", senha: "Tente a senha que o Itaú informou no e-mail da fatura." },
-    bradesco: { nome: "Bradesco", senha: "Tente a senha que o Bradesco informou no e-mail da fatura." },
-    c6: { nome: "C6 Bank", senha: "No C6, a senha são os 6 primeiros dígitos do seu CPF ou CNPJ." },
-    generico: { nome: "Banco não reconhecido", senha: "Use a senha que o banco informou junto com a fatura." },
+  const NOME_DO_BANCO = {
+    nubank: "Nubank",
+    inter: "Inter",
+    itau: "Itaú",
+    bradesco: "Bradesco",
+    c6: "C6 Bank",
+    generico: "Banco não reconhecido",
   };
 
   // Ordem importa: o mais específico primeiro.
@@ -106,7 +106,7 @@
   const PAGAMENTO = /\b(PAGAMENTO|PAGTO|PGTO|ESTORNO|CREDITO DE|DEVOLUCAO)\b/;
   const LINHA_DE_TOTAL = /^(TOTAL|SUBTOTAL|SALDO|LIMITE|FATURA ANTERIOR|VALOR MINIMO)/;
 
-  // linhas: [{ texto, pagina }] (saída de linhas.agruparLinhas, todas as páginas em ordem)
+  // linhas: [{ texto }] (saída de linhas.agruparLinhas, todas as páginas em ordem)
   function lerFatura(linhas, bancoForcado) {
     const textoTodo = linhas.map((l) => l.texto).join("\n");
     const banco = bancoForcado || detectarBanco(textoTodo);
@@ -120,7 +120,7 @@
     let secao = "atual";
     let pendente = null; // linha com data e descrição, sem valor (Bradesco)
 
-    linhas.forEach((l, indice) => {
+    linhas.forEach((l) => {
       const norm = U.normalizar(l.texto);
       const temValor = /\d,\d{2}(?!\d)/.test(l.texto);
       if (!temValor && INICIO_PROXIMAS.test(norm)) { secao = "proximas"; return; }
@@ -157,14 +157,12 @@
           tipo,
           secao,
           parcela: tipo === "compra" ? P.extrairParcela(descricao) : null,
-          pagina: l.pagina,
-          linha: indice,
         });
       }
     });
 
     if (!vencimento) avisos.push("Não achei a data de vencimento: as datas das parcelas são aproximadas.");
-    return { banco, nomeBanco: BANCOS[banco].nome, vencimento, transacoes, linhasLidas: linhas.length, avisos };
+    return { banco, nomeBanco: NOME_DO_BANCO[banco], vencimento, transacoes, avisos };
   }
 
   // Nubank e Itaú só mostram dia/mês: o ano sai do vencimento.
@@ -173,7 +171,7 @@
     return mes > vencimento.mes ? vencimento.ano - 1 : vencimento.ano;
   }
 
-  const api = { BANCOS, detectarBanco, acharVencimento, lerFatura, LEITORES };
+  const api = { detectarBanco, acharVencimento, lerFatura };
   if (emNode) module.exports = api;
   else (raiz.RaioX = raiz.RaioX || {}).bancos = api;
 })(globalThis);

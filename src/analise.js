@@ -44,9 +44,8 @@
     const total = compras.reduce((s, t) => s + t.valor, 0);
     const mapa = new Map();
     for (const t of compras) {
-      const g = mapa.get(t.categoria) || { categoria: t.categoria, total: 0, quantidade: 0 };
+      const g = mapa.get(t.categoria) || { categoria: t.categoria, total: 0 };
       g.total = U.centavos(g.total + t.valor);
-      g.quantidade += 1;
       mapa.set(t.categoria, g);
     }
     const lista = [...mapa.values()].sort((a, b) => b.total - a.total)
@@ -56,8 +55,6 @@
       lista,
       total: U.centavos(total),
       percentualCategorizado: total ? Math.round((conhecido / total) * 100) : 0,
-      linhasCategorizadas: compras.filter((t) => t.categoria !== "Outros").length,
-      linhasCompras: compras.length,
     };
   }
 
@@ -111,17 +108,13 @@
     const estranhas = acharEstranhas(transacoes);
     const categorias = somarCategorias(transacoes);
     const cortar = ondeCortar({ assinaturas, estranhas, categorias });
-    const atuais = transacoes.filter((t) => t.secao === "atual");
     return {
       banco: fatura.banco,
       nomeBanco: fatura.nomeBanco,
       vencimento: fatura.vencimento,
-      referencia: ref,
       avisos: fatura.avisos,
-      linhasLidas: fatura.linhasLidas,
       transacoes,
       totalCompras: categorias.total,
-      creditos: U.centavos(atuais.filter((t) => t.tipo !== "compra").reduce((s, t) => s + t.valor, 0)),
       proximas: transacoes.filter((t) => t.secao === "proximas").length,
       parcelas,
       assinaturas,

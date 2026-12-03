@@ -93,7 +93,7 @@
       for (let p = 1; p <= doc.numPages; p++) {
         const pagina = await doc.getPage(p);
         const conteudo = await pagina.getTextContent();
-        for (const l of R.linhas.agruparLinhas(conteudo.items, p)) linhas.push(l);
+        for (const l of R.linhas.agruparLinhas(conteudo.items)) linhas.push(l);
         pagina.cleanup();
       }
       return { linhas, paginas: doc.numPages };

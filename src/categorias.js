@@ -97,10 +97,8 @@
       if (t.tipo !== "compra" || t.secao !== "atual" || t.parcela) continue;
       const nome = assinaturaDe(t.descricao);
       if (!nome) continue;
-      const g = grupos.get(nome) || { nome, mensal: 0, cobrancas: 0, descricoes: [] };
+      const g = grupos.get(nome) || { nome, mensal: 0 };
       g.mensal = U.centavos(g.mensal + t.valor);
-      g.cobrancas += 1;
-      g.descricoes.push(t.descricao);
       grupos.set(nome, g);
     }
     const lista = [...grupos.values()].map((g) => Object.assign(g, { anual: U.centavos(g.mensal * 12) }))
