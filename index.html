@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Nada sai daqui: sem conexão de rede, só arquivos desta pasta. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Raio-X da Fatura</title>
   <meta name="description" content="Arraste o PDF da fatura do cartão e veja parcelas, assinaturas, para onde foi o dinheiro e onde cortar. Grátis, de código aberto, tudo no seu navegador.">
@@ -138,7 +138,6 @@
     </main>
   </div>
 
-  <script src="vendor/pdfjs/pdf.worker.min.js"></script>
   <script src="vendor/pdfjs/pdf.min.js"></script>
   <script src="src/util.js"></script>
   <script src="src/linhas.js"></script>
