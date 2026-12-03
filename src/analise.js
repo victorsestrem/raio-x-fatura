@@ -126,16 +126,13 @@
     };
   }
 
+  // Sem vencimento: o mês da compra mais recente (sem compra nenhuma, o mês de hoje).
   function referenciaPelasDatas(transacoes) {
-    let maior = null;
-    for (const t of transacoes) {
-      const v = t.data.ano * 12 + t.data.mes;
-      if (maior === null || v > maior) maior = v;
+    if (!transacoes.length) {
+      const hoje = new Date();
+      return { ano: hoje.getFullYear(), mes: hoje.getMonth() + 1 };
     }
-    if (maior === null) {
-      const d = new Date();
-      return { ano: d.getFullYear(), mes: d.getMonth() + 1 };
-    }
+    const maior = Math.max(...transacoes.map((t) => t.data.ano * 12 + t.data.mes));
     return { ano: Math.floor((maior - 1) / 12), mes: ((maior - 1) % 12) + 1 };
   }
 
