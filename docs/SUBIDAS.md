@@ -26,3 +26,4 @@
 | 2026-12-03 13:19 | PR #12 merge `fb51ec4` style(pagina): polimento visual — 8 ajustes de CSS | main | Victor 13:19 ("1 merge") | Control aprovou · CI verde | `git revert -m 1 fb51ec4` |
 | 2026-12-03 13:25 | PR #13 `f06eebf` fix(tela): apagar a fatura anterior e botão para apagar correções (Lote 4) — ramo enviado, PR aberto | GitHub (ramo) | Victor 13:24 ("Push", botão) | Control aprovou | fechar o PR #13 |
 | 2026-12-03 13:58 | PR #13 merge `3b4deca` fix(tela): apagar a fatura anterior e botão para apagar correções (Lote 4) | main | Victor 13:58 ("1 merge") | Control aprovou · CI verde | `git revert -m 1 3b4deca` |
+| 2026-12-03 14:12 | PR #14 `d0e9192` refactor: uma regra de tarifa, código morto e repetido fora (Lote 5, −52 linhas) — ramo enviado, PR aberto | GitHub (ramo) | Victor 14:12 ("Push", botão) | Control aprovou | fechar o PR #14 |
