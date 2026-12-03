@@ -61,15 +61,23 @@ artificial intelligence.
 The PDF is read inside your tab. There is no Raio-X server: the page is just an HTML file with
 JavaScript. No sign-up, no analytics, no trackers, and no script from any other site.
 
-You don't have to take our word for it. There are two ways to check:
+You don't have to take our word for it. There are three ways to check:
 
-1. **The browser's own rule.** `index.html` carries a security policy (Content-Security-Policy)
-   with `connect-src 'none'`. It tells the browser to **block any connection** the page's
-   JavaScript tries to open — so even if someone wanted to, the code can't send your bill anywhere.
-   See the line at the top of [`index.html`](index.html).
-2. **The Network tab.** Open the developer tools (F12, or `Cmd+Option+I` on a Mac), go to the
+1. **The code is open and short.** Anyone can read the files in [`src/`](src/) and confirm that
+   nothing from your bill is sent. That's the main guarantee.
+2. **The browser's own rule.** `index.html` carries a security policy (Content-Security-Policy)
+   with `connect-src 'none'`. It tells the browser to **block the connections** the page's
+   JavaScript tries to open: `fetch`, XHR, WebSocket, images, and scripts from other sites. See the
+   line at the top of [`index.html`](index.html). It has limits: it doesn't stop the page from
+   **going to another address** (a link, a redirect), and it doesn't cover **WebRTC** (the
+   browser's voice and video call channel). It's a second lock, not the only one.
+3. **The Network tab.** Open the developer tools (F12, or `Cmd+Option+I` on a Mac), go to the
    **Network** tab, reload the page, and read a bill. Only the page's own files show up (`.html`,
    `.css`, `.js`). No request goes out after you drop the PDF.
+
+Want to be completely sure? Download the folder and open `index.html` with your internet turned off
+(see [How to use it offline](#how-to-use-it-offline-downloading-the-folder)). No network, nothing
+goes out.
 
 What stays on your computer: only the category fixes you make (store name and category), in the
 browser's `localStorage`. The bill's content isn't stored. To erase it, clear the site's data in
