@@ -20,3 +20,5 @@
 | 2026-12-03 11:49 | PR #9 merge `e5d9669` docs(readme): promessa de privacidade do tamanho da CSP (Lote 1) | main | Victor 11:49 (Run) | Control aprovou | `git revert -m 1 e5d9669` |
 | 2026-12-03 12:19 | PR #10 `1bbb90e` ci: testes e hash do pdf.js; teste-guarda contra HTML (Lote 2) — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:18 ("Push", botão) | Control aprovou | fechar o PR #10 |
 | 2026-12-03 12:19 | PR #10 merge `da30dfd` ci: testes e hash do pdf.js; teste-guarda contra HTML (Lote 2) | main | Victor 12:19 ("1 merge") | Control aprovou · CI verde | `git revert -m 1 da30dfd` |
+| 2026-12-03 12:31 | PR #11 `14c9e00` fix(leitor): worker de verdade, cronômetro de 8 s e uma leitura por vez (Lote 3) — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:30 ("Push dos dois", botão) | Control aprovou | fechar o PR #11 |
+| 2026-12-03 12:31 | PR #12 `2d59380` style(pagina): polimento visual — 8 ajustes de CSS — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:30 ("Push dos dois", botão) | Control aprovou | fechar o PR #12 |
