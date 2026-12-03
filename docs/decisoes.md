@@ -15,3 +15,6 @@
 - 2026-12-03 · Post longo sem a frase "há mais de 10 anos" · Victor (09:16)
 - 2026-12-03 · Histórico reescrito com o e-mail noreply do GitHub antes de o repositório ficar público · Victor (09:31, "Troca pelo anônimo")
 - 2026-12-03 · Corrigir os 19 achados do laudo de 03/12 nos 6 lotes antes do lançamento · Victor (09:31, "Os 6 lotes")
+- 2026-12-03 · Auditoria final só depois dos lotes, como reteste do laudo de 03/12 · Victor (10:52, "1 depois")
+- 2026-12-03 · PDF-bomba no arquivo baixado (file://) segue travando a aba: aceito, com aviso no README · Victor (12:20, "1 A")
+- 2026-12-03 · O worker do pdf.js não herda a CSP da página: aceito (pdf.js conferido pelo CI), contado no README · Victor (12:20, "2 aceita")
