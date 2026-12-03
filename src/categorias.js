@@ -140,8 +140,13 @@
     } catch (_) { /* sem armazenamento: a correção vale só nesta aba */ }
     return nova;
   }
+  // Apaga todas as correções guardadas neste navegador.
+  function apagarCorrecoes(armazem) {
+    try { if (armazem) armazem.removeItem(CHAVE_STORAGE); } catch (_) { /* sem armazenamento: nada guardado */ }
+    return Object.create(null);
+  }
 
-  const api = { CATEGORIAS, chaveLoja, categoriaDe, assinaturaDe, categorizar, acharAssinaturas, lerCorrecoes, salvarCorrecao };
+  const api = { CATEGORIAS, chaveLoja, categoriaDe, assinaturaDe, categorizar, acharAssinaturas, lerCorrecoes, salvarCorrecao, apagarCorrecoes };
   if (emNode) module.exports = api;
   else (raiz.RaioX = raiz.RaioX || {}).categorias = api;
 })(globalThis);

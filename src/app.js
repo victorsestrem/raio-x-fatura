@@ -308,6 +308,11 @@
   // Soltar fora da zona não deixa o navegador abrir o PDF por cima da página.
   window.addEventListener("dragover", (ev) => ev.preventDefault());
   window.addEventListener("drop", (ev) => ev.preventDefault());
+  $("apagar-correcoes").addEventListener("click", () => {
+    correcoes = R.categorias.apagarCorrecoes(armazem);
+    if (linhasAtuais) desenhar();
+    status("Correções de categoria apagadas deste navegador.");
+  });
   $("outra").addEventListener("click", () => {
     apagarResultado();
     status("");
