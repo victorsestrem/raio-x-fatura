@@ -27,8 +27,9 @@
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
-/* escuro: os tokens do SLabs HQ. src/tema.js grava data-tema também quando segue o sistema. */
-:root[data-tema="escuro"] {
+/* escuro: os tokens do SLabs HQ. src/tema.js grava data-tema também quando segue o sistema.
+   A barra lateral (.sempre-escuro) usa os mesmos tokens nos dois temas. */
+:root[data-tema="escuro"], .sempre-escuro {
   --fundo: #050505; --cartao: #0A0A0A; --campo: #0D0D0D;
   --tinta: #E5E7EB; --suave: #9CA3AF; --fraca: #8A93A3;
   --azul-texto: #60A5FA; --link: #3385FF; --perigo: #EF4444;
@@ -37,14 +38,8 @@
   --sombra: none;
   color-scheme: dark;
 }
-/* a barra lateral é escura nos dois temas; no escuro desce para o preto do painel do HQ */
-.sempre-escuro {
-  --fundo: #050505; --cartao: #0A0A0A; --tinta: #E5E7EB; --suave: #9CA3AF; --fraca: #8A93A3;
-  --azul-texto: #60A5FA; --link: #3385FF;
-  --linha: rgba(255, 255, 255, 0.10); --linha-suave: rgba(255, 255, 255, 0.07);
-  --vela-1: rgba(255, 255, 255, 0.02); --vela-2: rgba(255, 255, 255, 0.05);
-  background: var(--fundo); color: var(--tinta); color-scheme: dark;
-}
+.sempre-escuro { background: var(--fundo); color: var(--tinta); }
+/* no escuro, a barra desce para o preto do painel do HQ */
 :root[data-tema="escuro"] .sempre-escuro { --fundo: #000000; }
 
 * { box-sizing: border-box; }
