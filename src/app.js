@@ -213,6 +213,8 @@
       `${p.itens.length} compra(s) parcelada(s): ${U.dinheiro(p.totalMes)} nesta fatura e ${U.dinheiro(p.totalFalta)} ainda por pagar depois dela.`;
     p.alivio.slice(0, 6).forEach((g) => ul.appendChild(el("li", R.parcelas.fraseAlivio(g))));
     const maior = Math.max(...p.curva.map((c) => c.valor), 1);
+    curva.setAttribute("aria-label", "Parcela em cada fatura: " +
+      p.curva.slice(0, 18).map((c) => `${U.nomeMes(c.mes)}, ${U.dinheiro(c.valor)}`).join("; ")); // QA-017
     for (const c of p.curva.slice(0, 18)) {
       const barra = el("div", null, "barra-v");
       barra.style.height = `${Math.max(2, Math.round((c.valor / maior) * 100))}%`;
@@ -248,6 +250,8 @@
       .sort((a, b) => (a.categoria === "Outros" ? -1 : 0) - (b.categoria === "Outros" ? -1 : 0) || b.valor - a.valor);
     tabela($("compras"), ["Data", "Compra", "Valor", "Categoria"], compras.map((t) => {
       const sel = el("select");
+      const n = String(r.compras.indexOf(t)); // a mesma compra tem o mesmo número depois de redesenhar
+      sel.dataset.compra = n;
       sel.setAttribute("aria-label", `Categoria de ${t.descricao}`);
       for (const c of R.categorias.CATEGORIAS) {
         const o = el("option", c);
@@ -258,6 +262,7 @@
       sel.addEventListener("change", () => {
         correcoes = R.categorias.salvarCorrecao(armazem, correcoes, t.chave, sel.value);
         desenhar();
+        [...$("compras").querySelectorAll("select")].find((s) => s.dataset.compra === n)?.focus(); // QA-005
       });
       return [U.dataCurta(t.data), t.descricao, U.dinheiro(t.valor), sel];
     }));

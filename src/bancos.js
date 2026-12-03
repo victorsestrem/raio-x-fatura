@@ -102,7 +102,7 @@
   const LINHA_DE_TOTAL = /^(TOTAL|SUBTOTAL|SALDO|LIMITE|FATURA ANTERIOR|VALOR MINIMO)/;
 
   // linhas: [{ texto }] (saída de linhas.agruparLinhas, todas as páginas em ordem)
-  function lerFatura(linhas, bancoForcado) {
+  function lerFatura(linhas, bancoForcado, hoje = new Date()) {
     const textoTodo = linhas.map((l) => l.texto).join("\n");
     const banco = bancoForcado || detectarBanco(textoTodo);
     const vencimento = acharVencimento(textoTodo);
@@ -146,7 +146,7 @@
         if (/\b(PAGAMENTO|PAGTO|PGTO)\b/.test(normDesc)) tipo = "pagamento";
         else if (a.valor < 0 || PAGAMENTO.test(normDesc)) tipo = "credito";
         transacoes.push({
-          data: { dia: a.dia, mes: a.mes, ano: a.ano || anoDaCompra(a.mes, vencimento) },
+          data: { dia: a.dia, mes: a.mes, ano: a.ano || anoDaCompra(a.mes, vencimento, hoje) },
           descricao,
           valor: Math.abs(a.valor) * (tipo === "compra" ? 1 : -1),
           tipo,
@@ -160,9 +160,9 @@
     return { banco, nomeBanco: NOME_DO_BANCO[banco], vencimento, transacoes, avisos };
   }
 
-  // Nubank e Itaú só mostram dia/mês: o ano sai do vencimento.
-  function anoDaCompra(mes, vencimento) {
-    if (!vencimento) return new Date().getFullYear();
+  // Nubank e Itaú só mostram dia/mês: o ano sai do vencimento (sem ele, do ano de `hoje`).
+  function anoDaCompra(mes, vencimento, hoje) {
+    if (!vencimento) return hoje.getFullYear();
     return mes > vencimento.mes ? vencimento.ano - 1 : vencimento.ano;
   }
 

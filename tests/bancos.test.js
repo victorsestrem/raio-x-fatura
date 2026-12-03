@@ -122,3 +122,11 @@ test("compra de dezembro numa fatura que vence em janeiro fica no ano anterior",
   const f = lerFatura(L("Itaucard", "Vencimento: 10/01/2027", "28/12 LOJA 10,00"));
   assert.equal(f.transacoes[0].data.ano, 2026);
 });
+
+test("sem vencimento, o ano vem de `hoje`, não do relógio", () => {
+  const hoje = new Date(2031, 4, 20);
+  const f = lerFatura(L("Itaucard", "28/12 LOJA 10,00"), undefined, hoje);
+  assert.equal(f.transacoes[0].data.ano, 2031);
+  const r = require("../src/analise.js").analisar(L("Itaucard", "28/12 LOJA PARC 01/03 30,00"), {}, undefined, hoje);
+  assert.deepEqual(r.parcelas.curva.map((c) => c.mes.ano), [2031, 2032, 2032]);
+});
