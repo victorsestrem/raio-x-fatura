@@ -248,6 +248,8 @@
       .sort((a, b) => (a.categoria === "Outros" ? -1 : 0) - (b.categoria === "Outros" ? -1 : 0) || b.valor - a.valor);
     tabela($("compras"), ["Data", "Compra", "Valor", "Categoria"], compras.map((t) => {
       const sel = el("select");
+      const n = String(r.compras.indexOf(t)); // a mesma compra tem o mesmo número depois de redesenhar
+      sel.dataset.compra = n;
       sel.setAttribute("aria-label", `Categoria de ${t.descricao}`);
       for (const c of R.categorias.CATEGORIAS) {
         const o = el("option", c);
@@ -258,6 +260,7 @@
       sel.addEventListener("change", () => {
         correcoes = R.categorias.salvarCorrecao(armazem, correcoes, t.chave, sel.value);
         desenhar();
+        [...$("compras").querySelectorAll("select")].find((s) => s.dataset.compra === n)?.focus(); // QA-005
       });
       return [U.dataCurta(t.data), t.descricao, U.dinheiro(t.valor), sel];
     }));
