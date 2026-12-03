@@ -12,14 +12,8 @@
   // Repetidas (mesma loja, mesmo valor, mesmo dia, sem parcela) e tarifas.
   // Tarifa é o que ficou na categoria "Tarifas e juros": a mesma regra das barras, e a correção da pessoa vale aqui também.
   function acharEstranhas(compras) {
-    const grupos = new Map();
-    for (const t of compras) {
-      if (t.parcela) continue;
-      const k = [t.data.ano, t.data.mes, t.data.dia, U.normalizar(t.descricao), t.valor.toFixed(2)].join("|");
-      const g = grupos.get(k) || [];
-      g.push(t);
-      grupos.set(k, g);
-    }
+    const grupos = U.agrupar(compras.filter((t) => !t.parcela),
+      (t) => [t.data.ano, t.data.mes, t.data.dia, U.normalizar(t.descricao), t.valor.toFixed(2)].join("|"));
     const repetidas = [...grupos.values()].filter((g) => g.length > 1).map((g) => ({
       tipo: "repetida",
       descricao: g[0].descricao,
@@ -44,13 +38,9 @@
   // Soma por categoria.
   function somarCategorias(compras) {
     const total = compras.reduce((s, t) => s + t.valor, 0);
-    const mapa = new Map();
-    for (const t of compras) {
-      const g = mapa.get(t.categoria) || { categoria: t.categoria, total: 0 };
-      g.total = U.centavos(g.total + t.valor);
-      mapa.set(t.categoria, g);
-    }
-    const lista = [...mapa.values()].sort((a, b) => b.total - a.total)
+    const lista = [...U.agrupar(compras, (t) => t.categoria)]
+      .map(([categoria, g]) => ({ categoria, total: U.centavos(g.reduce((s, t) => s + t.valor, 0)) }))
+      .sort((a, b) => b.total - a.total)
       .map((g) => Object.assign(g, { parte: total ? g.total / total : 0 }));
     const conhecido = compras.filter((t) => t.categoria !== "Outros").reduce((s, t) => s + t.valor, 0);
     return {

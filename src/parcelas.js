@@ -60,17 +60,13 @@
     const totalFalta = U.centavos(itens.reduce((s, i) => s + i.falta, 0));
 
     // Alívio: no mês seguinte à última parcela, a fatura cai o valor dela.
-    const porMes = new Map();
-    for (const i of itens) {
-      const quando = U.somarMeses(vencimento, i.restantes + 1);
-      const chave = quando.ano * 100 + quando.mes;
-      const g = porMes.get(chave) || { mes: quando, cai: 0, quantas: 0, lojas: [] };
-      g.cai = U.centavos(g.cai + i.valor);
-      g.quantas += 1;
-      g.lojas.push(i.loja);
-      porMes.set(chave, g);
-    }
-    const alivio = [...porMes.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+    const alivio = [...U.agrupar(itens, (i) => i.restantes + 1)]
+      .sort((a, b) => a[0] - b[0])
+      .map(([depois, g]) => ({
+        mes: U.somarMeses(vencimento, depois),
+        cai: U.centavos(g.reduce((s, i) => s + i.valor, 0)),
+        quantas: g.length,
+      }));
 
     // Curva: quanto de parcela entra em cada fatura, desta até a última.
     const maior = itens.reduce((m, i) => Math.max(m, i.restantes), -1);
