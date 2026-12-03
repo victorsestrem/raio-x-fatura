@@ -85,8 +85,8 @@ Want to be completely sure? Download the folder and open `index.html` with your 
 goes out.
 
 What stays on your computer: only the category fixes you make (store name and category), in the
-browser's `localStorage`. The bill's content isn't stored. To erase it, clear the site's data in
-your browser.
+browser's `localStorage`. The bill's content isn't stored. To erase them, use the "Apagar minhas
+correções" (erase my fixes) button in the "Para onde foi o dinheiro" (where the money went) section.
 
 ## Supported banks
 

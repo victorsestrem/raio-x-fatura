@@ -40,3 +40,13 @@ test("salvar e ler de novo mantém a correção", () => {
   C.salvarCorrecao(armazem, C.lerCorrecoes(armazem), "LOJA FICTICIA", "Pets");
   assert.equal(C.lerCorrecoes(armazem)["LOJA FICTICIA"], "Pets");
 });
+
+test("apagar remove a chave guardada", () => {
+  const guardado = new Map();
+  const armazem = { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v), removeItem: (k) => guardado.delete(k) };
+  C.salvarCorrecao(armazem, C.lerCorrecoes(armazem), "LOJA FICTICIA", "Pets");
+  assert.deepEqual(Object.keys(C.apagarCorrecoes(armazem)), []);
+  assert.equal(guardado.size, 0);
+  assert.deepEqual(Object.keys(C.lerCorrecoes(armazem)), []);
+  assert.deepEqual(Object.keys(C.apagarCorrecoes(null)), []);
+});

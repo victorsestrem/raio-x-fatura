@@ -81,8 +81,8 @@ Quer certeza total? Baixe a pasta e abra o `index.html` com a internet desligada
 [Como usar sem internet](#como-usar-sem-internet-baixando-a-pasta)). Sem rede, nada sai.
 
 O que fica no seu computador: só as correções de categoria que você fizer (nome da loja e
-categoria), no `localStorage` do navegador. O conteúdo da fatura não é guardado. Para apagar, limpe
-os dados do site no navegador.
+categoria), no `localStorage` do navegador. O conteúdo da fatura não é guardado. Para apagar, use o
+botão "Apagar minhas correções", na seção "Para onde foi o dinheiro".
 
 ## Bancos suportados
 
