@@ -6,6 +6,7 @@
 // e extraia o .tgz. Quem usa a página não roda nada disto: o resultado fica em vendor/pdfjs/.
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const origem = process.argv[2];
@@ -44,4 +45,8 @@ writeFileSync(join(destino, "pdf.min.js"), converter("pdf.min.mjs", "pdfjsLib"))
 // O worker já faz globalThis.pdfjsWorker={WorkerMessageHandler}; só tiramos o export.
 writeFileSync(join(destino, "pdf.worker.min.js"), converter("pdf.worker.min.mjs", null));
 copyFileSync(join(origem, "..", "..", "LICENSE"), join(destino, "LICENSE"));
+// Hash conferido pelo CI (.github/workflows/testes.yml); mesmo formato do `shasum -a 256`.
+const hash = (n) => createHash("sha256").update(readFileSync(join(destino, n))).digest("hex");
+writeFileSync(join(destino, "SHA256SUMS"),
+  ["LICENSE", "pdf.min.js", "pdf.worker.min.js"].map((n) => `${hash(n)}  ${n}\n`).join(""));
 console.log("pronto:", destino);

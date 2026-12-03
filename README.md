@@ -1,5 +1,7 @@
 # Raio-X da Fatura
 
+[![testes](https://github.com/victorsestrem/raio-x-fatura/actions/workflows/testes.yml/badge.svg)](https://github.com/victorsestrem/raio-x-fatura/actions/workflows/testes.yml)
+
 **Português** · [English](README.en.md)
 
 Arraste o PDF da fatura do cartão e veja parcelas, assinaturas, para onde foi o dinheiro,
