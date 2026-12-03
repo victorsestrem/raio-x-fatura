@@ -73,6 +73,9 @@ You don't have to take our word for it. There are three ways to check:
    line at the top of [`index.html`](index.html). It has limits: it doesn't stop the page from
    **going to another address** (a link, a redirect), and it doesn't cover **WebRTC** (the
    browser's voice and video call channel). It's a second lock, not the only one.
+   On the website, the PDF is read in a *worker* (a background helper), and the page's rule doesn't
+   apply inside it. That helper is pdf.js itself, checked byte for byte by the repository's automated
+   test ([`vendor/pdfjs/SHA256SUMS`](vendor/pdfjs/SHA256SUMS)).
 3. **The Network tab.** Open the developer tools (F12, or `Cmd+Option+I` on a Mac), go to the
    **Network** tab, reload the page, and read a bill. Only the page's own files show up (`.html`,
    `.css`, `.js`). No request goes out after you drop the PDF.
@@ -118,6 +121,9 @@ Portuguese) and from made-up bills. A bank can change its layout without notice.
   buttons over it.
 - **Tampered PDFs.** The page reads the PDF's text as is, even invisible text. A fake bill can hide
   a line that doesn't show on screen and turns into a purchase in the analysis.
+- **Open PDFs from unknown sources on the website.** There, a PDF built to freeze the page is
+  stopped after 8 seconds. In the downloaded folder, the same PDF can freeze the tab for almost a
+  minute: close it and open it again.
 
 ## Running the tests
 
