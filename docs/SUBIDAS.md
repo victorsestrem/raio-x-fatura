@@ -16,3 +16,4 @@
 | 2026-12-02 09:12 | PR #6 merge `98d98f9` feat(pagina): visual da variação 6 | main | Victor 09:12 ("1 merge") | Control aprovou | `git revert -m 1 98d98f9` |
 | 2026-12-03 10:55 | PR #8 `1a25bf9` docs: laudo da auditoria de 03/12 e decisões — ramo enviado, PR aberto | GitHub (ramo) | Victor 10:50 ("1 push") | não se aplica (só docs) | fechar o PR #8 |
 | 2026-12-03 10:53 | PR #8 merge `8ef37df` docs: laudo da auditoria de 03/12 e decisões | main | Victor 10:52 ("2 merge") | não se aplica (só docs) | `git revert -m 1 8ef37df` |
+| 2026-12-03 10:55 | PR #9 `e36f835` docs(readme): promessa de privacidade do tamanho da CSP (Lote 1) — ramo enviado, PR aberto | GitHub (ramo) | Victor 10:55 ("Push", botão) | Control aprovou | fechar o PR #9 |
