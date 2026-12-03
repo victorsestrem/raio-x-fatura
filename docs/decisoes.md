@@ -18,3 +18,4 @@
 - 2026-12-03 · Auditoria final só depois dos lotes, como reteste do laudo de 03/12 · Victor (10:52, "1 depois")
 - 2026-12-03 · PDF-bomba no arquivo baixado (file://) segue travando a aba: aceito, com aviso no README · Victor (12:20, "1 A")
 - 2026-12-03 · O worker do pdf.js não herda a CSP da página: aceito (pdf.js conferido pelo CI), contado no README · Victor (12:20, "2 aceita")
+- 2026-12-03 · Polimento visual: aplicar as 8 mudanças do estudo (M1–M8, 30 linhas de CSS) · Victor (12:23, "Todas as 8")
