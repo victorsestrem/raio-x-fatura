@@ -24,3 +24,4 @@
 | 2026-12-03 12:31 | PR #12 `2d59380` style(pagina): polimento visual — 8 ajustes de CSS — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:30 ("Push dos dois", botão) | Control aprovou | fechar o PR #12 |
 | 2026-12-03 13:19 | PR #11 merge `e04a030` fix(leitor): worker de verdade, cronômetro de 8 s e uma leitura por vez (Lote 3) | main | Victor 13:19 ("1 merge") | Control aprovou · CI verde | `git revert -m 1 e04a030` |
 | 2026-12-03 13:19 | PR #12 merge `fb51ec4` style(pagina): polimento visual — 8 ajustes de CSS | main | Victor 13:19 ("1 merge") | Control aprovou · CI verde | `git revert -m 1 fb51ec4` |
+| 2026-12-03 13:25 | PR #13 `f06eebf` fix(tela): apagar a fatura anterior e botão para apagar correções (Lote 4) — ramo enviado, PR aberto | GitHub (ramo) | Victor 13:24 ("Push", botão) | Control aprovou | fechar o PR #13 |
