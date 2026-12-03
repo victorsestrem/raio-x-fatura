@@ -89,10 +89,10 @@
   }
 
   // linhas: saída de agruparLinhas de todas as páginas. correcoes: { chave: categoria }
-  function analisar(linhas, correcoes = {}, bancoForcado) {
-    const fatura = R.bancos.lerFatura(linhas, bancoForcado);
+  function analisar(linhas, correcoes = {}, bancoForcado, hoje = new Date()) {
+    const fatura = R.bancos.lerFatura(linhas, bancoForcado, hoje);
     const transacoes = R.categorias.categorizar(fatura.transacoes, correcoes);
-    const ref = fatura.vencimento || referenciaPelasDatas(transacoes);
+    const ref = fatura.vencimento || referenciaPelasDatas(transacoes, hoje);
     const parcelas = R.parcelas.calcularParcelas(transacoes, ref);
     const assinaturas = R.categorias.acharAssinaturas(transacoes);
     const compras = transacoes.filter((t) => t.tipo === "compra" && t.secao === "atual");
@@ -117,9 +117,8 @@
   }
 
   // Sem vencimento: o mês da compra mais recente (sem compra nenhuma, o mês de hoje).
-  function referenciaPelasDatas(transacoes) {
+  function referenciaPelasDatas(transacoes, hoje) {
     if (!transacoes.length) {
-      const hoje = new Date();
       return { ano: hoje.getFullYear(), mes: hoje.getMonth() + 1 };
     }
     const maior = Math.max(...transacoes.map((t) => t.data.ano * 12 + t.data.mes));
