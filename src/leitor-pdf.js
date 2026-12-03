@@ -24,16 +24,6 @@
     e.name = "LimiteExcedido";
     return e;
   }
-  function conferirTamanho(bytes) {
-    if (bytes.length > LIMITE_BYTES) {
-      throw erroLimite("Este PDF passa de 15 MB. Uma fatura de cartão é bem menor: confira se escolheu o arquivo certo.");
-    }
-  }
-  function conferirPaginas(numPages) {
-    if (numPages > LIMITE_PAGINAS) {
-      throw erroLimite(`Este PDF tem ${numPages} páginas, acima do limite de ${LIMITE_PAGINAS}. Uma fatura de cartão costuma ter poucas: confira se escolheu o arquivo certo.`);
-    }
-  }
 
   const WORKER = "vendor/pdfjs/pdf.worker.min.js";
   const NAO_CARREGOU = "O leitor de PDF não carregou. Baixe a pasta inteira, não só o index.html.";
@@ -55,7 +45,9 @@
   async function lerPDF(bytes, pedirSenha, sinal) {
     const lib = raiz.pdfjsLib;
     if (!lib) throw new Error(NAO_CARREGOU);
-    conferirTamanho(bytes);
+    if (bytes.length > LIMITE_BYTES) {
+      throw erroLimite("Este PDF passa de 15 MB. Uma fatura de cartão é bem menor: confira se escolheu o arquivo certo.");
+    }
     await prepararWorker(lib);
     if (sinal && sinal.aborted) throw new Error("Leitura cancelada.");
     // Worker próprio: no corte, worker.destroy() mata o thread na hora (tarefa.destroy() esperaria ele).
@@ -88,7 +80,9 @@
     };
     async function ler() {
       const doc = await tarefa.promise;
-      conferirPaginas(doc.numPages);
+      if (doc.numPages > LIMITE_PAGINAS) {
+        throw erroLimite(`Este PDF tem ${doc.numPages} páginas, acima do limite de ${LIMITE_PAGINAS}. Uma fatura de cartão costuma ter poucas: confira se escolheu o arquivo certo.`);
+      }
       const linhas = [];
       for (let p = 1; p <= doc.numPages; p++) {
         const pagina = await doc.getPage(p);
