@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 
 globalThis.RaioX = { linhas: require("../src/linhas.js") };
 require("../src/leitor-pdf.js");
-const { lerPDF, LIMITE_BYTES, LIMITE_PAGINAS } = globalThis.RaioX.leitorPdf;
+const { lerPDF, LIMITE_BYTES, LIMITE_PAGINAS, LIMITE_MS } = globalThis.RaioX.leitorPdf;
 
 let abriu = false;
 function simularPdfjs(numPages) {
@@ -57,4 +57,23 @@ test("aceita PDF com 40 páginas e lê todas", async () => {
   const r = await lerPDF(bytesDe(1000), semSenha);
   assert.equal(lidas.length, LIMITE_PAGINAS);
   assert.deepEqual(r.linhas, []);
+});
+
+test("cronômetro e leitura nova param a leitura e destroem a tarefa (QA-018, QA-003)", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let destruidas = 0;
+  globalThis.pdfjsLib = {
+    PasswordResponses: { INCORRECT_PASSWORD: 2 },
+    getDocument: () => ({ destroy() { destruidas++; }, promise: new Promise(() => {}) }), // nunca termina
+  };
+  const lenta = lerPDF(bytesDe(1000), semSenha);
+  await Promise.resolve();
+  t.mock.timers.tick(LIMITE_MS);
+  await assert.rejects(lenta, (e) => e.name === "LimiteExcedido" && /8 segundos/.test(e.message));
+  const controle = new AbortController();
+  const anterior = lerPDF(bytesDe(1000), semSenha, controle.signal);
+  await Promise.resolve();
+  controle.abort();
+  await assert.rejects(anterior, /cancelada/);
+  assert.ok(destruidas >= 2);
 });

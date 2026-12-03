@@ -70,6 +70,9 @@ Você não precisa acreditar na gente. Dá para conferir de três jeitos:
    outros sites. Veja a linha no topo do [`index.html`](index.html). Ela tem limite: não impede a
    página de **ir para outro endereço** (um link, um redirecionamento) nem o **WebRTC** (o canal de
    chamada de voz e vídeo do navegador). É uma segunda trava, não a única.
+   No site, a leitura do PDF roda num *worker* — um ajudante em segundo plano — e a regra da página
+   não vale lá dentro. Esse ajudante é o próprio pdf.js, conferido byte a byte pelo teste automático
+   do repositório ([`vendor/pdfjs/SHA256SUMS`](vendor/pdfjs/SHA256SUMS)).
 3. **A aba Rede.** Abra as ferramentas do desenvolvedor (F12 ou `Cmd+Option+I` no Mac), vá na aba
    **Rede** (Network), recarregue a página e leia uma fatura. Só aparecem os arquivos da própria
    página (`.html`, `.css`, `.js`). Nenhuma requisição sai depois que você solta o PDF.
@@ -112,6 +115,8 @@ faturas inventadas. Um banco pode mudar o layout sem aviso.
   dentro dele, num quadro, para enganar: ele não lê a fatura, mas pode pôr botões falsos por cima.
 - **PDF adulterado.** A página lê o texto do PDF como ele está, até texto invisível. Uma fatura
   falsa pode esconder uma linha que não aparece na tela e vira compra na análise.
+- **PDF de origem duvidosa abre melhor pelo site.** Lá, um PDF montado para travar é parado em 8
+  segundos. Na pasta baixada, o mesmo PDF pode congelar a aba por quase um minuto: feche e abra de novo.
 
 ## Rodar os testes
 

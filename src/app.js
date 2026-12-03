@@ -52,6 +52,7 @@
     s.classList.toggle("erro", !!erro);
   }
 
+  let fecharSenha = null; // pedido de senha aberto (fecha quando outra leitura começa)
   function pedirSenha(errou) {
     return new Promise((resolve) => {
       const form = $("form-senha");
@@ -62,6 +63,7 @@
       campo.focus();
       status("");
       const fim = (valor) => {
+        fecharSenha = null;
         form.hidden = true;
         form.onsubmit = null;
         $("senha-cancelar").onclick = null;
@@ -69,12 +71,20 @@
       };
       form.onsubmit = (ev) => { ev.preventDefault(); status("Abrindo…"); fim(campo.value); campo.value = ""; };
       $("senha-cancelar").onclick = () => { status("Leitura cancelada."); fim(null); };
+      fecharSenha = () => fim(null);
     });
   }
 
   // ---------- leitura ----------
+  // Uma leitura por vez: a nova descarta a anterior (tarefa do pdf.js, pedido de senha e resultado).
+  let leitura = 0, cancelarAnterior = null;
   async function abrirArquivo(arquivo) {
     if (!arquivo) return;
+    const minha = ++leitura;
+    const vale = () => minha === leitura;
+    if (cancelarAnterior) cancelarAnterior.abort();
+    if (fecharSenha) fecharSenha();
+    const controle = (cancelarAnterior = new AbortController());
     $("resultado").hidden = true;
     mostrarNavResultado(false);
     status("Lendo o PDF…");
@@ -82,15 +92,17 @@
     try {
       bytes = new Uint8Array(await arquivo.arrayBuffer());
     } catch (_) {
-      status("Não consegui abrir o arquivo.", true);
+      if (vale()) status("Não consegui abrir o arquivo.", true);
       return;
     }
+    if (!vale()) return;
     if (!R.leitorPdf.ehPDF(bytes)) {
       status("Isso não parece um PDF. Escolha o PDF da fatura do cartão.", true);
       return;
     }
     try {
-      const { linhas, paginas } = await R.leitorPdf.lerPDF(bytes, pedirSenha);
+      const { linhas, paginas } = await R.leitorPdf.lerPDF(bytes, pedirSenha, controle.signal);
+      if (!vale()) return;
       if (!linhas.length) {
         status("Não achei texto neste PDF. Se ele é uma foto ou escaneado, esta ferramenta não consegue ler.", true);
         return;
@@ -99,6 +111,7 @@
       desenhar();
       status(`Pronto: ${paginas} página(s) lidas.`);
     } catch (e) {
+      if (!vale()) return;
       if (e && e.name === "LimiteExcedido") status(e.message, true);
       else if (e && e.name === "PasswordException") status("Sem a senha não dá para ler este PDF.", true);
       else if (e && /destroy|cancel/i.test(String(e.message))) status("Leitura cancelada.");
