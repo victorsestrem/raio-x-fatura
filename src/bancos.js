@@ -44,24 +44,25 @@
 
   // Cada leitor recebe o texto de uma linha e devolve 0, 1 ou mais transações cruas
   // { dia, mes, ano?, descricao, valor } — valor negativo é crédito/pagamento.
+
+  // Leitor de uma transação por linha. O padrão marca os grupos dia, mes (nome), ano (se houver),
+  // descricao, credito (o sinal, se houver) e valor.
+  function porLinha(padrao) {
+    const re = new RegExp(padrao, "i");
+    return (linha) => {
+      const g = (linha.match(re) || {}).groups;
+      if (!g) return [];
+      const v = U.valorBR(g.valor);
+      return [{ dia: +g.dia, mes: U.mesDeNome(g.mes), ano: g.ano && +g.ano, descricao: g.descricao, valor: g.credito ? -v : v }];
+    };
+  }
+
   const LEITORES = {
     // "13 SET •••• 1234 LOJA - Parcela 3/10 R$ 1.234,56"  ·  crédito com "−R$"
-    nubank(linha) {
-      const re = new RegExp(`^(\\d{2}) ${MES}\\s+(?:[•*.]{4}\\s*\\d{4}\\s+)?(.+?)\\s+(${MENOS})?\\s*R\\$\\s*${VALOR}$`, "i");
-      const m = linha.match(re);
-      if (!m) return [];
-      const v = U.valorBR(m[5]);
-      return [{ dia: +m[1], mes: U.mesDeNome(m[2]), descricao: m[3], valor: m[4] ? -v : v }];
-    },
+    nubank: porLinha(`^(?<dia>\\d{2}) (?<mes>${MES})\\s+(?:[•*.]{4}\\s*\\d{4}\\s+)?(?<descricao>.+?)\\s+(?<credito>${MENOS})?\\s*R\\$\\s*(?<valor>${VALOR})$`),
 
     // "12 de out. 2025 LOJA (Parcela 08 de 10) - R$ 57,04"  ·  crédito "- + R$ 388,41"
-    inter(linha) {
-      const re = new RegExp(`^(\\d{1,2}) de ${MES}[a-z]*\\.? (?:de )?(\\d{4})\\s+(.+?)\\s+(?:${MENOS}\\s*)?(\\+)?\\s*R\\$\\s*${VALOR}$`, "i");
-      const m = linha.match(re);
-      if (!m) return [];
-      const v = U.valorBR(m[6]);
-      return [{ dia: +m[1], mes: U.mesDeNome(m[2]), ano: +m[3], descricao: m[4], valor: m[5] ? -v : v }];
-    },
+    inter: porLinha(`^(?<dia>\\d{1,2}) de (?<mes>${MES})[a-z]*\\.? (?:de )?(?<ano>\\d{4})\\s+(?<descricao>.+?)\\s+(?:${MENOS}\\s*)?(?<credito>\\+)?\\s*R\\$\\s*(?<valor>${VALOR})$`),
 
     // "DD/MM LOJA 03/10 1.234,56" — Itaú e Bradesco. Itaú pode ter duas colunas na mesma linha;
     // Bradesco marca crédito com "-" no fim. Itaú, com "-" antes do valor.
@@ -80,13 +81,7 @@
     },
 
     // C6 (não confirmado): "01 mai LOJA 102,99"
-    c6(linha) {
-      const re = new RegExp(`^(\\d{2}) ${MES}\\.?\\s+(.+?)\\s+(${MENOS})?\\s*(?:R\\$\\s*)?${VALOR}$`, "i");
-      const m = linha.match(re);
-      if (!m) return [];
-      const v = U.valorBR(m[5]);
-      return [{ dia: +m[1], mes: U.mesDeNome(m[2]), descricao: m[3], valor: m[4] ? -v : v }];
-    },
+    c6: porLinha(`^(?<dia>\\d{2}) (?<mes>${MES})\\.?\\s+(?<descricao>.+?)\\s+(?<credito>${MENOS})?\\s*(?:R\\$\\s*)?(?<valor>${VALOR})$`),
   };
 
   const LEITOR_DO_BANCO = {
