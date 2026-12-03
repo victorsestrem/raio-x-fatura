@@ -7,9 +7,8 @@
     : raiz.RaioX;
   const U = R.util;
 
-  const TARIFA = /\bIOF\b|\bANUIDADE\b|\bJUROS\b|\bMULTA\b|\bENCARGO|\bTARIFA\b|\bSEGURO\b|\bPROTECAO\b|\bAVAL EMERG|\bSAQUE\b/;
-
   // Repetidas (mesma loja, mesmo valor, mesmo dia, sem parcela) e tarifas.
+  // Tarifa é o que ficou na categoria "Tarifas e juros": a mesma regra das barras, e a correção da pessoa vale aqui também.
   function acharEstranhas(transacoes) {
     const compras = transacoes.filter((t) => t.tipo === "compra" && t.secao === "atual");
     const grupos = new Map();
@@ -28,7 +27,7 @@
       vezes: g.length,
       excesso: U.centavos(g[0].valor * (g.length - 1)),
     }));
-    const tarifas = compras.filter((t) => TARIFA.test(U.normalizar(t.descricao))).map((t) => ({
+    const tarifas = compras.filter((t) => t.categoria === "Tarifas e juros").map((t) => ({
       tipo: "tarifa",
       descricao: t.descricao,
       data: t.data,
