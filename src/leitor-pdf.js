@@ -61,10 +61,16 @@
       disableStream: true,
       verbosity: 0,
     });
-    let parar, relogio = null;
+    let parar, relogio = null, leitor = null, parado = false;
     const parada = new Promise((_, rejeitar) => { parar = rejeitar; });
     parada.catch(() => {});
-    const fechar = () => { tarefa.destroy(); if (worker) worker.destroy(); };
+    // QA-022: cancelar o leitor do texto solta o que já chegou do worker (senão fica preso na página).
+    const fechar = () => {
+      parado = true;
+      if (leitor) leitor.cancel().catch(() => {});
+      tarefa.destroy();
+      if (worker) worker.destroy();
+    };
     const desistir = (erro) => { parar(erro); fechar(); };
     const armar = () => {
       relogio = setTimeout(() => desistir(erroLimite(`Este PDF levou mais de ${LIMITE_MS / 1000} segundos para abrir e a leitura foi parada. Uma fatura de cartão abre em menos de um segundo: confira se escolheu o arquivo certo.`)), LIMITE_MS);
@@ -78,6 +84,18 @@
         else { armar(); atualizar(senha); }
       });
     };
+    async function textoDaPagina(pagina) {
+      leitor = pagina.streamTextContent().getReader();
+      const itens = [];
+      for (;;) {
+        const { value, done } = await leitor.read();
+        if (done || parado) break;
+        for (const item of value.items) itens.push(item);
+      }
+      leitor = null;
+      if (parado) throw new Error("Leitura cancelada.");
+      return itens;
+    }
     async function ler() {
       const doc = await tarefa.promise;
       if (doc.numPages > LIMITE_PAGINAS) {
@@ -86,8 +104,7 @@
       const linhas = [];
       for (let p = 1; p <= doc.numPages; p++) {
         const pagina = await doc.getPage(p);
-        const conteudo = await pagina.getTextContent();
-        for (const l of R.linhas.agruparLinhas(conteudo.items)) linhas.push(l);
+        for (const l of R.linhas.agruparLinhas(await textoDaPagina(pagina))) linhas.push(l);
         pagina.cleanup();
       }
       return { linhas, paginas: doc.numPages };
