@@ -3,7 +3,8 @@
 > Saída do `/clarificar` sobre o brief (`slabs-hq/docs/produtos/raio-x-fatura/BRIEF.md`) e a pesquisa
 > (`docs/PESQUISA.md`, ramo `claude/festive-raman-0008cf`, commit `a3eb036`). 27/11/2026.
 > Sessão não assistida: as perguntas sem resposta pronta ficaram com a opção mais simples, marcada
-> em **Suposições**. Aceite **pendente de leitura do Victor** (vai pela Control).
+> em **Suposições**. **Aceita em 27/11/2026:** o Victor testou o protótipo com uma fatura dele
+> ("3 ok", 12:31, em `docs/decisoes.md`) e o PR #2 entrou na main no mesmo minuto (`11de77b`).
 
 ## Objetivo
 Uma página estática (`index.html`) que lê o PDF da fatura do cartão dentro do navegador e mostra

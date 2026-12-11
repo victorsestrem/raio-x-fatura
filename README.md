@@ -126,6 +126,8 @@ Precisa só de um [Node.js](https://nodejs.org/) recente (testado no 24). Sem `n
 node --test tests/*.test.js
 ```
 
+(ou `npm test`, que roda o mesmo comando.)
+
 Os testes leem linhas inventadas de cada banco e os PDFs de [`exemplos/`](exemplos/) de ponta a
 ponta.
 
@@ -154,6 +156,22 @@ Sua fatura não leu direito, ou seu banco não está na lista? Ajuda é bem-vind
   4. rode `node --test tests/*.test.js` e abra o pull request.
 - **Regras do projeto:** nada de chamada de rede com a fatura, nada de script de terceiros ou
   rastreador, textos da tela em português. Detalhes em [`AGENTS.md`](AGENTS.md).
+
+## Como este projeto foi feito
+
+O código foi escrito com IA (Claude Code), em sessões coordenadas e revisadas por uma pessoa: cada
+envio ao GitHub e cada merge na `main` dependeram do "sim" do Victor. Os arquivos desse
+processo ficaram no repositório de propósito, para quem quiser ver como foi feito:
+
+- [`AGENTS.md`](AGENTS.md) e [`CLAUDE.md`](CLAUDE.md): as instruções que a IA lê antes de mexer no
+  código. [`ESCOPO.md`](ESCOPO.md) é a ficha do projeto.
+- [`.claude/`](.claude/): regras extras para a IA, por pasta.
+- [`docs/decisoes.md`](docs/decisoes.md): cada decisão, com data e quem decidiu.
+- [`docs/SUBIDAS.md`](docs/SUBIDAS.md): cada envio e cada merge, com quem aprovou e como desfazer.
+  Ali, *Control* é a sessão de IA que coordena as outras.
+- [`docs/qa/`](docs/qa/): o laudo da auditoria feita antes do lançamento (segurança, privacidade,
+  acessibilidade), com cada problema achado. Está público de propósito: dá para conferir o que
+  estava errado e, no histórico, como foi corrigido.
 
 ## Licença
 

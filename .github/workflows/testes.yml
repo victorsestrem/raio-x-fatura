@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: lts/*
       - name: Testes
-        run: node --test tests/*.test.js
+        run: npm test
       - name: Hash do pdf.js
         working-directory: vendor/pdfjs
         run: shasum -a 256 -c SHA256SUMS

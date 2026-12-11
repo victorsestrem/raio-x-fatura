@@ -21,34 +21,42 @@ Brief: `slabs-hq/docs/produtos/raio-x-fatura/BRIEF.md`.
 
 ## Stack
 - HTML estático + JavaScript no navegador. **Sem servidor.** Roda pelo GitHub Pages e também abrindo
-  o `index.html` baixado.
-- Leitura do PDF no navegador: pdf.js 6.5.438 (build legacy) copiado em `vendor/pdfjs/` como script clássico.
-- IA opcional em dois modos, dito com honestidade na tela: modelo no navegador (nada sai da máquina)
-  ou chave grátis do Gemini da própria pessoa (texto vai ao Google, com nome e número do cartão
-  apagados antes).
+  o `index.html` baixado. Sem IA na v1 (decisão de 27/11/2026: sem Gemini).
+- Leitura do PDF no navegador: pdf.js 6.5.438 (build legacy) copiado em `vendor/pdfjs/` como script
+  clássico, conferido pelo `vendor/pdfjs/SHA256SUMS`. Em http(s) roda num worker próprio
+  (`src/leitor-pdf.js`), que o teto do PDF (15 MB, 40 páginas, 8 s) destrói na hora; em `file://`
+  roda na própria página.
+- Tema claro/escuro: `src/tema.js` sempre grava `data-tema` no `<html>`; o CSS só olha para ele.
+- CI: `.github/workflows/testes.yml` roda os testes e o `shasum -a 256 -c SHA256SUMS` do pdf.js em
+  todo pull request e push na main.
 - Comandos (zero build; quem usa só abre o `index.html`):
-  - testes: `node --test tests/*.test.js` (sem `npm install`; inclui leitura ponta a ponta dos PDFs de `exemplos/`)
+  - testes: `npm test` ou `node --test tests/*.test.js` (sem `npm install`, sem dependência;
+    inclui leitura ponta a ponta dos PDFs de `exemplos/`)
   - servidor só para desenvolver: `python3 -m http.server 8743 --bind 127.0.0.1` (a 8899 é o Portal local do Mac)
   - refazer os exemplos fictícios: `node ferramentas/gerar-exemplos.mjs`
   - atualizar o pdf.js: `npm pack pdfjs-dist@<versão>`, extrair e `node ferramentas/preparar-pdfjs.mjs <pacote>/legacy/build`
 
 ## Regras do projeto
-1. **A fatura nunca sai do navegador** — nenhuma chamada de rede com o conteúdo do PDF, exceto o modo
-   Gemini escolhido pela pessoa, e só depois de apagar nome e número do cartão.
+1. **A fatura nunca sai do navegador** — nenhuma chamada de rede com o conteúdo do PDF. A CSP do
+   `index.html` (`connect-src 'none'`) é a segunda trava.
 2. **Fatura real de ninguém entra no git.** Testes com faturas do Victor ficam fora do repositório
    (`~/Documents/raio-x-faturas-teste/` ou pasta indicada por ele). No repo, só exemplos fictícios em
    `exemplos/`. O `.gitignore` bloqueia `*.pdf` fora de `exemplos/`.
 3. **Parcelas são lidas por código, sem IA** (padrão `PARC 03/10` e variantes por banco).
-4. v1: Nubank, Itaú, Inter, Bradesco, C6. Outros bancos depois.
+4. v1: Nubank, Itaú, Inter e Bradesco lidos; C6 e outros bancos saem aproximados.
 5. Nada de rastreador, analytics ou script de terceiros que veja a página da fatura.
 6. Textos da tela em português; README em português e inglês.
 7. Nada fica público (repo, Pages, post) sem o "sim" do Victor.
 
 ## Mapa de pastas
 ```
-index.html        # a página (a criar no protótipo)
-src/              # JS por assunto: leitura do PDF, parcelas, assinaturas, categorias, IA
+index.html        # a página
+estilo.css        # o visual (claro e escuro por data-tema)
+src/              # JS por assunto: leitura do PDF, bancos, parcelas, categorias, análise, tema, tela
+vendor/pdfjs/     # pdf.js da Mozilla (Apache-2.0), com SHA256SUMS
+tests/            # node --test, sem dependência
 exemplos/         # faturas FICTÍCIAS para teste
-docs/             # decisões, aprendizados, specs, melhorias, SUBIDAS.md
+ferramentas/      # gerar exemplos, preparar o pdf.js
+docs/             # decisões, aprendizados, specs, melhorias, laudo de QA, SUBIDAS.md
 .claude/rules/    # regras com escopo por pasta
 ```

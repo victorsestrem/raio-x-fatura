@@ -1,0 +1,10 @@
+{
+  "name": "raio-x-fatura",
+  "version": "1.0.0",
+  "description": "Drop your credit card bill PDF and see installments, subscriptions and where to cut. Runs entirely in the browser.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

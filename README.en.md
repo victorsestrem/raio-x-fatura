@@ -133,6 +133,8 @@ All you need is a recent [Node.js](https://nodejs.org/) (tested on 24). No `npm 
 node --test tests/*.test.js
 ```
 
+(or `npm test`, which runs the same command.)
+
 The tests read made-up lines from each bank and parse the PDFs in [`exemplos/`](exemplos/) end to
 end.
 
@@ -161,6 +163,23 @@ Your bill didn't read right, or your bank isn't on the list? Help is welcome.
   4. run `node --test tests/*.test.js` and open the pull request.
 - **Project rules:** no network calls with the bill, no third-party scripts or trackers, on-screen
   text in Portuguese. Details in [`AGENTS.md`](AGENTS.md) (in Portuguese).
+
+## How this project was built
+
+The code was written with AI (Claude Code), in sessions coordinated and reviewed by one person:
+every push to GitHub and every merge into `main` needed Victor's "yes". The files from that
+process stay in the repository on purpose, for anyone who wants to see how it was made (they are in
+Portuguese):
+
+- [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md): the instructions the AI reads before
+  touching the code. [`ESCOPO.md`](ESCOPO.md) is the project's fact sheet.
+- [`.claude/`](.claude/): extra rules for the AI, per folder.
+- [`docs/decisoes.md`](docs/decisoes.md): every decision, with the date and who made it.
+- [`docs/SUBIDAS.md`](docs/SUBIDAS.md): every push and merge, with who approved it and how to undo
+  it. There, *Control* is the AI session that coordinates the others.
+- [`docs/qa/`](docs/qa/): the audit report written before launch (security, privacy,
+  accessibility), with every problem found. It is public on purpose: you can check what was wrong
+  and, in the history, how it was fixed.
 
 ## License
 
