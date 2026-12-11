@@ -22,3 +22,7 @@
 
 ## 03/12/2026 20:09 — modelo de PR fica no público
 O `.github/pull_request_template.md` (campos DNS, deploy, senhas, cobrança) fica como está no repositório público. Victor: "1 manter".
+
+## 11/12/2026 16:16 — reteste: CI parado e worker
+- QA-023 (CI parado por cobrança do GitHub): esperar o lançamento; até lá os testes rodam no Mac a cada lote. Victor: "Espera o lançamento (recomendado)".
+- QA-021 (worker do pdf.js fora da CSP no site): aceito, com o aviso no README (Lote 8). Victor: "Aceita (recomendado)".
