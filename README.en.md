@@ -75,7 +75,9 @@ You don't have to take our word for it. There are three ways to check:
    browser's voice and video call channel). It's a second lock, not the only one.
    On the website, the PDF is read in a *worker* (a background helper), and the page's rule doesn't
    apply inside it. That helper is pdf.js itself, checked byte for byte by the repository's automated
-   test ([`vendor/pdfjs/SHA256SUMS`](vendor/pdfjs/SHA256SUMS)).
+   test ([`vendor/pdfjs/SHA256SUMS`](vendor/pdfjs/SHA256SUMS)). Because the rule doesn't apply
+   there, a foreign script already running on the page (a browser extension, for example) could
+   ask the worker to fetch an outside address.
 3. **The Network tab.** Open the developer tools (F12, or `Cmd+Option+I` on a Mac), go to the
    **Network** tab, reload the page, and read a bill. Only the page's own files show up (`.html`,
    `.css`, `.js`). No request goes out after you drop the PDF.

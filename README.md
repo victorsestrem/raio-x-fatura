@@ -72,7 +72,9 @@ Você não precisa acreditar na gente. Dá para conferir de três jeitos:
    chamada de voz e vídeo do navegador). É uma segunda trava, não a única.
    No site, a leitura do PDF roda num *worker* — um ajudante em segundo plano — e a regra da página
    não vale lá dentro. Esse ajudante é o próprio pdf.js, conferido byte a byte pelo teste automático
-   do repositório ([`vendor/pdfjs/SHA256SUMS`](vendor/pdfjs/SHA256SUMS)).
+   do repositório ([`vendor/pdfjs/SHA256SUMS`](vendor/pdfjs/SHA256SUMS)). Como a regra não vale
+   ali, um script estranho que já esteja rodando na página (uma extensão do navegador, por exemplo)
+   conseguiria pedir ao worker que buscasse um endereço de fora.
 3. **A aba Rede.** Abra as ferramentas do desenvolvedor (F12 ou `Cmd+Option+I` no Mac), vá na aba
    **Rede** (Network), recarregue a página e leia uma fatura. Só aparecem os arquivos da própria
    página (`.html`, `.css`, `.js`). Nenhuma requisição sai depois que você solta o PDF.
