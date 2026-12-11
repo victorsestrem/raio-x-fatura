@@ -162,8 +162,10 @@
   const COM_DADOS = ["kpis", "resumo", "avisos", "cortar", "cortar-lead", "parcelas-resumo", "alivio", "curva", "parcelas",
     "assinaturas-resumo", "assinaturas", "barras", "compras", "estranhas-resumo", "estranhas", "lado-valor", "lado-meta",
     "n-cortar", "n-parcelas", "n-assinaturas", "n-categorias", "n-estranhas"];
+  const ROTULO_CURVA = $("curva").getAttribute("aria-label"); // o fixo do index.html (QA-020)
   function apagarResultado() {
     linhasAtuais = null;
+    $("curva").setAttribute("aria-label", ROTULO_CURVA);
     $("resultado").hidden = true;
     mostrarNavResultado(false);
     COM_DADOS.forEach((id) => limpar($(id)));
@@ -204,6 +206,7 @@
     const p = r.parcelas;
     const ul = limpar($("alivio"));
     const curva = limpar($("curva"));
+    curva.setAttribute("aria-label", ROTULO_CURVA); // fatura sem parcela não herda os meses da anterior (QA-020)
     if (!p.itens.length) {
       $("parcelas-resumo").textContent = "Nenhuma compra parcelada nesta fatura.";
       tabela($("parcelas"), [], []);
