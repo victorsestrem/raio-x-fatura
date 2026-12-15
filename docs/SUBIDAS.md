@@ -14,3 +14,22 @@
 | 2026-11-29 12:23 | PR #5 merge `a919822` docs: README pt/en, MIT e Pages | main | Victor 12:22 ("Merge") | Control aprovou com ressalva | `git revert -m 1 a919822` |
 | 2026-12-02 09:05 | PR #6 `f35e7a8` feat(pagina): visual da variação 6 — ramo enviado, PR aberto | GitHub (ramo) | Victor 09:05 ("push", na sessão Layouts) | Control aprovou | fechar o PR #6 |
 | 2026-12-02 09:12 | PR #6 merge `98d98f9` feat(pagina): visual da variação 6 | main | Victor 09:12 ("1 merge") | Control aprovou | `git revert -m 1 98d98f9` |
+| 2026-12-03 10:55 | PR #8 `1a25bf9` docs: laudo da auditoria de 03/12 e decisões — ramo enviado, PR aberto | GitHub (ramo) | Victor 10:50 ("1 push") | não se aplica (só docs) | fechar o PR #8 |
+| 2026-12-03 10:53 | PR #8 merge `8ef37df` docs: laudo da auditoria de 03/12 e decisões | main | Victor 10:52 ("2 merge") | não se aplica (só docs) | `git revert -m 1 8ef37df` |
+| 2026-12-03 10:55 | PR #9 `e36f835` docs(readme): promessa de privacidade do tamanho da CSP (Lote 1) — ramo enviado, PR aberto | GitHub (ramo) | Victor 10:55 ("Push", botão) | Control aprovou | fechar o PR #9 |
+| 2026-12-03 11:49 | PR #9 merge `e5d9669` docs(readme): promessa de privacidade do tamanho da CSP (Lote 1) | main | Victor 11:49 (Run) | Control aprovou | `git revert -m 1 e5d9669` |
+| 2026-12-03 12:19 | PR #10 `1bbb90e` ci: testes e hash do pdf.js; teste-guarda contra HTML (Lote 2) — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:18 ("Push", botão) | Control aprovou | fechar o PR #10 |
+| 2026-12-03 12:19 | PR #10 merge `da30dfd` ci: testes e hash do pdf.js; teste-guarda contra HTML (Lote 2) | main | Victor 12:19 ("1 merge") | Control aprovou · CI verde | `git revert -m 1 da30dfd` |
+| 2026-12-03 12:31 | PR #11 `14c9e00` fix(leitor): worker de verdade, cronômetro de 8 s e uma leitura por vez (Lote 3) — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:30 ("Push dos dois", botão) | Control aprovou | fechar o PR #11 |
+| 2026-12-03 12:31 | PR #12 `2d59380` style(pagina): polimento visual — 8 ajustes de CSS — ramo enviado, PR aberto | GitHub (ramo) | Victor 12:30 ("Push dos dois", botão) | Control aprovou | fechar o PR #12 |
+| 2026-12-03 13:19 | PR #11 merge `e04a030` fix(leitor): worker de verdade, cronômetro de 8 s e uma leitura por vez (Lote 3) | main | Victor 13:19 ("1 merge") | Control aprovou · CI verde | `git revert -m 1 e04a030` |
+| 2026-12-03 13:19 | PR #12 merge `fb51ec4` style(pagina): polimento visual — 8 ajustes de CSS | main | Victor 13:19 ("1 merge") | Control aprovou · CI verde | `git revert -m 1 fb51ec4` |
+| 2026-12-03 13:25 | PR #13 `f06eebf` fix(tela): apagar a fatura anterior e botão para apagar correções (Lote 4) — ramo enviado, PR aberto | GitHub (ramo) | Victor 13:24 ("Push", botão) | Control aprovou | fechar o PR #13 |
+| 2026-12-03 13:58 | PR #13 merge `3b4deca` fix(tela): apagar a fatura anterior e botão para apagar correções (Lote 4) | main | Victor 13:58 ("1 merge") | Control aprovou · CI verde | `git revert -m 1 3b4deca` |
+| 2026-12-03 14:12 | PR #14 `d0e9192` refactor: uma regra de tarifa, código morto e repetido fora (Lote 5, −52 linhas) — ramo enviado, PR aberto | GitHub (ramo) | Victor 14:12 ("Push", botão) | Control aprovou | fechar o PR #14 |
+| 2026-12-03 14:16 | PR #14 merge `3a6b3d0` refactor: uma regra de tarifa, código morto e repetido fora (Lote 5, −52 linhas) | main | Victor 14:16 ("1 merge") | Control aprovou · CI verde | `git revert -m 1 3a6b3d0` |
+| 2026-12-03 20:07 | PR #15 `889ce5f` fix(acessibilidade): foco, curva falada, ano fixo, senha (Lote 6) — ramo enviado, PR aberto | GitHub (ramo) | Victor 20:06 ("Push privado", botão) | Control aprovou · 41/41 | fechar o PR #15 |
+| 2026-12-03 20:09 | PR #15 merge `97579e4` fix(acessibilidade): foco, curva falada, ano fixo, senha (Lote 6) | main | Victor 20:09 ("2 merge") | Control aprovou · CI verde | `git revert -m 1 97579e4` |
+| 2026-12-03 20:09 | PR #16 `9c0518e` docs: vitrine, README explica o processo, npm test (Lote 7) — ramo enviado, PR aberto | GitHub (ramo) | Victor 20:09 ("3 push") | Control aprovou · 40/40 | fechar o PR #16 |
+| 2026-12-15 07:35 | PR #17 `b8dd547` fix: memória do PDF-bomba, curva, aviso do worker (Lote 8) — ramo enviado, PR aberto | GitHub (ramo) | Victor 07:33 ("1 push") | Control aprovou · 42/42 no Mac, CI parado por cobrança | fechar o PR #17 |
+| 2026-12-15 07:38 | PR #17 merge `8ed75ac` fix: memória do PDF-bomba, curva, aviso do worker (Lote 8) | main | Victor 07:35 ("2 merge") | Control aprovou · 42/42 no Mac, CI parado por cobrança | `git revert -m 1 8ed75ac` |

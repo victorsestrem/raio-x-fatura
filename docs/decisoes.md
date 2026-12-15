@@ -15,3 +15,14 @@
 - 2026-12-03 · Post longo sem a frase "há mais de 10 anos" · Victor (09:16)
 - 2026-12-03 · Histórico reescrito com o e-mail noreply do GitHub antes de o repositório ficar público · Victor (09:31, "Troca pelo anônimo")
 - 2026-12-03 · Corrigir os 19 achados do laudo de 03/12 nos 6 lotes antes do lançamento · Victor (09:31, "Os 6 lotes")
+- 2026-12-03 · Auditoria final só depois dos lotes, como reteste do laudo de 03/12 · Victor (10:52, "1 depois")
+- 2026-12-03 · PDF-bomba no arquivo baixado (file://) segue travando a aba: aceito, com aviso no README · Victor (12:20, "1 A")
+- 2026-12-03 · O worker do pdf.js não herda a CSP da página: aceito (pdf.js conferido pelo CI), contado no README · Victor (12:20, "2 aceita")
+- 2026-12-03 · Polimento visual: aplicar as 8 mudanças do estudo (M1–M8, 30 linhas de CSS) · Victor (12:23, "Todas as 8")
+
+## 03/12/2026 20:09 — modelo de PR fica no público
+O `.github/pull_request_template.md` (campos DNS, deploy, senhas, cobrança) fica como está no repositório público. Victor: "1 manter".
+
+## 11/12/2026 16:16 — reteste: CI parado e worker
+- QA-023 (CI parado por cobrança do GitHub): esperar o lançamento; até lá os testes rodam no Mac a cada lote. Victor: "Espera o lançamento (recomendado)".
+- QA-021 (worker do pdf.js fora da CSP no site): aceito, com o aviso no README (Lote 8). Victor: "Aceita (recomendado)".
