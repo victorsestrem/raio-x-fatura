@@ -65,12 +65,14 @@
       .slice(0, 28);
   }
 
+  /** Nome da assinatura conhecida na descrição ("Netflix"), ou null. */
   function assinaturaDe(descricao) {
     const n = U.normalizar(descricao);
     for (const [re, nome] of ASSINATURAS) if (re.test(n)) return nome;
     return null;
   }
 
+  /** Categoria pelo dicionário de lojas, ou null se nenhuma casar. */
   function categoriaDe(descricao) {
     const n = U.normalizar(descricao);
     if (assinaturaDe(descricao)) return "Assinaturas";
@@ -78,8 +80,12 @@
     return null;
   }
 
-  // correcoes: { [chaveLoja]: categoria }. Devolve cópias com .categoria, .origemCategoria, .chave
-  // origemCategoria: "correcao" · "banco" · "dicionario" · "nenhuma"
+  /**
+   * Põe categoria em cada transação. Ordem: correção da pessoa, categoria impressa pelo banco, dicionário, "Outros".
+   * @param {object[]} transacoes
+   * @param {Object<string, string>} [correcoes] { chaveDaLoja: categoria }, de lerCorrecoes
+   * @returns {object[]} cópias com .categoria, .chave e .origemCategoria ("correcao", "banco", "dicionario" ou "nenhuma")
+   */
   function categorizar(transacoes, correcoes = {}) {
     return transacoes.map((t) => {
       const chave = chaveLoja(t.parcela ? t.parcela.loja : t.descricao);
@@ -93,7 +99,7 @@
     });
   }
 
-  // Só compras da fatura atual, sem parcela (assinatura não é parcelada).
+  /** Assinaturas conhecidas entre as compras da fatura atual, sem parcela: { lista, mensal, anual }. */
   function acharAssinaturas(transacoes) {
     const candidatas = transacoes.filter((t) => t.tipo === "compra" && t.secao === "atual" && !t.parcela);
     const lista = [...U.agrupar(candidatas, (t) => assinaturaDe(t.descricao))]
@@ -107,7 +113,11 @@
 
   // Corrigir: guarda no navegador. Sem localStorage (aba anônima, Node), fica só na memória.
   const CHAVE_STORAGE = "raiox.correcoes.v1";
-  // Só aceita objeto simples { texto: categoria conhecida }; o resto (JSON estragado ou mexido) é ignorado.
+  /**
+   * Lê as correções guardadas no navegador. Só aceita objeto simples { texto: categoria conhecida };
+   * o resto (JSON estragado ou mexido à mão) é ignorado. Sem armazenamento: nenhuma correção.
+   * @param {Storage|null} armazem
+   */
   function lerCorrecoes(armazem) {
     const limpas = Object.create(null);
     let dados;
@@ -127,6 +137,7 @@
     }
     return limpas;
   }
+  /** Guarda a categoria escolhida para a loja e devolve o novo conjunto de correções (categoria vazia apaga). */
   function salvarCorrecao(armazem, correcoes, chave, categoria) {
     const nova = Object.assign(Object.create(null), correcoes);
     if (categoria) nova[chave] = categoria;
@@ -136,7 +147,7 @@
     } catch (_) { /* sem armazenamento: a correção vale só nesta aba */ }
     return nova;
   }
-  // Apaga todas as correções guardadas neste navegador.
+  /** Apaga todas as correções guardadas neste navegador e devolve o conjunto vazio. */
   function apagarCorrecoes(armazem) {
     try { if (armazem) armazem.removeItem(CHAVE_STORAGE); } catch (_) { /* sem armazenamento: nada guardado */ }
     return Object.create(null);

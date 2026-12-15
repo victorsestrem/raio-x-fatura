@@ -120,6 +120,49 @@ faturas inventadas. Um banco pode mudar o layout sem aviso.
 - **PDF de origem duvidosa abre melhor pelo site.** Lá, um PDF montado para travar é parado em 8
   segundos. Na pasta baixada, o mesmo PDF pode congelar a aba por quase um minuto: feche e abra de novo.
 
+## Como o código está organizado
+
+```
+index.html         a página (uma só) e a política de segurança (CSP)
+estilo.css         o visual, claro e escuro
+src/
+  util.js          reais, meses e texto sem acento
+  leitor-pdf.js    abre o PDF com o pdf.js, com teto de tamanho, páginas e tempo, e pede a senha
+  linhas.js        junta os pedaços de texto de cada página em linhas, pela posição
+  bancos.js        descobre o banco e o vencimento e transforma cada linha em transação
+  parcelas.js      reconhece "parcela 3/10" e calcula quanto falta e quando acaba
+  categorias.js    categoria de cada loja, assinaturas e correções guardadas no navegador
+  analise.js       junta tudo: cobranças estranhas, categorias somadas e onde cortar
+  app.js           a tela: recebe o arquivo e desenha cada seção
+  tema.js          o botão claro/escuro
+vendor/pdfjs/      pdf.js da Mozilla, conferido por SHA256SUMS
+tests/             testes com node --test, sem dependência
+exemplos/          faturas fictícias
+ferramentas/       gera os exemplos, prepara o pdf.js e a capa de divulgação
+```
+
+O caminho de uma fatura, do PDF à tela:
+
+```
+PDF → leitor-pdf.js → linhas.js → bancos.js + parcelas.js → analise.js + categorias.js → app.js
+      texto das       linhas      transações               o raio-x                       a tela
+      páginas
+```
+
+1. **`app.js`** recebe o arquivo (escolhido ou arrastado) e chama o leitor.
+2. **`leitor-pdf.js`** confere o tamanho, abre o PDF com o pdf.js e devolve o texto de cada página.
+3. **`linhas.js`** junta os pedaços de texto em linhas, pela posição na página (não pela ordem).
+4. **`bancos.js`** lê cada linha no formato do banco e devolve as transações: compra ou crédito,
+   desta fatura ou das próximas. **`parcelas.js`** acha a parcela na descrição.
+5. **`analise.js`** põe categoria em cada compra (**`categorias.js`**) e calcula parcelas,
+   assinaturas, cobranças estranhas, categorias e onde cortar.
+6. **`app.js`** desenha cada seção, sempre com `textContent`. Com a fatura na tela, o `.app` ganha
+   `data-estado="lido"` e o CSS troca o layout.
+
+Os arquivos de `src/` são scripts comuns, sem `import`, para a página funcionar aberta direto do
+computador (`file://`). No navegador cada um se registra em `RaioX`; no Node, em `module.exports`.
+Por isso os testes carregam os mesmos arquivos com `require`.
+
 ## Rodar os testes
 
 Precisa só de um [Node.js](https://nodejs.org/) recente (testado no 24). Sem `npm install`:
@@ -148,16 +191,8 @@ Sua fatura não leu direito, ou seu banco não está na lista? Ajuda é bem-vind
 - **Nunca envie fatura real**, nem print com dado real — nem em issue, nem em pull request. Isso
   vale para a sua e para a de qualquer pessoa. O `.gitignore` já bloqueia `*.pdf` fora de
   `exemplos/`.
-- **Para um layout novo de banco:** descreva o formato com dados inventados (como aparece a linha
-  de compra, a parcela, o cabeçalho, a seção de próximas faturas). Depois:
-  1. escreva o leitor em [`src/bancos.js`](src/bancos.js);
-  2. acrescente testes com linhas inventadas em [`tests/bancos.test.js`](tests/bancos.test.js);
-  3. se quiser um PDF de exemplo, gere um fictício em
-     [`ferramentas/gerar-exemplos.mjs`](ferramentas/gerar-exemplos.mjs) e rode
-     `node ferramentas/gerar-exemplos.mjs`;
-  4. rode `node --test tests/*.test.js` e abra o pull request.
-- **Regras do projeto:** nada de chamada de rede com a fatura, nada de script de terceiros ou
-  rastreador, textos da tela em português. Detalhes em [`AGENTS.md`](AGENTS.md).
+- **Passo a passo** (rodar, testar, adicionar um banco novo com fatura fictícia e as regras do
+  código): [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Como este projeto foi feito
 

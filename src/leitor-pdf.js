@@ -5,8 +5,12 @@
   "use strict";
   const R = raiz.RaioX;
 
+  /**
+   * Diz se os bytes parecem um PDF: "%PDF" nos primeiros 1024 bytes.
+   * @param {Uint8Array} bytes
+   * @returns {boolean}
+   */
   function ehPDF(bytes) {
-    // "%PDF" nos primeiros 1024 bytes
     const n = Math.min(bytes.length - 4, 1024);
     for (let i = 0; i <= n; i++) {
       if (bytes[i] === 0x25 && bytes[i + 1] === 0x50 && bytes[i + 2] === 0x44 && bytes[i + 3] === 0x46) return true;
@@ -19,10 +23,25 @@
   const LIMITE_PAGINAS = 40;
   // Cronômetro: fatura abre em menos de 1 s; PDF montado para travar (bomba de compressão) é parado.
   const LIMITE_MS = 8000;
-  function erroLimite(mensagem) {
+  const MUITO_GRANDE = "Este PDF passa de 15 MB. Uma fatura de cartão é bem menor: confira se escolheu o arquivo certo.";
+
+  // Erros com nome próprio: a tela (src/app.js) escolhe a mensagem pelo nome.
+  function erroNomeado(nome, mensagem) {
     const e = new Error(mensagem);
-    e.name = "LimiteExcedido";
+    e.name = nome;
     return e;
+  }
+  const erroLimite = (mensagem) => erroNomeado("LimiteExcedido", mensagem);
+  const erroCancelada = () => erroNomeado("LeituraCancelada", "Leitura cancelada.");
+
+  /**
+   * Lê os bytes do arquivo escolhido. O grande demais é recusado antes de ser carregado na memória.
+   * @param {Blob} arquivo o File do campo ou do arrastar
+   * @returns {Promise<Uint8Array>}
+   */
+  async function lerBytes(arquivo) {
+    if (arquivo.size > LIMITE_BYTES) throw erroLimite(MUITO_GRANDE);
+    return new Uint8Array(await arquivo.arrayBuffer());
   }
 
   const WORKER = "vendor/pdfjs/pdf.worker.min.js";
@@ -40,16 +59,21 @@
     });
   }
 
-  // bytes: Uint8Array. pedirSenha(errou: boolean) -> Promise<string|null> (null = desistiu)
-  // sinal (opcional): AbortSignal; abortar destrói esta leitura (uma leitura nova descarta a anterior).
+  /**
+   * Abre o PDF e devolve o texto de todas as páginas, já juntado em linhas (src/linhas.js).
+   * Erros: LimiteExcedido (tamanho, páginas ou tempo), LeituraCancelada (senha cancelada ou leitura
+   * nova), PasswordException (do pdf.js) e os de PDF danificado.
+   * @param {Uint8Array} bytes
+   * @param {(errou: boolean) => Promise<string|null>} pedirSenha null = a pessoa desistiu
+   * @param {AbortSignal} [sinal] abortar destrói esta leitura (uma leitura nova descarta a anterior)
+   * @returns {Promise<{linhas: {texto: string, partes: {x: number, i: number}[]}[], paginas: number}>}
+   */
   async function lerPDF(bytes, pedirSenha, sinal) {
     const lib = raiz.pdfjsLib;
     if (!lib) throw new Error(NAO_CARREGOU);
-    if (bytes.length > LIMITE_BYTES) {
-      throw erroLimite("Este PDF passa de 15 MB. Uma fatura de cartão é bem menor: confira se escolheu o arquivo certo.");
-    }
+    if (bytes.length > LIMITE_BYTES) throw erroLimite(MUITO_GRANDE);
     await prepararWorker(lib);
-    if (sinal && sinal.aborted) throw new Error("Leitura cancelada.");
+    if (sinal && sinal.aborted) throw erroCancelada();
     // Worker próprio: no corte, worker.destroy() mata o thread na hora (tarefa.destroy() esperaria ele).
     const worker = lib.PDFWorker ? new lib.PDFWorker() : null;
     const tarefa = lib.getDocument({
@@ -61,13 +85,14 @@
       disableStream: true,
       verbosity: 0,
     });
+    // "parada" rejeita quando a leitura é cortada de fora (cronômetro, leitura nova, senha cancelada).
     let parar, relogio = null, leitor = null, parado = false;
     const parada = new Promise((_, rejeitar) => { parar = rejeitar; });
-    parada.catch(() => {});
+    parada.catch(() => {}); // quem trata o erro é o Promise.race lá embaixo; isto só evita o aviso de rejeição solta
     // QA-022: cancelar o leitor do texto solta o que já chegou do worker (senão fica preso na página).
     const fechar = () => {
       parado = true;
-      if (leitor) leitor.cancel().catch(() => {});
+      if (leitor) leitor.cancel().catch(() => {}); // já fechado: nada a soltar
       tarefa.destroy();
       if (worker) worker.destroy();
     };
@@ -76,11 +101,12 @@
       relogio = setTimeout(() => desistir(erroLimite(`Este PDF levou mais de ${LIMITE_MS / 1000} segundos para abrir e a leitura foi parada. Uma fatura de cartão abre em menos de um segundo: confira se escolheu o arquivo certo.`)), LIMITE_MS);
     };
     const desarmar = () => clearTimeout(relogio);
-    if (sinal) sinal.addEventListener("abort", () => desistir(new Error("Leitura cancelada.")), { once: true });
+    if (sinal) sinal.addEventListener("abort", () => desistir(erroCancelada()), { once: true });
     tarefa.onPassword = (atualizar, motivo) => {
       desarmar(); // o tempo de digitar a senha não conta
       pedirSenha(motivo === lib.PasswordResponses.INCORRECT_PASSWORD).then((senha) => {
-        if (senha === null) fechar();
+        // Cancelou: destruir a tarefa não termina a promessa dela, então a leitura termina aqui.
+        if (senha === null) desistir(erroCancelada());
         else { armar(); atualizar(senha); }
       });
     };
@@ -93,7 +119,7 @@
         for (const item of value.items) itens.push(item);
       }
       leitor = null;
-      if (parado) throw new Error("Leitura cancelada.");
+      if (parado) throw erroCancelada();
       return itens;
     }
     async function ler() {
@@ -118,5 +144,5 @@
     }
   }
 
-  (raiz.RaioX = raiz.RaioX || {}).leitorPdf = { ehPDF, lerPDF, LIMITE_BYTES, LIMITE_PAGINAS, LIMITE_MS };
+  (raiz.RaioX = raiz.RaioX || {}).leitorPdf = { ehPDF, lerBytes, lerPDF, LIMITE_BYTES, LIMITE_PAGINAS, LIMITE_MS };
 })(globalThis);

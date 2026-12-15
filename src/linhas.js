@@ -4,7 +4,11 @@
   "use strict";
   const emNode = typeof module === "object" && module.exports;
 
-  // itens: o "items" de page.getTextContent() — { str, transform: [a,b,c,d,x,y], width, height }
+  /**
+   * Junta os pedaços de texto de uma página em linhas, de cima para baixo.
+   * @param {{str: string, transform: number[], width: number, height: number}[]} itens os "items" do pdf.js
+   * @returns {{texto: string, partes: {x: number, i: number}[]}[]} partes: onde começa cada pedaço (x na página, i no texto)
+   */
   function agruparLinhas(itens) {
     const pedacos = [];
     for (const it of itens) {

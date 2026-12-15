@@ -1,18 +1,20 @@
 // A tela: recebe o PDF, chama a leitura e desenha o raio-x.
-// Texto da fatura entra na página só por textContent (nunca innerHTML).
+// Fluxo: arquivo → leitorPdf (linhas de texto) → analise (transações, parcelas, categorias…) → desenhar*.
+// Texto da fatura entra na página só por textContent, nunca innerHTML (tests/sem-html.test.js confere).
 (function (raiz) {
   "use strict";
   const R = raiz.RaioX;
   const U = R.util;
   const $ = (id) => document.getElementById(id);
 
+  // Sem localStorage (bloqueado pelo navegador), as correções de categoria valem só nesta aba.
   let armazem = null;
   try { armazem = raiz.localStorage; } catch (_) { armazem = null; }
   let correcoes = R.categorias.lerCorrecoes(armazem);
-  let linhasAtuais = null;
+  let linhasAtuais = null; // linhas da fatura na tela; null = nada lido
 
   // ---------- ajudantes de DOM ----------
-  // el("p", "texto", "classe", ...filhos): texto sempre por textContent.
+  // el("p", "texto", "classe", ...filhos): o texto entra sempre por textContent.
   function el(tag, texto, classe, ...filhos) {
     const e = document.createElement(tag);
     if (texto !== undefined && texto !== null) e.textContent = texto;
@@ -21,6 +23,8 @@
     return e;
   }
   function limpar(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
+  // Preenche uma <table>. Célula é texto ou um nó (o <select> da categoria). Valor em reais ganha a
+  // classe "num"; cada célula leva data-rotulo, que vira o nome da coluna na ficha do celular.
   function tabela(alvo, cabecalho, linhas) {
     limpar(alvo);
     if (!linhas.length) { alvo.hidden = true; return; }
@@ -50,6 +54,7 @@
   }
 
   let fecharSenha = null; // pedido de senha aberto (fecha quando outra leitura começa)
+  // Mostra o formulário de senha e espera: devolve a senha digitada, ou null se a pessoa cancelar.
   function pedirSenha(errou) {
     return new Promise((resolve) => {
       const form = $("form-senha");
@@ -73,10 +78,28 @@
   }
 
   // ---------- leitura ----------
-  // Uma leitura por vez: a nova descarta a anterior (tarefa do pdf.js, pedido de senha e resultado).
-  let leitura = 0, cancelarAnterior = null;
+  // Texto do status para um erro da leitura (src/leitor-pdf.js dá nome aos erros que conhece).
+  function mensagemDeErro(e) {
+    const nome = e && e.name;
+    if (nome === "LimiteExcedido") return [e.message, true];
+    if (nome === "PasswordException") return ["Sem a senha não dá para ler este PDF.", true];
+    if (nome === "LeituraCancelada" || /destroy|cancel/i.test(String(e && e.message))) return ["Leitura cancelada.", false];
+    console.error("Raio-X: não consegui ler o PDF", e); // inesperado: fica no console para quem for investigar
+    return ["Não consegui ler este PDF. Ele pode estar danificado ou num formato que ainda não conheço.", true];
+  }
+
   async function abrirArquivo(arquivo) {
     if (!arquivo) return;
+    try {
+      await lerEDesenhar(arquivo);
+    } finally {
+      $("arquivo").value = ""; // em todo caminho: escolher o mesmo arquivo de novo dispara "change" outra vez
+    }
+  }
+
+  // Uma leitura por vez: a nova descarta a anterior (tarefa do pdf.js, pedido de senha e resultado).
+  let leitura = 0, cancelarAnterior = null;
+  async function lerEDesenhar(arquivo) {
     const minha = ++leitura;
     const vale = () => minha === leitura;
     if (cancelarAnterior) cancelarAnterior.abort();
@@ -86,9 +109,9 @@
     status("Lendo o PDF…");
     let bytes;
     try {
-      bytes = new Uint8Array(await arquivo.arrayBuffer());
-    } catch (_) {
-      if (vale()) status("Não consegui abrir o arquivo.", true);
+      bytes = await R.leitorPdf.lerBytes(arquivo);
+    } catch (e) {
+      if (vale()) status(e.name === "LimiteExcedido" ? e.message : "Não consegui abrir o arquivo.", true);
       return;
     }
     if (!vale()) return;
@@ -107,66 +130,18 @@
       desenhar();
       status(`Pronto: ${paginas} página(s) lidas.`);
     } catch (e) {
-      if (!vale()) return;
-      if (e && e.name === "LimiteExcedido") status(e.message, true);
-      else if (e && e.name === "PasswordException") status("Sem a senha não dá para ler este PDF.", true);
-      else if (e && /destroy|cancel/i.test(String(e.message))) status("Leitura cancelada.");
-      else status("Não consegui ler este PDF. Ele pode estar danificado ou num formato que ainda não conheço.", true);
-    } finally {
-      $("arquivo").value = "";
+      if (vale()) status(...mensagemDeErro(e));
     }
   }
 
-  // ---------- desenho ----------
-  function desenhar() {
-    const r = R.analise.analisar(linhasAtuais, correcoes);
-    $("resultado").hidden = false;
-    desenharNumeros(r);
-    desenharResumo(r);
-    desenharCortar(r);
-    desenharParcelas(r);
-    desenharAssinaturas(r);
-    desenharCategorias(r);
-    desenharEstranhas(r);
-  }
-
-  // Números grandes do resumo, total na barra lateral e a contagem de cada seção na navegação.
-  function desenharNumeros(r) {
-    const k = limpar($("kpis"));
-    const est = r.estranhas.repetidas.length + r.estranhas.tarifas.length;
-    const cortarAno = r.cortar.reduce((s, o) => s + o.porAno, 0);
-    [
-      ["Parcelas no mês", U.dinheiro(r.parcelas.totalMes), `${U.dinheiro(r.parcelas.totalFalta)} ainda por pagar`, ""],
-      ["Assinaturas", U.dinheiro(r.assinaturas.mensal), `${U.dinheiro(r.assinaturas.anual)} por ano`, ""],
-      ["Cobranças estranhas", U.dinheiro(r.estranhas.total), est ? `${est} item(ns) para conferir` : "nada estranho", est ? "alerta" : ""],
-      ["Dá para cortar", U.dinheiro(cortarAno), "por ano, somando as ideias", "realce"],
-    ].forEach(([rot, v, d, cls]) => {
-      k.appendChild(el("div", null, "cartao kpi" + (cls ? " " + cls : ""),
-        el("p", rot, "sobre"), el("p", v, "v"), el("p", d, "d")));
-    });
-    // Total da fatura = compras menos créditos e estornos desta fatura (o que o PDF cobra);
-    // pagamento da fatura anterior não entra. As compras brutas ficam só no Resumo.
-    const creditos = U.centavos(r.transacoes
-      .filter((t) => t.tipo === "credito" && t.secao === "atual")
-      .reduce((s, t) => s + Math.abs(t.valor), 0));
-    const liquido = U.centavos(r.totalCompras - creditos);
-    $("lado-total").hidden = false;
-    $("lado-valor").textContent = U.dinheiro(liquido);
-    $("lado-meta").textContent = r.vencimento
-      ? `${r.nomeBanco} · vence ${U.dataCurta(r.vencimento)}`
-      : r.nomeBanco;
-    // o maior número da tela: o total, no alto do resumo (no celular a barra lateral some)
-    $("total-valor").textContent = U.dinheiro(liquido);
-    $("total-meta").textContent = creditos
-      ? `${U.dinheiro(r.totalCompras)} em compras − ${U.dinheiro(creditos)} em créditos · ${$("lado-meta").textContent}`
-      : $("lado-meta").textContent;
-    $("cortar-lead").textContent = cortarAno ? `até ${U.dinheiro(cortarAno)} por ano` : "";
-    $("n-cortar").textContent = r.cortar.length;
-    $("n-parcelas").textContent = r.parcelas.itens.length;
-    $("n-assinaturas").textContent = r.assinaturas.lista.length;
-    $("n-categorias").textContent = r.categorias.lista.length;
-    $("n-estranhas").textContent = est;
-    mostrarNavResultado(true);
+  // ---------- estado da tela ----------
+  // Liga ou desliga a fatura na tela: seção de resultado, data-estado do .app (o CSS muda o layout
+  // por ele), as seções no menu e o total na barra lateral.
+  function mostrarResultado(sim) {
+    $("resultado").hidden = !sim;
+    document.querySelector(".app").dataset.estado = sim ? "lido" : "vazio";
+    document.querySelectorAll("#nav [data-resultado]").forEach((a) => { a.hidden = !sim; });
+    $("lado-total").hidden = !sim;
   }
 
   // Apaga a fatura da página (não só esconde): nada dela fica no DOM para extensão, inspetor ou "Salvar como".
@@ -177,16 +152,69 @@
   function apagarResultado() {
     linhasAtuais = null;
     $("curva").setAttribute("aria-label", ROTULO_CURVA);
-    $("resultado").hidden = true;
-    mostrarNavResultado(false);
+    mostrarResultado(false);
     COM_DADOS.forEach((id) => limpar($(id)));
     $("parcelas-mais").hidden = true;
     $("parcelas-mais").open = false;
   }
 
-  function mostrarNavResultado(sim) {
-    document.querySelectorAll("#nav [data-resultado]").forEach((a) => { a.hidden = !sim; });
-    if (!sim) $("lado-total").hidden = true;
+  // ---------- desenho ----------
+  function desenhar() {
+    const r = R.analise.analisar(linhasAtuais, correcoes);
+    mostrarResultado(true);
+    desenharTotal(r);
+    desenharKpis(r);
+    desenharContagens(r);
+    desenharResumo(r);
+    desenharCortar(r);
+    desenharParcelas(r);
+    desenharAssinaturas(r);
+    desenharCategorias(r);
+    desenharEstranhas(r);
+  }
+
+  const somaCortar = (r) => r.cortar.reduce((s, o) => s + o.porAno, 0);
+  const quantasEstranhas = (r) => r.estranhas.repetidas.length + r.estranhas.tarifas.length;
+
+  // Total da fatura = compras menos créditos e estornos desta fatura (o que o PDF cobra);
+  // pagamento da fatura anterior não entra. As compras brutas ficam só no Resumo.
+  // Aparece no alto do resumo (o maior número da tela) e na barra lateral (que some no celular).
+  function desenharTotal(r) {
+    const creditos = U.centavos(r.transacoes
+      .filter((t) => t.tipo === "credito" && t.secao === "atual")
+      .reduce((s, t) => s + Math.abs(t.valor), 0));
+    const liquido = U.dinheiro(U.centavos(r.totalCompras - creditos));
+    const meta = r.vencimento ? `${r.nomeBanco} · vence ${U.dataCurta(r.vencimento)}` : r.nomeBanco;
+    $("lado-valor").textContent = liquido;
+    $("lado-meta").textContent = meta;
+    $("total-valor").textContent = liquido;
+    $("total-meta").textContent = creditos
+      ? `${U.dinheiro(r.totalCompras)} em compras − ${U.dinheiro(creditos)} em créditos · ${meta}`
+      : meta;
+  }
+
+  // Os quatro números grandes do resumo.
+  function desenharKpis(r) {
+    const k = limpar($("kpis"));
+    const est = quantasEstranhas(r);
+    [
+      ["Parcelas no mês", U.dinheiro(r.parcelas.totalMes), `${U.dinheiro(r.parcelas.totalFalta)} ainda por pagar`, ""],
+      ["Assinaturas", U.dinheiro(r.assinaturas.mensal), `${U.dinheiro(r.assinaturas.anual)} por ano`, ""],
+      ["Cobranças estranhas", U.dinheiro(r.estranhas.total), est ? `${est} item(ns) para conferir` : "nada estranho", est ? "alerta" : ""],
+      ["Dá para cortar", U.dinheiro(somaCortar(r)), "por ano, somando as ideias", "realce"],
+    ].forEach(([rot, v, d, cls]) => {
+      k.appendChild(el("div", null, "kpi" + (cls ? " " + cls : ""),
+        el("p", rot, "sobre"), el("p", v, "v"), el("p", d, "d")));
+    });
+  }
+
+  // A contagem de cada seção, ao lado do nome no menu.
+  function desenharContagens(r) {
+    $("n-cortar").textContent = r.cortar.length;
+    $("n-parcelas").textContent = r.parcelas.itens.length;
+    $("n-assinaturas").textContent = r.assinaturas.lista.length;
+    $("n-categorias").textContent = r.categorias.lista.length;
+    $("n-estranhas").textContent = quantasEstranhas(r);
   }
 
   function desenharResumo(r) {
@@ -207,6 +235,8 @@
   }
 
   function desenharCortar(r) {
+    const total = somaCortar(r);
+    $("cortar-lead").textContent = total ? `até ${U.dinheiro(total)} por ano` : "";
     const ol = limpar($("cortar"));
     if (!r.cortar.length) { ol.appendChild(el("li", "Nada óbvio para cortar nesta fatura.")); return; }
     for (const o of r.cortar) {
@@ -215,51 +245,68 @@
     }
   }
 
+  // ---------- parcelas ----------
   function desenharParcelas(r) {
     const p = r.parcelas;
-    const ul = limpar($("alivio"));
-    const curva = limpar($("curva"));
-    curva.setAttribute("aria-label", ROTULO_CURVA); // fatura sem parcela não herda os meses da anterior (QA-020)
+    limpar($("alivio"));
+    limpar($("curva")).setAttribute("aria-label", ROTULO_CURVA); // fatura sem parcela não herda os meses da anterior (QA-020)
     if (!p.itens.length) {
       $("parcelas-resumo").textContent = "Nenhuma compra parcelada nesta fatura.";
       tabela($("parcelas"), [], []);
       $("parcelas-mais").hidden = true;
       return;
     }
-    // Três números em cartões pequenos, e cada mês de alívio num cartão (pedido do Victor, 15/12/2026)
     const mini = (rotulo, valor) => el("div", null, "mini", el("span", rotulo, "mini-r"), el("strong", valor, "mini-v"));
     limpar($("parcelas-resumo")).append(
       mini("Compras parceladas", String(p.itens.length)),
       mini("Nesta fatura", U.dinheiro(p.totalMes)),
       mini("Ainda por pagar depois", U.dinheiro(p.totalFalta)));
-    const meses = p.alivio.slice(0, 6);
+    desenharAlivio(p.alivio);
+    desenharCurva(p.curva);
+    desenharTabelaParcelas(p.itens);
+  }
+
+  // Um cartão por mês em que a fatura fica mais leve (até 6 meses).
+  function desenharAlivio(alivio) {
+    const ul = $("alivio");
+    const meses = alivio.slice(0, 6);
     ul.dataset.n = String(meses.length); // a grade do CSS escolhe colunas sem cartão sozinho na linha
-    meses.forEach((g) => {
+    for (const g of meses) {
       const li = el("li", null, "alivio-card",
         el("span", U.nomeMes(g.mes), "mini-r"),
         el("strong", `− ${U.dinheiro(g.cai)}`, "mini-v"),
         el("span", g.quantas === 1 ? "acaba 1 parcela" : `acabam ${g.quantas} parcelas`, "alivio-n"));
       li.title = R.parcelas.fraseAlivio(g);
       ul.appendChild(li);
-    });
-    const maior = Math.max(...p.curva.map((c) => c.valor), 1);
-    curva.setAttribute("aria-label", "Parcela em cada fatura: " +
-      p.curva.slice(0, 18).map((c) => `${U.nomeMes(c.mes)}, ${U.dinheiro(c.valor)}`).join("; ")); // QA-017
-    for (const c of p.curva.slice(0, 18)) {
+    }
+  }
+
+  // Gráfico de colunas: quanto de parcela entra em cada fatura (até 18 meses). Para o leitor de tela,
+  // os mesmos números vão no aria-label (QA-017).
+  function desenharCurva(curva) {
+    const meses = curva.slice(0, 18);
+    const maior = Math.max(...curva.map((c) => c.valor), 1);
+    const alvo = $("curva");
+    alvo.setAttribute("aria-label", "Parcela em cada fatura: " +
+      meses.map((c) => `${U.nomeMes(c.mes)}, ${U.dinheiro(c.valor)}`).join("; "));
+    for (const c of meses) {
       const barra = el("div", null, "barra-v");
       barra.style.height = `${Math.max(2, Math.round((c.valor / maior) * 100))}%`;
       const col = el("div", null, "coluna", barra, el("span", mesCurto(c.mes), "rotulo"));
       col.title = `${U.nomeMes(c.mes)}: ${U.dinheiro(c.valor)}`;
-      curva.appendChild(col);
+      alvo.appendChild(col);
     }
-    // As que ainda têm parcela pela frente vêm antes; as que acabam nesta fatura (falta R$ 0,00), por último.
-    // Na tela, só as primeiras; o resto fica num "ver todas" (fatura real com 75 parcelas virava 4.000 px).
-    const VISIVEIS = 10;
-    const ordem = [...p.itens].sort((a, b) => (a.falta > 0 ? 0 : 1) - (b.falta > 0 ? 0 : 1));
+  }
+
+  // As que ainda têm parcela pela frente vêm antes; as que acabam nesta fatura (falta R$ 0,00), por último.
+  // Na tela, só as primeiras; o resto fica num "ver todas" (fatura real com 75 parcelas virava 4.000 px).
+  const PARCELAS_VISIVEIS = 10;
+  function desenharTabelaParcelas(itens) {
+    const ordem = [...itens].sort((a, b) => (a.falta > 0 ? 0 : 1) - (b.falta > 0 ? 0 : 1));
     const cab = ["Compra", "Parcela", "Valor", "Falta pagar", "Última em"];
     const linha = (i) => [i.loja, `${i.atual}/${i.total}`, U.dinheiro(i.valor), U.dinheiro(i.falta), U.nomeMes(i.ultima)];
-    tabela($("parcelas"), cab, ordem.slice(0, VISIVEIS).map(linha));
-    const resto = ordem.slice(VISIVEIS);
+    tabela($("parcelas"), cab, ordem.slice(0, PARCELAS_VISIVEIS).map(linha));
+    const resto = ordem.slice(PARCELAS_VISIVEIS);
     tabela($("parcelas-resto"), cab, resto.map(linha));
     const mais = $("parcelas-mais");
     mais.open = false;
@@ -270,6 +317,7 @@
       : "";
   }
 
+  // ---------- assinaturas, categorias e estranhas ----------
   function desenharAssinaturas(r) {
     const a = r.assinaturas;
     $("assinaturas-resumo").textContent = a.lista.length
@@ -290,26 +338,32 @@
         el("div", null, "trilho", barra),
         el("span", `${U.dinheiro(c.total)} · ${Math.round(c.parte * 100)}%`, "barra-valor")));
     });
+    // "Outros" primeiro (é o que mais pede correção), depois do maior valor para o menor.
     const compras = [...r.compras]
       .sort((a, b) => (a.categoria === "Outros" ? -1 : 0) - (b.categoria === "Outros" ? -1 : 0) || b.valor - a.valor);
-    tabela($("compras"), ["Data", "Compra", "Valor", "Categoria"], compras.map((t) => {
-      const sel = el("select");
-      const n = String(r.compras.indexOf(t)); // a mesma compra tem o mesmo número depois de redesenhar
-      sel.dataset.compra = n;
-      sel.setAttribute("aria-label", `Categoria de ${t.descricao}`);
-      for (const c of R.categorias.CATEGORIAS) {
-        const o = el("option", c);
-        o.value = c;
-        if (c === t.categoria) o.selected = true;
-        sel.appendChild(o);
-      }
-      sel.addEventListener("change", () => {
-        correcoes = R.categorias.salvarCorrecao(armazem, correcoes, t.chave, sel.value);
-        desenhar();
-        [...$("compras").querySelectorAll("select")].find((s) => s.dataset.compra === n)?.focus(); // QA-005
-      });
-      return [U.dataCurta(t.data), t.descricao, U.dinheiro(t.valor), sel];
-    }));
+    tabela($("compras"), ["Data", "Compra", "Valor", "Categoria"], compras.map((t) =>
+      [U.dataCurta(t.data), t.descricao, U.dinheiro(t.valor), seletorCategoria(t, r.compras.indexOf(t))]));
+  }
+
+  // O <select> que corrige a categoria de uma compra. A correção vale para a loja (t.chave), fica
+  // guardada neste navegador e redesenha a tela; o foco volta ao mesmo seletor (QA-005).
+  function seletorCategoria(t, indice) {
+    const sel = el("select");
+    const n = String(indice); // a mesma compra tem o mesmo número depois de redesenhar
+    sel.dataset.compra = n;
+    sel.setAttribute("aria-label", `Categoria de ${t.descricao}`);
+    for (const c of R.categorias.CATEGORIAS) {
+      const o = el("option", c);
+      o.value = c;
+      if (c === t.categoria) o.selected = true;
+      sel.appendChild(o);
+    }
+    sel.addEventListener("change", () => {
+      correcoes = R.categorias.salvarCorrecao(armazem, correcoes, t.chave, sel.value);
+      desenhar();
+      [...$("compras").querySelectorAll("select")].find((s) => s.dataset.compra === n)?.focus();
+    });
+    return sel;
   }
 
   function desenharEstranhas(r) {
@@ -324,7 +378,7 @@
     ]));
   }
 
-  // ---------- navegação ----------
+  // ---------- navegação: o menu marca a seção que está na tela ----------
   const links = [...document.querySelectorAll("#nav a")];
   if ("IntersectionObserver" in raiz) {
     const obs = new IntersectionObserver((es) => es.forEach((e) => {
@@ -334,7 +388,7 @@
   }
 
   // ---------- eventos ----------
-  // Arrastar vale na área de entrada inteira (botões e texto), não só no botão (primeira tela de 15/12/2026).
+  // Arrastar vale na área de entrada inteira (botões e texto), não só no botão.
   const zona = $("entrada");
   $("arquivo").addEventListener("change", (ev) => abrirArquivo(ev.target.files[0]));
   ["dragenter", "dragover"].forEach((n) => zona.addEventListener(n, (ev) => { ev.preventDefault(); zona.classList.add("ativa"); }));
@@ -348,7 +402,7 @@
     if (linhasAtuais) desenhar();
     status("Correções de categoria apagadas deste navegador.");
   });
-  // "Ler fatura" na barra lateral recomeça do zero, como uma leitura nova (Victor, 15/12/2026)
+  // Com uma fatura na tela, "Ler fatura" no menu recomeça do zero, como uma leitura nova.
   $("nav-ler").addEventListener("click", (ev) => {
     if (!linhasAtuais) return; // nada lido ainda: o link só leva à área de entrada
     ev.preventDefault();

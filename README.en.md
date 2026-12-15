@@ -127,6 +127,36 @@ Portuguese) and from made-up bills. A bank can change its layout without notice.
   stopped after 8 seconds. In the downloaded folder, the same PDF can freeze the tab for almost a
   minute: close it and open it again.
 
+## How the code is organized
+
+```
+index.html         the page (just one) and the security policy (CSP)
+estilo.css         the look, light and dark
+src/
+  util.js          reais, months and accent-free text
+  leitor-pdf.js    opens the PDF with pdf.js, with size, page and time limits, and asks for the password
+  linhas.js        joins each page's text pieces into lines, by position
+  bancos.js        finds the bank and the due date and turns each line into a transaction
+  parcelas.js      recognizes "parcela 3/10" and works out what is left and when it ends
+  categorias.js    each store's category, subscriptions and corrections saved in the browser
+  analise.js       puts it all together: odd charges, category totals and where to cut
+  app.js           the screen: takes the file and draws each section
+  tema.js          the light/dark button
+vendor/pdfjs/      Mozilla's pdf.js, checked by SHA256SUMS
+tests/             node --test tests, no dependencies
+exemplos/          made-up bills
+ferramentas/       generates the samples, prepares pdf.js and the social preview image
+```
+
+A bill's path, from PDF to screen: `leitor-pdf.js` (text of each page) → `linhas.js` (lines) →
+`bancos.js` + `parcelas.js` (transactions) → `analise.js` + `categorias.js` (the x-ray) → `app.js`
+(the screen, always through `textContent`). With a bill on screen, `.app` gets
+`data-estado="lido"` and the CSS switches the layout.
+
+The files in `src/` are plain scripts, with no `import`, so the page works opened straight from
+disk (`file://`). In the browser each one registers itself on `RaioX`; in Node, on `module.exports`.
+That is why the tests load the same files with `require`.
+
 ## Running the tests
 
 All you need is a recent [Node.js](https://nodejs.org/) (tested on 24). No `npm install`:
@@ -155,16 +185,8 @@ Your bill didn't read right, or your bank isn't on the list? Help is welcome.
 - **Never send a real bill**, or a screenshot with real data — not in an issue, not in a pull
   request. That goes for yours and for anyone else's. `.gitignore` already blocks `*.pdf` outside
   `exemplos/`.
-- **For a new bank layout:** describe the format with made-up data (what a purchase line, an
-  installment, the header, and the upcoming-bills section look like). Then:
-  1. write the reader in [`src/bancos.js`](src/bancos.js);
-  2. add tests with made-up lines in [`tests/bancos.test.js`](tests/bancos.test.js);
-  3. if you want a sample PDF, generate a made-up one in
-     [`ferramentas/gerar-exemplos.mjs`](ferramentas/gerar-exemplos.mjs) and run
-     `node ferramentas/gerar-exemplos.mjs`;
-  4. run `node --test tests/*.test.js` and open the pull request.
-- **Project rules:** no network calls with the bill, no third-party scripts or trackers, on-screen
-  text in Portuguese. Details in [`AGENTS.md`](AGENTS.md) (in Portuguese).
+- **Step by step** (run it, test it, add a new bank with a made-up bill, and the code rules):
+  [`CONTRIBUTING.md`](CONTRIBUTING.md) (in Portuguese).
 
 ## How this project was built
 

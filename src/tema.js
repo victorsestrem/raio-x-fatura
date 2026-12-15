@@ -1,6 +1,6 @@
 // Tema claro/escuro. O <html> já nasce com data-tema="claro", então o script vem com defer sem piscar.
-// Abre SEMPRE no claro (ordem do Victor, 15/12/2026 09:40: "deixa o claro ativo em primeiro sempre"):
-// não olha o tema do sistema nem guarda a escolha. O botão troca para o escuro só nesta visita.
+// Abre SEMPRE no claro (docs/decisoes.md, 15/12/2026): não olha o tema do sistema nem guarda a
+// escolha. O botão troca para o escuro só nesta visita.
 // Sempre grava data-tema no <html>: o CSS só olha para ele.
 (function () {
   "use strict";
