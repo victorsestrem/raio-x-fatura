@@ -11,7 +11,9 @@
 
   // Repetidas (mesma loja, mesmo valor, mesmo dia, sem parcela) e tarifas.
   // Tarifa é o que ficou na categoria "Tarifas e juros": a mesma regra das barras, e a correção da pessoa vale aqui também.
-  function acharEstranhas(compras) {
+  // Item de valor zero não é cobrança: não entra como "item para conferir".
+  function acharEstranhas(todas) {
+    const compras = todas.filter((t) => t.valor > 0);
     const grupos = U.agrupar(compras.filter((t) => !t.parcela),
       (t) => [t.data.ano, t.data.mes, t.data.dia, U.normalizar(t.descricao), t.valor.toFixed(2)].join("|"));
     const repetidas = [...grupos.values()].filter((g) => g.length > 1).map((g) => ({
@@ -51,8 +53,10 @@
   }
 
   // Até 3 sugestões com a maior economia por ano.
+  // semParcela: as categorias sem as parcelas (opcional). Parcela já contratada não se corta gastando menos,
+  // então o "gastar 20% menos" olha só para o que foi comprado à vista.
   const NAO_CORTAVEL = new Set(["Assinaturas", "Tarifas e juros", "Outros", "Casa e contas", "Saúde", "Educação"]);
-  function ondeCortar({ assinaturas, estranhas, categorias }) {
+  function ondeCortar({ assinaturas, estranhas, categorias, semParcela }) {
     const opcoes = [];
     if (assinaturas.lista.length) {
       const nomes = assinaturas.lista.slice(0, 4).map((a) => a.nome).join(", ");
@@ -76,7 +80,7 @@
         porAno: estranhas.soma.repetidas,
       });
     }
-    const variavel = categorias.lista.find((c) => !NAO_CORTAVEL.has(c.categoria));
+    const variavel = (semParcela || categorias).lista.find((c) => !NAO_CORTAVEL.has(c.categoria));
     if (variavel) {
       const corte = U.centavos(variavel.total * 0.2);
       opcoes.push({
@@ -98,7 +102,8 @@
     const compras = transacoes.filter((t) => t.tipo === "compra" && t.secao === "atual");
     const estranhas = acharEstranhas(compras);
     const categorias = somarCategorias(compras);
-    const cortar = ondeCortar({ assinaturas, estranhas, categorias });
+    const semParcela = somarCategorias(compras.filter((t) => !t.parcela));
+    const cortar = ondeCortar({ assinaturas, estranhas, categorias, semParcela });
     return {
       banco: fatura.banco,
       nomeBanco: fatura.nomeBanco,

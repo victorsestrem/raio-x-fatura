@@ -66,8 +66,9 @@
 
     // "DD/MM LOJA 03/10 1.234,56" — Itaú e Bradesco. Itaú pode ter duas colunas na mesma linha;
     // Bradesco marca crédito com "-" no fim. Itaú, com "-" antes do valor.
+    // Devolve também onde a descrição começa e onde o lançamento acaba no texto (pos, fim).
     ddmm(linha) {
-      const re = new RegExp(`(?:^|\\s)(\\d{2})\\/(\\d{2})\\s+(.+?)\\s+(${MENOS}\\s?)?${VALOR}(\\s?${MENOS})?(?=\\s+\\d{2}\\/\\d{2}\\s|\\s+[^\\d\\s]|$)`, "g");
+      const re = new RegExp(`(?:^|\\s)(\\d{2})\\/(\\d{2})\\s+(.+?)\\s+(${MENOS}\\s?)?${VALOR}(\\s?${MENOS})?(?=\\s+\\d{2}\\/\\d{2}\\s|\\s+[^\\d\\s]|$)`, "gd");
       const saida = [];
       let m;
       while ((m = re.exec(linha))) {
@@ -75,7 +76,7 @@
         const mes = +m[2];
         if (dia < 1 || dia > 31 || mes < 1 || mes > 12) continue;
         const v = U.valorBR(m[5]);
-        saida.push({ dia, mes, descricao: m[3], valor: m[4] || m[6] ? -v : v });
+        saida.push({ dia, mes, descricao: m[3], valor: m[4] || m[6] ? -v : v, pos: m.indices[3][0], fim: re.lastIndex });
       }
       return saida;
     },
@@ -99,7 +100,7 @@
   const INICIO_PROXIMAS = /^(COMPRAS PARCELADAS PROXIMAS FATURAS|PROXIMAS FATURAS|PROXIMA FATURA|LANCAMENTOS FUTUROS)\b/;
   const PROXIMAS_COM_COLUNA = /^COMPRAS PARCELADAS PROXIMAS FATURAS\b/;
   const INICIO_ATUAL = /^(LANCAMENTOS|DESPESAS DA FATURA|HISTORICO DE LANCAMENTOS|TRANSACOES|COMPRAS E SAQUES|LANCAMENTOS NACIONAIS|LANCAMENTOS INTERNACIONAIS)\b/;
-  const PAGAMENTO = /\b(PAGAMENTO|PAGTO|PGTO|ESTORNO|CREDITO DE|DEVOLUCAO)\b/;
+  const PAGAMENTO = /\b(PAGAMENTO|PAGTO|PGTO|ESTORNO|CREDITO DE|CREDITO PROV|DEVOLUCAO|CANC|CANCELAMENTO)\b/;
   const LINHA_DE_TOTAL = /^(TOTAL|SUBTOTAL|SALDO|LIMITE|FATURA ANTERIOR|VALOR MINIMO)/;
 
   // linhas: [{ texto }] (saída de linhas.agruparLinhas, todas as páginas em ordem)
@@ -116,13 +117,14 @@
     let secao = "atual";
     let pendente = null; // linha com data e descrição, sem valor (Bradesco)
 
-    linhas.forEach((l) => {
+    // Lê uma linha; devolve os lançamentos que achou nela (com pos/fim no texto, quando o leitor sabe).
+    function lerLinha(l) {
       const norm = U.normalizar(l.texto);
       const temValor = /\d,\d{2}(?!\d)/.test(l.texto);
       // Itaú: o título "Compras parceladas - próximas faturas" divide a linha com a coluna de juros (tem valor)
-      if ((!temValor && INICIO_PROXIMAS.test(norm)) || PROXIMAS_COM_COLUNA.test(norm)) { secao = "proximas"; return; }
-      if (!temValor && INICIO_ATUAL.test(norm)) { secao = "atual"; return; }
-      if (LINHA_DE_TOTAL.test(norm)) { pendente = null; return; }
+      if ((!temValor && INICIO_PROXIMAS.test(norm)) || PROXIMAS_COM_COLUNA.test(norm)) { secao = "proximas"; return []; }
+      if (!temValor && INICIO_ATUAL.test(norm)) { secao = "atual"; return []; }
+      if (LINHA_DE_TOTAL.test(norm)) { pendente = null; return []; }
 
       let achadas = [];
       for (const ler of leitores) {
@@ -138,29 +140,86 @@
       if (!achadas.length) {
         const sem = l.texto.match(/^(\d{2})\/(\d{2})\s+(\D.+)$/);
         if (sem && !temValor) pendente = { dia: +sem[1], mes: +sem[2], descricao: sem[3] };
-        return;
+        return [];
       }
 
+      const novas = [];
       for (const a of achadas) {
         const descricao = a.descricao.replace(/\s+/g, " ").trim();
         const normDesc = U.normalizar(descricao);
         let tipo = "compra";
         if (/\b(PAGAMENTO|PAGTO|PGTO)\b/.test(normDesc)) tipo = "pagamento";
         else if (a.valor < 0 || PAGAMENTO.test(normDesc)) tipo = "credito";
-        transacoes.push({
+        // Estorno também guarda a parcela ("CANC PARCELA 02/06"): é assim que ele acha a compra que desfaz.
+        const t = {
           data: { dia: a.dia, mes: a.mes, ano: a.ano || anoDaCompra(a.mes, vencimento, hoje) },
           descricao,
           valor: Math.abs(a.valor) * (tipo === "compra" ? 1 : -1),
           tipo,
           secao,
-          parcela: tipo === "compra" ? P.extrairParcela(descricao) : null,
-        });
+          parcela: tipo === "pagamento" ? null : P.extrairParcela(descricao),
+        };
+        transacoes.push(t);
+        novas.push({ t, pos: a.pos, fim: a.fim });
       }
+      return novas;
+    }
+
+    const esperando = []; // Itaú: compras à espera da categoria, uma por coluna da página
+    linhas.forEach((l) => {
+      const novas = lerLinha(l);
+      if (banco === "itau") ligarCategorias(l, novas, esperando);
     });
 
     if (banco === "itau") marcarProximasRepetidas(transacoes);
     if (!vencimento) avisos.push("Não achei a data de vencimento: as datas das parcelas são aproximadas.");
     return { banco, nomeBanco: NOME_DO_BANCO[banco], vencimento, transacoes, avisos };
+  }
+
+  // Itaú: embaixo de cada compra vem a categoria do banco e a cidade ("restaurante SAO PAULO"),
+  // começando no mesmo x da loja. As duas colunas da página se misturam no texto; o x separa.
+  // Palavra do banco -> nossa categoria. "outros" e "serviços" não dizem nada: ficam com o dicionário.
+  const CATEGORIA_ITAU = {
+    RESTAURANTE: "Alimentação",
+    SUPERMERCADO: "Mercado", SUPERMARKET: "Mercado",
+    VESTUARIO: "Compras", ELETRONICOS: "Compras", RETAIL: "Compras",
+    TRANSPORTE: "Transporte", AUTOMOBILE: "Transporte",
+    VIAGEM: "Lazer e viagem", AIRLINE: "Lazer e viagem", HOTEL: "Lazer e viagem", LAZER: "Lazer e viagem",
+    SAUDE: "Saúde", HEALTH: "Saúde",
+    EDUCACAO: "Educação",
+    CASA: "Casa e contas",
+    SERVICOS: null, OUTROS: null,
+  };
+  const MESMA_COLUNA = 2; // pontos de folga no x
+
+  function xNaPosicao(linha, i) {
+    let x = null;
+    for (const p of linha.partes || []) {
+      if (p.i > i) break;
+      x = p.x;
+    }
+    return x;
+  }
+
+  function ligarCategorias(l, novas, esperando) {
+    if (!l.partes) return;
+    for (const n of novas) {
+      if (n.t.tipo !== "compra" || n.t.secao !== "atual" || n.pos == null) continue;
+      const x = xNaPosicao(l, n.pos);
+      if (x == null) continue;
+      const k = esperando.findIndex((e) => Math.abs(e.x - x) <= MESMA_COLUNA);
+      if (k >= 0) esperando.splice(k, 1);
+      esperando.push({ x, t: n.t });
+    }
+    for (const p of l.partes) {
+      if (novas.some((n) => n.pos != null && p.i >= n.pos - 6 && p.i < n.fim)) continue; // pedaço de um lançamento
+      const palavra = U.normalizar(l.texto.slice(p.i).split(" ")[0]);
+      if (!Object.hasOwn(CATEGORIA_ITAU, palavra)) continue;
+      const k = esperando.findIndex((e) => Math.abs(e.x - p.x) <= MESMA_COLUNA);
+      if (k < 0) continue;
+      const [e] = esperando.splice(k, 1);
+      e.t.categoriaBanco = CATEGORIA_ITAU[palavra];
+    }
   }
 
   // Itaú: a lista "Compras parceladas - próximas faturas" divide a página com os lançamentos do

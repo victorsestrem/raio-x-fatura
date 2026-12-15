@@ -28,20 +28,28 @@
       }
     }
 
+    // Cada linha guarda, além do texto, onde começa cada pedaço: { x, i } (i = posição no texto).
+    // O Itaú imprime a categoria embaixo da loja, alinhada com ela: é o x que liga uma à outra.
     return linhas.map((l) => {
       l.pedacos.sort((a, b) => a.x - b.x);
       let texto = "";
       let fimAnterior = null;
+      const partes = [];
       for (const p of l.pedacos) {
+        let s = p.s.replace(/\s+/g, " ");
         if (fimAnterior !== null) {
           const vao = p.x - fimAnterior;
           // vão maior que ~15% da altura da letra vira espaço
-          if (vao > 0.15 * p.h && !texto.endsWith(" ") && !p.s.startsWith(" ")) texto += " ";
+          if (vao > 0.15 * p.h && !texto.endsWith(" ") && !s.startsWith(" ")) texto += " ";
         }
-        texto += p.s;
+        if (!texto || texto.endsWith(" ")) s = s.replace(/^ /, "");
+        if (s) {
+          partes.push({ x: p.x, i: texto.length + (s.startsWith(" ") ? 1 : 0) });
+          texto += s;
+        }
         fimAnterior = p.x + p.w;
       }
-      return { texto: texto.replace(/\s+/g, " ").trim() };
+      return { texto: texto.trimEnd(), partes };
     });
   }
 
