@@ -260,8 +260,9 @@ section.sec { scroll-margin-top: 16px; } /* o link do menu não deixa o título 
 .alivio[data-n="5"] { --c: 5; }
 .alivio[data-n="6"] { --c: 6; }
 .alivio:empty { display: none; }
-.alivio-card { display: grid; gap: 4px; min-width: 0; padding-top: 14px; border-top: 2px solid var(--azul); }
-.alivio-card .mini-v { color: var(--azul-texto); font-size: 22px; }
+.alivio-card { display: grid; gap: 4px; min-width: 0; padding-top: 14px; border-top: 2px solid var(--azul); container-type: inline-size; }
+/* o valor nunca quebra: a fonte encolhe com a largura do cartão, e todos ficam na mesma linha */
+.alivio-card .mini-v { color: var(--azul-texto); font-size: min(22px, 12cqi); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .alivio-n { color: var(--suave); font-size: 12px; }
 
 .curva {
