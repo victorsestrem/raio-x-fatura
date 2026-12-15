@@ -334,7 +334,8 @@
   }
 
   // ---------- eventos ----------
-  const zona = $("zona");
+  // Arrastar vale na área de entrada inteira (botões e texto), não só no botão (primeira tela de 15/12/2026).
+  const zona = $("entrada");
   $("arquivo").addEventListener("change", (ev) => abrirArquivo(ev.target.files[0]));
   ["dragenter", "dragover"].forEach((n) => zona.addEventListener(n, (ev) => { ev.preventDefault(); zona.classList.add("ativa"); }));
   ["dragleave", "drop"].forEach((n) => zona.addEventListener(n, () => zona.classList.remove("ativa")));

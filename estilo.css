@@ -112,7 +112,7 @@ section#entrada { margin-top: 0; }
   border: 1.5px dashed var(--linha); border-radius: var(--raio-painel); background: var(--vela-1); cursor: pointer;
   transition: border-color .15s, background .15s;
 }
-.zona:hover, .zona.ativa, .zona:focus-within { border-color: var(--azul); background: rgba(0, 102, 255, .05); }
+.zona:hover, #entrada.ativa .zona, .zona:focus-within { border-color: var(--azul); background: rgba(0, 102, 255, .05); }
 .zona-titulo { font-weight: 600; font-size: 1.05rem; }
 .zona-ou { color: var(--suave); font-size: 0.9rem; }
 .zona-bancos { color: var(--fraca); font: 11px var(--mono); margin-top: 4px; }
@@ -279,7 +279,7 @@ section.sec { margin-top: 40px; }
 .zona { gap: 10px; padding: 32px 20px; }
 .zona-titulo { font-size: 18px; letter-spacing: -0.01em; }
 .zona-botao { height: 48px; padding: 0 24px; font-size: 15px; border-radius: 12px; pointer-events: none; }
-.zona:hover .zona-botao, .zona.ativa .zona-botao { background: var(--azul-hover); }
+.zona:hover .zona-botao, #entrada.ativa .zona-botao { background: var(--azul-hover); }
 /* o campo do arquivo fica fora da zona (irmão dela): o foco do teclado aparece na zona inteira */
 #entrada:has(#arquivo:focus-visible) .zona { outline: 2px solid var(--azul-texto); outline-offset: 2px; border-color: var(--azul); }
 .zona-ou { font-size: 14px; }
@@ -385,7 +385,7 @@ details summary { padding: 12px 0; margin-top: 0; }
 .app:not(:has(#resultado:not([hidden]))) { grid-template-columns: minmax(0, 1fr); }
 .app:not(:has(#resultado:not([hidden]))) .lado { display: none; }
 .app:not(:has(#resultado:not([hidden]))) .conteudo { max-width: 1240px; }
-.app:has(#resultado:not([hidden])) :is(.inicio-marca, .inicio-painel, .como, .bancos) { display: none; }
+.app:has(#resultado:not([hidden])) :is(.inicio-marca, .inicio-painel, .bloco) { display: none; }
 .app:has(#resultado:not([hidden])) .privacidade-mais { display: inline; }
 
 .inicio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -394,7 +394,7 @@ details summary { padding: 12px 0; margin-top: 0; }
 .app:not(:has(#resultado:not([hidden]))) .topo { padding-top: 24px; }
 .app:not(:has(#resultado:not([hidden]))) .topo h1 { font-size: clamp(32px, 2.6vw + 18px, 60px); line-height: 1.04; letter-spacing: -0.035em; max-width: 14ch; margin-top: 12px; }
 .app:not(:has(#resultado:not([hidden]))) .topo .sub { font-size: 18px; margin-top: 16px; }
-/* o selo, como na capa: só a frase, em pílula; o detalhe está no passo 2 do "como funciona" */
+/* o selo, como na capa: só a frase, em pílula; o detalhe está na seção "Privacidade" */
 .privacidade-mais { display: none; }
 .app:not(:has(#resultado:not([hidden]))) .privacidade { display: inline-flex; align-items: center; margin-top: 22px; padding: 12px 18px; border-radius: 14px; font-size: 16px; }
 .app:not(:has(#resultado:not([hidden]))) .privacidade .ponto { margin-top: 0; }
@@ -442,25 +442,60 @@ details summary { padding: 12px 0; margin-top: 0; }
   .app:not(:has(#resultado:not([hidden]))) .zona-botao { width: 100%; }
 }
 
-/* como funciona: 3 passos curtos */
-.como { margin-top: 56px; }
-.passos { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.passos li { padding: 20px; background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: var(--raio-cartao); box-shadow: var(--sombra); }
-.passo-n { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(0, 102, 255, .1); color: var(--azul-texto); font-weight: 650; font-size: 14px; }
-.passos h3 { margin: 12px 0 4px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
-.passos p { font-size: 14px; color: var(--suave); }
-@media (max-width: 760px) {
-  .passos { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .passos li { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px; padding: 16px; }
-  .passo-n { grid-row: 1 / span 2; }
-  .passos h3 { margin-top: 5px; }
+/* parte de cima, antes de ler: limpa como a LP — sem caixa nem tracejado, os dois botões lado a lado */
+.app:not(:has(#resultado:not([hidden]))) .inicio { padding-bottom: 96px; }
+.app:not(:has(#resultado:not([hidden]))) section#entrada {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px;
+  padding: 0; background: none; border: 0; box-shadow: none; border-radius: 16px;
 }
+.app:not(:has(#resultado:not([hidden]))) #entrada .zona { order: 1; flex: none; padding: 0; border: 0; background: none; }
+.app:not(:has(#resultado:not([hidden]))) #entrada :is(.zona-titulo, .zona-ou) { display: none; }
+.app:not(:has(#resultado:not([hidden]))) #entrada .exemplo { display: contents; }
+.app:not(:has(#resultado:not([hidden]))) #entrada .exemplo .botao { order: 2; height: 56px; padding: 0 22px; font-size: 15px; }
+.app:not(:has(#resultado:not([hidden]))) #entrada .exemplo .nota { order: 3; flex: 1 1 100%; margin-top: 4px; }
+.app:not(:has(#resultado:not([hidden]))) #entrada :is(.status, .senha) { order: 4; flex: 1 1 100%; }
+.app:not(:has(#resultado:not([hidden]))) #entrada .status:empty { display: none; }
+.app:not(:has(#resultado:not([hidden]))) #entrada.ativa { outline: 2px dashed var(--azul); outline-offset: 12px; }
 
-/* faixa com os bancos que a leitura conhece */
-.bancos { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 40px; padding: 20px 0; border-top: 1px solid var(--linha-suave); }
-.bancos-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.bancos-lista li { padding: 6px 14px; border: 1px solid var(--linha); border-radius: 999px; background: var(--cartao); font-size: 14px; font-weight: 600; }
+/* seções da primeira tela, no ritmo da LP: uma ideia por bloco, título grande, texto curto, muito espaço */
+.bloco { padding: 112px 0; border-top: 1px solid var(--linha-suave); }
+.bloco-rotulo { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--azul-texto); }
+.bloco-rotulo span { font-family: var(--mono); color: var(--fraca); margin-right: 8px; }
+.bloco-t { margin-top: 12px; font-size: clamp(28px, 1.9vw + 16px, 46px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 650; max-width: 16ch; text-wrap: balance; }
+@media (min-width: 900px) {
+  .bloco { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); column-gap: 64px; align-items: start; }
+}
+@media (max-width: 899px) {
+  .bloco { padding: 64px 0; }
+  .bloco-cab { margin-bottom: 28px; }
+}
+/* como funciona: passos numerados, sem cartão */
+.passos { list-style: none; margin: 0; padding: 0; }
+.passos li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 16px; padding: 20px 0; border-top: 1px solid var(--linha-suave); }
+.passos li:first-child { border-top: 0; padding-top: 4px; }
+.passo-n { grid-row: 1 / span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(0, 102, 255, .35); color: var(--azul-texto); font-weight: 650; font-size: 15px; }
+.passos h3, .itens h3 { margin: 0 0 4px; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.passos h3 { margin-top: 8px; }
+.passos p, .itens p { font-size: 15px; color: var(--suave); }
+/* o que você vê: quatro itens em grade, uma linha azul em cima de cada */
+.itens { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.itens li { padding-top: 16px; border-top: 2px solid var(--azul); }
+@media (max-width: 560px) { .itens { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+/* privacidade: lista com marca de conferido */
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; font-size: 17px; }
+.checks li { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: baseline; }
+.checks li::before { content: "✓"; color: var(--azul-texto); font-weight: 700; }
+.junto { white-space: nowrap; }
+/* bancos */
+.bancos-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; align-self: center; }
+.bancos-lista li { padding: 10px 18px; border: 1px solid var(--linha); border-radius: 999px; background: var(--cartao); font-size: 16px; font-weight: 600; }
 .bancos-lista small { font-size: 12px; font-weight: 400; color: var(--fraca); }
+@media (max-width: 600px) {
+  .app:not(:has(#resultado:not([hidden]))) .inicio { padding-bottom: 64px; }
+  .app:not(:has(#resultado:not([hidden]))) #entrada :is(.zona, .exemplo .botao) { flex: 1 1 100%; }
+  .app:not(:has(#resultado:not([hidden]))) #entrada .zona-botao { width: 100%; }
+  .app:not(:has(#resultado:not([hidden]))) #entrada .exemplo .botao { height: 48px; }
+}
 
 /* tela baixa (celular deitado): a abertura encolhe para o botão aparecer sem rolar */
 @media (max-height: 520px) and (max-width: 1000px) {

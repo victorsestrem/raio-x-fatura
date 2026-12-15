@@ -95,8 +95,8 @@
         </form>
 
         <div class="exemplo">
-          <p class="nota">Quer testar antes? Baixe uma fatura inventada e abra aqui. Há outras na pasta
-            <code>exemplos/</code>; a do Inter tem a senha 123456.</p>
+          <p class="nota">Também dá para arrastar o PDF até aqui. As faturas de exemplo são inventadas;
+            a do Inter (pasta <code>exemplos/</code>) tem a senha 123456.</p>
           <a class="botao sec peq" href="exemplos/fatura-ficticia-nubank.pdf" download>Baixar fatura de exemplo</a>
         </div>
       </section>
@@ -122,20 +122,54 @@
       </aside>
       </div>
 
-      <section class="como" aria-labelledby="t-como">
-        <h2 id="t-como" class="t-sec">Como funciona</h2>
+      <!-- Seções da primeira tela, no ritmo da LP da Sestrem Labs (pedido do Victor, 15/12/2026):
+           uma ideia por bloco, título grande, texto curto, muito espaço. Somem depois de ler. -->
+      <section class="bloco como" aria-labelledby="t-como">
+        <div class="bloco-cab">
+          <p class="bloco-rotulo"><span>01</span> Como funciona</p>
+          <h2 id="t-como" class="bloco-t">Do PDF ao <span class="junto">raio-x</span> em três passos.</h2>
+        </div>
         <ol class="passos">
           <li><span class="passo-n" aria-hidden="true">1</span><h3>Escolha o PDF</h3>
             <p>A fatura do cartão, do jeito que o banco manda por e-mail ou no app.</p></li>
-          <li><span class="passo-n" aria-hidden="true">2</span><h3>A leitura é no seu aparelho</h3>
-            <p>Nada é enviado: não tem servidor, cadastro nem rastreador. Funciona até sem internet.</p></li>
+          <li><span class="passo-n" aria-hidden="true">2</span><h3>A leitura acontece aqui</h3>
+            <p>Leva segundos, no seu celular ou computador.</p></li>
           <li><span class="passo-n" aria-hidden="true">3</span><h3>Veja onde cortar</h3>
-            <p>Parcelas que faltam, assinaturas esquecidas, cobranças estranhas e para onde foi o dinheiro.</p></li>
+            <p>Parcelas, assinaturas, cobranças estranhas e para onde foi o dinheiro.</p></li>
         </ol>
       </section>
 
-      <section class="bancos" aria-label="Bancos que o Raio-X lê">
-        <p class="sobre">Lê faturas de</p>
+      <section class="bloco veja" aria-labelledby="t-veja">
+        <div class="bloco-cab">
+          <p class="bloco-rotulo"><span>02</span> O que você vê</p>
+          <h2 id="t-veja" class="bloco-t">O que a fatura não mostra de cara.</h2>
+        </div>
+        <ul class="itens">
+          <li><h3>Parcelas</h3><p>Quanto ainda falta pagar e em que mês a fatura fica mais leve.</p></li>
+          <li><h3>Assinaturas</h3><p>As que você esqueceu, com o custo de um ano inteiro.</p></li>
+          <li><h3>Para onde foi</h3><p>O gasto separado por categoria, do maior para o menor.</p></li>
+          <li><h3>Cobranças estranhas</h3><p>Compra repetida no mesmo dia, tarifa, juros e IOF.</p></li>
+        </ul>
+      </section>
+
+      <section class="bloco privado" aria-labelledby="t-privado">
+        <div class="bloco-cab">
+          <p class="bloco-rotulo"><span>03</span> Privacidade</p>
+          <h2 id="t-privado" class="bloco-t">Sua fatura não sai do seu navegador.</h2>
+        </div>
+        <ul class="checks">
+          <li><span>A página não tem conexão de rede: nada é enviado.</span></li>
+          <li><span>Sem cadastro, sem servidor e sem rastreador.</span></li>
+          <li><span>Código aberto: qualquer pessoa pode conferir.</span></li>
+          <li><span>Funciona sem internet: baixe a pasta e abra o <code>index.html</code>.</span></li>
+        </ul>
+      </section>
+
+      <section class="bloco bancos" aria-labelledby="t-bancos">
+        <div class="bloco-cab">
+          <p class="bloco-rotulo"><span>04</span> Bancos</p>
+          <h2 id="t-bancos" class="bloco-t">Lê as faturas destes bancos.</h2>
+        </div>
         <ul class="bancos-lista">
           <li>Nubank</li><li>Inter</li><li>Itaú</li><li>Bradesco</li><li>C6 <small>aproximado</small></li>
         </ul>
