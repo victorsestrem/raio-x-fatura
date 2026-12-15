@@ -607,3 +607,11 @@ select { -webkit-appearance: none; appearance: none; padding-right: 40px;
   background-repeat: no-repeat; background-position: right 16px center; background-size: 12px 8px; }
 [data-tema="escuro"] select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238A93A3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .tabela select, #resultado .tabela select { padding-left: 14px; padding-right: 40px; }
+
+/* Logo: ícone de cartão com a linha do raio-x, nome em Inter e subtítulo discreto (Victor, 15/12/2026) */
+.marca { gap: 12px; }
+.marca-icone { width: 32px; height: 32px; flex: none; color: var(--azul); filter: drop-shadow(0 4px 10px rgba(0, 102, 255, .25)); }
+.marca b { display: block; font-size: 17px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+.marca small { font: 500 12px/1.2 var(--sans); letter-spacing: 0; color: var(--fraca); margin-top: 1px; }
+.inicio-marca .marca-icone { width: 36px; height: 36px; }
+.inicio-marca .marca b { font-size: 19px; }
