@@ -5,8 +5,9 @@
 **Português** · [English](README.en.md)
 
 Arraste o PDF da fatura do cartão e veja parcelas, assinaturas, para onde foi o dinheiro,
-cobranças estranhas e onde cortar. Grátis e de código aberto. Tudo acontece no seu navegador:
-sem cadastro, sem servidor, sem instalar nada.
+cobranças estranhas e onde cortar. Grátis e de código aberto. Tudo acontece no seu navegador,
+sem cadastro e sem instalar nada. A página só conversa com o próprio site: sua fatura não é enviada
+para lugar nenhum.
 
 ## Abrir a página
 
@@ -76,8 +77,9 @@ Você não precisa acreditar na gente. Dá para conferir de três jeitos:
    ali, um script estranho que já esteja rodando na página (uma extensão do navegador, por exemplo)
    conseguiria pedir ao worker que buscasse um endereço de fora.
 3. **A aba Rede.** Abra as ferramentas do desenvolvedor (F12 ou `Cmd+Option+I` no Mac), vá na aba
-   **Rede** (Network), recarregue a página e leia uma fatura. Só aparecem os arquivos da própria
-   página (`.html`, `.css`, `.js`). Nenhuma requisição sai depois que você solta o PDF.
+   **Rede** (Network), recarregue a página e leia uma fatura. Só aparecem arquivos do próprio site
+   (`.html`, `.css`, `.js`, e o `pdf.worker.min.js` cada vez que você solta um PDF). Nenhum pedido
+   leva a fatura nem vai para outro endereço.
 
 Quer certeza total? Baixe a pasta e abra o `index.html` com a internet desligada (veja
 [Como usar sem internet](#como-usar-sem-internet-baixando-a-pasta)). Sem rede, nada sai.

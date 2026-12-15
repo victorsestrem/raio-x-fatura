@@ -10,6 +10,8 @@ dependência. Este guia é curto de propósito. O mapa dos arquivos está no
 teste. Isso vale para a sua fatura e para a de qualquer pessoa. Use só dados inventados: lojas,
 nomes e valores que não existem. O `.gitignore` já bloqueia `*.pdf` fora de [`exemplos/`](exemplos/).
 
+Achou uma falha de segurança? Não abra issue: siga o [`SECURITY.md`](SECURITY.md) e avise em particular.
+
 ## Rodar no seu computador
 
 Precisa só de um [Node.js](https://nodejs.org/) recente (testado no 24) para os testes e de qualquer
