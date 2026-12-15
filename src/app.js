@@ -98,39 +98,51 @@
   }
 
   // Uma leitura por vez: a nova descarta a anterior (tarefa do pdf.js, pedido de senha e resultado).
+  // cancelarAnterior só existe enquanto uma leitura está em andamento.
   let leitura = 0, cancelarAnterior = null;
-  async function lerEDesenhar(arquivo) {
-    const minha = ++leitura;
-    const vale = () => minha === leitura;
+  function pararLeitura() {
+    leitura++; // a leitura antiga, se terminar, vê que não vale mais e não desenha
     if (cancelarAnterior) cancelarAnterior.abort();
+    cancelarAnterior = null;
     if (fecharSenha) fecharSenha();
+  }
+  async function lerEDesenhar(arquivo) {
+    pararLeitura();
+    const minha = leitura;
+    const vale = () => minha === leitura;
     const controle = (cancelarAnterior = new AbortController());
-    apagarResultado();
-    status("Lendo o PDF…");
-    let bytes;
     try {
-      bytes = await R.leitorPdf.lerBytes(arquivo);
-    } catch (e) {
-      if (vale()) status(e.name === "LimiteExcedido" ? e.message : "Não consegui abrir o arquivo.", true);
-      return;
-    }
-    if (!vale()) return;
-    if (!R.leitorPdf.ehPDF(bytes)) {
-      status("Isso não parece um PDF. Escolha o PDF da fatura do cartão.", true);
-      return;
-    }
-    try {
-      const { linhas, paginas } = await R.leitorPdf.lerPDF(bytes, pedirSenha, controle.signal);
-      if (!vale()) return;
-      if (!linhas.length) {
-        status("Não achei texto neste PDF. Se ele é uma foto ou escaneado, esta ferramenta não consegue ler.", true);
+      apagarResultado();
+      status("Lendo o PDF…");
+      let bytes;
+      try {
+        bytes = await R.leitorPdf.lerBytes(arquivo);
+      } catch (e) {
+        if (vale()) status(e.name === "LimiteExcedido" ? e.message : "Não consegui abrir o arquivo.", true);
         return;
       }
-      linhasAtuais = linhas;
-      desenhar();
-      status(`Pronto: ${paginas} página(s) lidas.`);
-    } catch (e) {
-      if (vale()) status(...mensagemDeErro(e));
+      if (!vale()) return;
+      if (!R.leitorPdf.ehPDF(bytes)) {
+        status("Isso não parece um PDF. Escolha o PDF da fatura do cartão.", true);
+        return;
+      }
+      try {
+        const { linhas, paginas } = await R.leitorPdf.lerPDF(bytes, pedirSenha, controle.signal);
+        if (!vale()) return;
+        if (!linhas.length) {
+          status("Não achei texto neste PDF. Se ele é uma foto ou escaneado, esta ferramenta não consegue ler.", true);
+          return;
+        }
+        linhasAtuais = linhas;
+        desenhar();
+        status(`Pronto: ${paginas} página(s) lidas.`);
+      } catch (e) {
+        if (!vale()) return;
+        linhasAtuais = null; // a análise pode recusar o PDF (muitos lançamentos): nada fica "lido"
+        status(...mensagemDeErro(e));
+      }
+    } finally {
+      if (vale()) cancelarAnterior = null; // terminou (bem ou mal): não há mais leitura em andamento
     }
   }
 
@@ -402,15 +414,17 @@
     if (linhasAtuais) desenhar();
     status("Correções de categoria apagadas deste navegador.");
   });
-  // Com uma fatura na tela, "Ler fatura" no menu recomeça do zero, como uma leitura nova.
+  // Com uma fatura na tela ou uma leitura em andamento, "Ler fatura" no menu recomeça do zero (QA-027).
   $("nav-ler").addEventListener("click", (ev) => {
-    if (!linhasAtuais) return; // nada lido ainda: o link só leva à área de entrada
+    if (!linhasAtuais && !cancelarAnterior) return; // nada lido nem lendo: o link só leva à área de entrada
     ev.preventDefault();
+    pararLeitura();
     apagarResultado();
     status("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
   $("outra").addEventListener("click", () => {
+    pararLeitura(); // leitura em andamento não desenha por cima depois (QA-027)
     apagarResultado();
     status("");
     $("entrada").scrollIntoView({ behavior: "smooth" });

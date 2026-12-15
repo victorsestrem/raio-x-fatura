@@ -9,6 +9,7 @@
   const MES = "(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)";
   const VALOR = "(\\d{1,3}(?:\\.\\d{3})*,\\d{2})";
   const MENOS = "[-−–]"; // hífen, sinal de menos Unicode (Nubank) e meia-risca
+  const DESCRICAO_MAX = 150; // caracteres entre a data e o valor (loja, cidade, parcela)
 
   const NOME_DO_BANCO = {
     nubank: "Nubank",
@@ -23,11 +24,19 @@
   function detectarBanco(texto) {
     const t = U.normalizar(texto);
     if (/\bNU PAGAMENTOS\b|\bNUBANK\b/.test(t)) return "nubank";
-    if (/\bBANCO INTER\b|\bINTER CO\b|\bINTER&CO\b/.test(t) || /\bINTER\b.*\bCARTAO\b/.test(t)) return "inter";
+    if (/\bBANCO INTER\b|\bINTER CO\b|\bINTER&CO\b/.test(t) || interAntesDeCartao(t)) return "inter";
     if (/\bC6 BANK\b|\bBANCO C6\b|\bC6 CARBON\b/.test(t)) return "c6";
     if (/\bBRADESCO\b/.test(t)) return "bradesco";
     if (/\bITAU\b|\bITAUCARD\b/.test(t)) return "itau";
     return "generico";
+  }
+
+  // "INTER" com "CARTAO" depois dele (o texto já vem normalizado, numa linha só). A regex
+  // /INTER.*CARTAO/ recomeçava em cada "INTER" e andava até o fim do texto: tempo com o quadrado do
+  // tamanho num PDF montado para travar (QA-024). Basta procurar "CARTAO" depois do primeiro "INTER".
+  function interAntesDeCartao(t) {
+    const i = t.search(/\bINTER\b/);
+    return i >= 0 && /\bCARTAO\b/.test(t.slice(i));
   }
 
   /** Data de vencimento escrita na fatura -> { dia, mes, ano }, ou null. */
@@ -67,8 +76,9 @@
     // "DD/MM LOJA 03/10 1.234,56" — Itaú e Bradesco. Itaú pode ter duas colunas na mesma linha;
     // Bradesco marca crédito com "-" no fim. Itaú, com "-" antes do valor.
     // Devolve também onde a descrição começa e onde o lançamento acaba no texto (pos, fim).
+    // A descrição tem teto: sem ele, cada "dd/mm" da linha faria a busca andar até o fim dela (QA-024).
     ddmm(linha) {
-      const re = new RegExp(`(?:^|\\s)(\\d{2})\\/(\\d{2})\\s+(.+?)\\s+(${MENOS}\\s?)?${VALOR}(\\s?${MENOS})?(?=\\s+\\d{2}\\/\\d{2}\\s|\\s+[^\\d\\s]|$)`, "gd");
+      const re = new RegExp(`(?:^|\\s)(\\d{2})\\/(\\d{2})\\s+(.{1,${DESCRICAO_MAX}}?)\\s+(${MENOS}\\s?)?${VALOR}(\\s?${MENOS})?(?=\\s+\\d{2}\\/\\d{2}\\s|\\s+[^\\d\\s]|$)`, "gd");
       const saida = [];
       let m;
       while ((m = re.exec(linha))) {
@@ -103,19 +113,30 @@
   const PAGAMENTO = /\b(PAGAMENTO|PAGTO|PGTO|ESTORNO|CREDITO DE|CREDITO PROV|DEVOLUCAO|CANC|CANCELAMENTO)\b/;
   const LINHA_DE_TOTAL = /^(TOTAL|SUBTOTAL|SALDO|LIMITE|FATURA ANTERIOR|VALOR MINIMO)/;
 
+  // Linha de fatura de verdade tem menos de 200 caracteres (a dos exemplos, até 75). Linha enorme é
+  // lixo ou PDF montado para travar: algumas buscas abaixo crescem com o quadrado do tamanho da linha
+  // e rodam depois do corte de 8 s do pdf.js (QA-024). Ela é ignorada antes de qualquer busca.
+  const LINHA_MAX = 1000;
+  // Fatura de cartão tem dezenas ou centenas de lançamentos. Muito mais que isso não é fatura e
+  // travaria a tela, que monta uma linha de tabela por compra (QA-029).
+  const LANCAMENTOS_MAX = 5000;
+
   /**
    * Lê a fatura inteira: banco, vencimento, avisos e transações (compra, crédito; seção atual ou próximas).
-   * @param {{texto: string, partes?: object[]}[]} linhas saída de linhas.agruparLinhas, todas as páginas em ordem
+   * @param {{texto: string, partes?: object[]}[]} todasAsLinhas saída de linhas.agruparLinhas, todas as páginas em ordem
    * @param {string} [bancoForcado] pula a detecção (testes)
    * @param {Date} [hoje] para o ano das compras quando a fatura não diz o vencimento
    */
-  function lerFatura(linhas, bancoForcado, hoje = new Date()) {
+  function lerFatura(todasAsLinhas, bancoForcado, hoje = new Date()) {
+    const linhas = todasAsLinhas.filter((l) => l.texto.length <= LINHA_MAX);
     const textoTodo = linhas.map((l) => l.texto).join("\n");
     const banco = bancoForcado || detectarBanco(textoTodo);
     const vencimento = acharVencimento(textoTodo);
     const avisos = [];
     if (banco === "generico") avisos.push("Banco não reconhecido: leitura aproximada.");
     if (banco === "c6") avisos.push("O formato do C6 ainda não foi conferido com uma fatura real: leitura aproximada.");
+    const longas = todasAsLinhas.length - linhas.length;
+    if (longas) avisos.push(`Ignorei ${longas} linha(s) longa(s) demais para ser de uma fatura.`);
 
     const leitores = LEITOR_DO_BANCO[banco].map((n) => LEITORES[n]);
     const transacoes = [];
@@ -171,10 +192,11 @@
     }
 
     const esperando = []; // Itaú: compras à espera da categoria, uma por coluna da página
-    linhas.forEach((l) => {
+    for (const l of linhas) {
       const novas = lerLinha(l);
       if (banco === "itau") ligarCategorias(l, novas, esperando);
-    });
+      if (transacoes.length > LANCAMENTOS_MAX) throw muitosLancamentos();
+    }
 
     if (banco === "itau") marcarProximasRepetidas(transacoes);
     if (!vencimento) avisos.push("Não achei a data de vencimento: as datas das parcelas são aproximadas.");
@@ -246,13 +268,20 @@
     }
   }
 
+  // Mesmo nome de erro do teto do PDF (src/leitor-pdf.js): a tela mostra a mensagem como está.
+  function muitosLancamentos() {
+    const e = new Error(`Este PDF tem mais de ${LANCAMENTOS_MAX} lançamentos. Uma fatura de cartão tem bem menos: confira se escolheu o arquivo certo.`);
+    e.name = "LimiteExcedido";
+    return e;
+  }
+
   // Nubank e Itaú só mostram dia/mês: o ano sai do vencimento (sem ele, do ano de `hoje`).
   function anoDaCompra(mes, vencimento, hoje) {
     if (!vencimento) return hoje.getFullYear();
     return mes > vencimento.mes ? vencimento.ano - 1 : vencimento.ano;
   }
 
-  const api = { detectarBanco, acharVencimento, lerFatura };
+  const api = { detectarBanco, acharVencimento, lerFatura, LINHA_MAX, LANCAMENTOS_MAX };
   if (emNode) module.exports = api;
   else (raiz.RaioX = raiz.RaioX || {}).bancos = api;
 })(globalThis);
