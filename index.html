@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Nada sai daqui: sem conexão de rede, só arquivos desta pasta. -->
+  <!-- Segunda trava: a página só carrega os próprios arquivos e não abre conexão para fora (limites no README, QA-021). -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Raio-X da Fatura</title>
@@ -158,7 +158,7 @@
           <h2 id="t-privado" class="bloco-t">Sua fatura não sai do seu navegador.</h2>
         </div>
         <ul class="checks">
-          <li><span>A página não tem conexão de rede: nada é enviado.</span></li>
+          <li><span>A página só conversa com o próprio site: sua fatura não é enviada para lugar nenhum.</span></li>
           <li><span>Sem cadastro, sem servidor e sem rastreador.</span></li>
           <li><span>Código aberto: qualquer pessoa pode conferir.</span></li>
           <li><span>Funciona sem internet: baixe a pasta e abra o <code>index.html</code>.</span></li>
