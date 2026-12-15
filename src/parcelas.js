@@ -37,26 +37,60 @@
     return null;
   }
 
-  // transacoes: as da fatura atual (secao "atual"), com .parcela já preenchida.
+  const mesmoValor = (a, b) => Math.abs(Math.abs(a) - Math.abs(b)) < 0.005;
+  const chaveCompra = (t) => `${t.data ? `${t.data.dia}/${t.data.mes}` : ""}|${U.normalizar(t.parcela.loja)}|${t.parcela.total}`;
+
+  // Estorno de parcela ("CANC PARCELA 02/06 -28,11") desfaz a compra da mesma data, mesma parcela k/n e
+  // mesmo valor. A loja não entra: o banco troca o nome dela pelo texto do estorno.
+  function tirarEstornadas(compras, creditos) {
+    const sobra = compras.slice();
+    for (const c of creditos) {
+      const k = sobra.findIndex((t) => t.parcela.atual === c.parcela.atual && t.parcela.total === c.parcela.total &&
+        mesmoValor(t.valor, c.valor) && (!t.data || !c.data || (t.data.dia === c.data.dia && t.data.mes === c.data.mes)));
+      if (k >= 0) sobra.splice(k, 1);
+    }
+    return sobra;
+  }
+
+  // transacoes: todas as da fatura, com .parcela já preenchida (compra e estorno).
   // vencimento: { ano, mes } da fatura. A parcela atual vence nela; a última, "restantes" meses depois.
+  // Uma compra pode ter mais de uma parcela lançada nesta fatura (adiantadas): elas viram um item só,
+  // contado pela maior parcela já lançada. As que faltam valem o que a lista "próximas faturas" mostra, quando mostra.
   function calcularParcelas(transacoes, vencimento) {
-    const itens = transacoes
-      .filter((t) => t.parcela && t.secao === "atual" && t.valor > 0)
-      .map((t) => {
-        const restantes = t.parcela.total - t.parcela.atual;
+    const comParcela = transacoes.filter((t) => t.parcela && t.secao === "atual");
+    const compras = tirarEstornadas(comParcela.filter((t) => t.valor > 0), comParcela.filter((t) => t.valor < 0));
+    const proximas = new Map();
+    for (const t of transacoes) {
+      if (t.parcela && t.secao === "proximas" && t.valor > 0) proximas.set(`${chaveCompra(t)}|${t.parcela.atual}`, t.valor);
+    }
+
+    // Duas compras iguais no mesmo dia (mesma parcela repetida) não se juntam: cada linha é uma compra.
+    const grupos = [...U.agrupar(compras, chaveCompra)].flatMap(([chave, g]) =>
+      new Set(g.map((t) => t.parcela.atual)).size === g.length ? [[chave, g]] : g.map((t) => [chave, [t]]));
+    const itens = grupos
+      .map(([chave, g]) => {
+        const ultimaLancada = g.reduce((m, t) => (t.parcela.atual > m.parcela.atual ? t : m));
+        const atual = ultimaLancada.parcela.atual;
+        const total = ultimaLancada.parcela.total;
+        const restantes = total - atual;
+        const seguinte = proximas.get(`${chave}|${atual + 1}`);
+        const valor = ultimaLancada.valor;
+        const valorDepois = restantes > 0 && seguinte != null ? seguinte : valor;
         return {
-          loja: t.parcela.loja || t.descricao,
-          atual: t.parcela.atual,
-          total: t.parcela.total,
-          valor: t.valor,
+          loja: ultimaLancada.parcela.loja || ultimaLancada.descricao,
+          atual,
+          total,
+          valor,
+          noMes: U.centavos(g.reduce((s, t) => s + t.valor, 0)),
+          valorDepois,
           restantes,
-          falta: U.centavos(t.valor * restantes),
+          falta: U.centavos(valorDepois * restantes),
           ultima: U.somarMeses(vencimento, restantes),
         };
       })
       .sort((a, b) => a.restantes - b.restantes || b.valor - a.valor);
 
-    const totalMes = U.centavos(itens.reduce((s, i) => s + i.valor, 0));
+    const totalMes = U.centavos(itens.reduce((s, i) => s + i.noMes, 0));
     const totalFalta = U.centavos(itens.reduce((s, i) => s + i.falta, 0));
 
     // Alívio: no mês seguinte à última parcela, a fatura cai o valor dela.
@@ -64,7 +98,7 @@
       .sort((a, b) => a[0] - b[0])
       .map(([depois, g]) => ({
         mes: U.somarMeses(vencimento, depois),
-        cai: U.centavos(g.reduce((s, i) => s + i.valor, 0)),
+        cai: U.centavos(g.reduce((s, i) => s + (i.restantes ? i.valorDepois : i.noMes), 0)),
         quantas: g.length,
       }));
 
@@ -74,7 +108,7 @@
     for (let k = 0; k <= maior; k++) {
       curva.push({
         mes: U.somarMeses(vencimento, k),
-        valor: U.centavos(itens.filter((i) => i.restantes >= k).reduce((s, i) => s + i.valor, 0)),
+        valor: U.centavos(itens.filter((i) => i.restantes >= k).reduce((s, i) => s + (k === 0 ? i.noMes : i.valorDepois), 0)),
       });
     }
 

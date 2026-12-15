@@ -144,11 +144,22 @@
       k.appendChild(el("div", null, "cartao kpi" + (cls ? " " + cls : ""),
         el("p", rot, "sobre"), el("p", v, "v"), el("p", d, "d")));
     });
+    // Total da fatura = compras menos créditos e estornos desta fatura (o que o PDF cobra);
+    // pagamento da fatura anterior não entra. As compras brutas ficam só no Resumo.
+    const creditos = U.centavos(r.transacoes
+      .filter((t) => t.tipo === "credito" && t.secao === "atual")
+      .reduce((s, t) => s + Math.abs(t.valor), 0));
+    const liquido = U.centavos(r.totalCompras - creditos);
     $("lado-total").hidden = false;
-    $("lado-valor").textContent = U.dinheiro(r.totalCompras);
+    $("lado-valor").textContent = U.dinheiro(liquido);
     $("lado-meta").textContent = r.vencimento
       ? `${r.nomeBanco} · vence ${U.dataCurta(r.vencimento)}`
       : r.nomeBanco;
+    // o maior número da tela: o total, no alto do resumo (no celular a barra lateral some)
+    $("total-valor").textContent = U.dinheiro(liquido);
+    $("total-meta").textContent = creditos
+      ? `${U.dinheiro(r.totalCompras)} em compras − ${U.dinheiro(creditos)} em créditos · ${$("lado-meta").textContent}`
+      : $("lado-meta").textContent;
     $("cortar-lead").textContent = cortarAno ? `até ${U.dinheiro(cortarAno)} por ano` : "";
     $("n-cortar").textContent = r.cortar.length;
     $("n-parcelas").textContent = r.parcelas.itens.length;
@@ -159,8 +170,8 @@
   }
 
   // Apaga a fatura da página (não só esconde): nada dela fica no DOM para extensão, inspetor ou "Salvar como".
-  const COM_DADOS = ["kpis", "resumo", "avisos", "cortar", "cortar-lead", "parcelas-resumo", "alivio", "curva", "parcelas",
-    "assinaturas-resumo", "assinaturas", "barras", "compras", "estranhas-resumo", "estranhas", "lado-valor", "lado-meta",
+  const COM_DADOS = ["kpis", "resumo", "avisos", "cortar", "cortar-lead", "parcelas-resumo", "alivio", "curva", "parcelas", "parcelas-resto", "parcelas-mais-t",
+    "assinaturas-resumo", "assinaturas", "barras", "compras", "estranhas-resumo", "estranhas", "lado-valor", "lado-meta", "total-valor", "total-meta",
     "n-cortar", "n-parcelas", "n-assinaturas", "n-categorias", "n-estranhas"];
   const ROTULO_CURVA = $("curva").getAttribute("aria-label"); // o fixo do index.html (QA-020)
   function apagarResultado() {
@@ -169,6 +180,8 @@
     $("resultado").hidden = true;
     mostrarNavResultado(false);
     COM_DADOS.forEach((id) => limpar($(id)));
+    $("parcelas-mais").hidden = true;
+    $("parcelas-mais").open = false;
   }
 
   function mostrarNavResultado(sim) {
@@ -181,7 +194,7 @@
     const itens = [
       ["Banco", r.nomeBanco],
       ["Vencimento", r.vencimento ? `${U.dataCurta(r.vencimento)}/${r.vencimento.ano}` : "não encontrado"],
-      ["Compras nesta fatura", U.dinheiro(r.totalCompras)],
+      ["Compras", U.dinheiro(r.totalCompras)],
       ["Lançamentos lidos", `${r.compras.length} compras · ${r.transacoes.length - r.compras.length - r.proximas} pagamentos e créditos`],
       ["Categorizado", `${r.categorias.percentualCategorizado}% do valor`],
     ];
@@ -210,11 +223,25 @@
     if (!p.itens.length) {
       $("parcelas-resumo").textContent = "Nenhuma compra parcelada nesta fatura.";
       tabela($("parcelas"), [], []);
+      $("parcelas-mais").hidden = true;
       return;
     }
-    $("parcelas-resumo").textContent =
-      `${p.itens.length} compra(s) parcelada(s): ${U.dinheiro(p.totalMes)} nesta fatura e ${U.dinheiro(p.totalFalta)} ainda por pagar depois dela.`;
-    p.alivio.slice(0, 6).forEach((g) => ul.appendChild(el("li", R.parcelas.fraseAlivio(g))));
+    // Três números em cartões pequenos, e cada mês de alívio num cartão (pedido do Victor, 15/12/2026)
+    const mini = (rotulo, valor) => el("div", null, "mini", el("span", rotulo, "mini-r"), el("strong", valor, "mini-v"));
+    limpar($("parcelas-resumo")).append(
+      mini("Compras parceladas", String(p.itens.length)),
+      mini("Nesta fatura", U.dinheiro(p.totalMes)),
+      mini("Ainda por pagar depois", U.dinheiro(p.totalFalta)));
+    const meses = p.alivio.slice(0, 6);
+    ul.dataset.n = String(meses.length); // a grade do CSS escolhe colunas sem cartão sozinho na linha
+    meses.forEach((g) => {
+      const li = el("li", null, "alivio-card",
+        el("span", U.nomeMes(g.mes), "mini-r"),
+        el("strong", `− ${U.dinheiro(g.cai)}`, "mini-v"),
+        el("span", g.quantas === 1 ? "acaba 1 parcela" : `acabam ${g.quantas} parcelas`, "alivio-n"));
+      li.title = R.parcelas.fraseAlivio(g);
+      ul.appendChild(li);
+    });
     const maior = Math.max(...p.curva.map((c) => c.valor), 1);
     curva.setAttribute("aria-label", "Parcela em cada fatura: " +
       p.curva.slice(0, 18).map((c) => `${U.nomeMes(c.mes)}, ${U.dinheiro(c.valor)}`).join("; ")); // QA-017
@@ -225,8 +252,22 @@
       col.title = `${U.nomeMes(c.mes)}: ${U.dinheiro(c.valor)}`;
       curva.appendChild(col);
     }
-    tabela($("parcelas"), ["Compra", "Parcela", "Valor", "Falta pagar", "Última em"],
-      p.itens.map((i) => [i.loja, `${i.atual}/${i.total}`, U.dinheiro(i.valor), U.dinheiro(i.falta), U.nomeMes(i.ultima)]));
+    // As que ainda têm parcela pela frente vêm antes; as que acabam nesta fatura (falta R$ 0,00), por último.
+    // Na tela, só as primeiras; o resto fica num "ver todas" (fatura real com 75 parcelas virava 4.000 px).
+    const VISIVEIS = 10;
+    const ordem = [...p.itens].sort((a, b) => (a.falta > 0 ? 0 : 1) - (b.falta > 0 ? 0 : 1));
+    const cab = ["Compra", "Parcela", "Valor", "Falta pagar", "Última em"];
+    const linha = (i) => [i.loja, `${i.atual}/${i.total}`, U.dinheiro(i.valor), U.dinheiro(i.falta), U.nomeMes(i.ultima)];
+    tabela($("parcelas"), cab, ordem.slice(0, VISIVEIS).map(linha));
+    const resto = ordem.slice(VISIVEIS);
+    tabela($("parcelas-resto"), cab, resto.map(linha));
+    const mais = $("parcelas-mais");
+    mais.open = false;
+    mais.hidden = !resto.length;
+    const acabam = resto.filter((i) => !(i.falta > 0)).length;
+    $("parcelas-mais-t").textContent = resto.length
+      ? `Ver as outras ${resto.length} parcelas` + (acabam ? ` (${acabam} acabam nesta fatura)` : "")
+      : "";
   }
 
   function desenharAssinaturas(r) {

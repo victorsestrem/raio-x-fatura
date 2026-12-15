@@ -79,11 +79,14 @@
   }
 
   // correcoes: { [chaveLoja]: categoria }. Devolve cópias com .categoria, .origemCategoria, .chave
+  // origemCategoria: "correcao" · "banco" · "dicionario" · "nenhuma"
   function categorizar(transacoes, correcoes = {}) {
     return transacoes.map((t) => {
       const chave = chaveLoja(t.parcela ? t.parcela.loja : t.descricao);
       let categoria = correcoes && Object.hasOwn(correcoes, chave) ? correcoes[chave] : null;
       let origem = categoria ? "correcao" : "dicionario";
+      // A categoria que o banco imprime (Itaú) vem depois da correção da pessoa e antes do dicionário.
+      if (!categoria && CATEGORIAS.includes(t.categoriaBanco)) { categoria = t.categoriaBanco; origem = "banco"; }
       if (!categoria) categoria = categoriaDe(t.descricao);
       if (!categoria) { categoria = "Outros"; origem = "nenhuma"; }
       return Object.assign({}, t, { chave, categoria, origemCategoria: origem });

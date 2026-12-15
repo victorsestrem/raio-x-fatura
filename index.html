@@ -1,16 +1,33 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="claro">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Nada sai daqui: sem conexão de rede, só arquivos desta pasta. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Raio-X da Fatura</title>
   <meta name="description" content="Arraste o PDF da fatura do cartão e veja parcelas, assinaturas, para onde foi o dinheiro e onde cortar. Grátis, de código aberto, tudo no seu navegador.">
   <link rel="icon" href="data:,">
+  <link rel="canonical" href="https://victorsestrem.github.io/raio-x-fatura/">
+  <link rel="apple-touch-icon" href="img/icone-180.png">
+  <!-- prévia de link (LinkedIn, WhatsApp, X): capa feita em ferramentas/capa/ -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Raio-X da Fatura">
+  <meta property="og:url" content="https://victorsestrem.github.io/raio-x-fatura/">
+  <meta property="og:title" content="Raio-X da Fatura — entenda a fatura do seu cartão em segundos">
+  <meta property="og:description" content="Abra o PDF da fatura e veja parcelas, assinaturas esquecidas, para onde foi o dinheiro e onde cortar. Grátis, código aberto, e a fatura não sai do seu navegador.">
+  <meta property="og:image" content="https://victorsestrem.github.io/raio-x-fatura/img/capa.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Raio-X da Fatura: entenda a fatura do seu cartão em segundos. Sua fatura não sai do seu navegador.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Raio-X da Fatura — entenda a fatura do seu cartão em segundos">
+  <meta name="twitter:description" content="Parcelas, assinaturas e onde cortar, lidos do PDF da fatura. Grátis, código aberto, sem sair do navegador.">
+  <meta name="twitter:image" content="https://victorsestrem.github.io/raio-x-fatura/img/capa.png">
   <link rel="stylesheet" href="estilo.css">
-  <script src="src/tema.js"></script>
+  <script src="src/tema.js" defer></script>
 </head>
 <body>
   <div class="app">
@@ -36,18 +53,20 @@
 
     <main class="conteudo">
       <header class="topo">
-        <p class="sobre">Raio-X da Fatura · grátis e de código aberto</p>
-        <h1>Sua fatura, aberta</h1>
-        <p class="sub">Parcelas, assinaturas, para onde foi o dinheiro e onde cortar.</p>
+        <p class="sobre">Grátis · código aberto · sem cadastro</p>
+        <h1>Entenda a fatura do seu cartão em segundos</h1>
+        <p class="sub">Abra o PDF da fatura e veja as parcelas que faltam, as assinaturas esquecidas,
+          para onde foi o dinheiro e onde dá para cortar.</p>
         <p class="privacidade" role="note"><span class="ponto" aria-hidden="true"></span>
           <span><strong>Sua fatura não sai deste navegador.</strong>
-          A leitura acontece aqui, no seu computador. Não tem servidor, cadastro nem rastreador.</span></p>
+          A leitura acontece aqui, no seu aparelho. Sem servidor, sem cadastro, sem rastreador.</span></p>
       </header>
 
       <section id="entrada" class="cartao sec">
         <label id="zona" class="zona" for="arquivo">
-          <span class="zona-titulo">Arraste aqui o PDF da fatura do cartão</span>
-          <span class="zona-ou">ou clique para escolher o arquivo</span>
+          <span class="zona-titulo">Ler a fatura do cartão</span>
+          <span class="botao zona-botao" aria-hidden="true">Escolher o PDF da fatura</span>
+          <span class="zona-ou">ou arraste o arquivo para cá</span>
           <span class="zona-bancos">Nubank · Inter · Itaú · Bradesco · C6 (aproximado)</span>
         </label>
         <input id="arquivo" type="file" accept="application/pdf,.pdf" class="escondido">
@@ -68,8 +87,11 @@
           <p class="nota">A senha só destrava o arquivo aqui no navegador. Ela não é guardada.</p>
         </form>
 
-        <p class="nota">Quer testar antes? Use um PDF de exemplo da pasta <code>exemplos/</code>
-          (faturas inventadas; a do Inter tem a senha 123456).</p>
+        <div class="exemplo">
+          <p class="nota">Quer testar antes? Baixe uma fatura inventada e abra aqui. Há outras na pasta
+            <code>exemplos/</code>; a do Inter tem a senha 123456.</p>
+          <a class="botao sec peq" href="exemplos/fatura-ficticia-nubank.pdf" download>Baixar fatura de exemplo</a>
+        </div>
       </section>
 
       <div id="resultado" hidden>
@@ -77,6 +99,11 @@
           <div class="sec-cab">
             <h2 id="t-resumo" class="t-sec">Resumo</h2>
             <button type="button" id="outra" class="botao peq">Ler outra fatura</button>
+          </div>
+          <div class="total-fatura cartao">
+            <p class="sobre">Total da fatura</p>
+            <p class="v" id="total-valor"></p>
+            <p class="d" id="total-meta"></p>
           </div>
           <div id="kpis" class="kpis"></div>
           <div class="cartao">
@@ -93,10 +120,15 @@
         <section id="s-parcelas" class="sec" aria-labelledby="t-parcelas">
           <div class="sec-cab"><h2 id="t-parcelas" class="t-sec">Parcelas</h2></div>
           <div class="cartao">
-            <p id="parcelas-resumo"></p>
+            <div id="parcelas-resumo" class="minis"></div>
+            <h3 class="alivio-t">Quando a fatura fica mais leve</h3>
             <ul id="alivio" class="alivio"></ul>
             <div id="curva" class="curva" role="img" aria-label="Quanto de parcela entra em cada fatura"></div>
             <div class="rolagem"><table id="parcelas" class="tabela"></table></div>
+            <details id="parcelas-mais" class="mais" hidden>
+              <summary id="parcelas-mais-t"></summary>
+              <div class="rolagem"><table id="parcelas-resto" class="tabela"></table></div>
+            </details>
           </div>
         </section>
 
@@ -135,6 +167,9 @@
 
       <footer class="rodape">
         <p>Grátis e de código aberto. Funciona sem internet: dá para baixar a pasta e abrir o <code>index.html</code>.</p>
+        <!-- Crédito: decisão do Victor em 15/12/2026 (~10:19), "Sestrem Labs". Link comum, sem script. -->
+        <p class="credito" id="credito">Feito por <a href="https://sestremlabs.com.br/" rel="noopener">Sestrem Labs</a>
+          <span aria-hidden="true">·</span> <a href="https://github.com/victorsestrem/raio-x-fatura" rel="noopener">código aberto no GitHub</a></p>
       </footer>
     </main>
   </div>

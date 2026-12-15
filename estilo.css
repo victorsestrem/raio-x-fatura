@@ -1,5 +1,5 @@
 /* Raio-X da Fatura — visual da SLabs (linguagem do SLabs HQ), escolhido pelo Victor em 29/11/2026:
-   página clara com a barra lateral escura. Claro por padrão, escuro pelo botão ou pelo sistema.
+   página clara com a barra lateral escura. Sempre abre no claro; o escuro só pelo botão, na visita.
    Só tons de azul; vermelho só para cobrança estranha e erro. Cinzas do claro com contraste AA. */
 :root {
   --fundo: #F6F7F9;
@@ -27,7 +27,7 @@
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
-/* escuro: os tokens do SLabs HQ. src/tema.js grava data-tema também quando segue o sistema.
+/* escuro: os tokens do SLabs HQ. src/tema.js sempre grava data-tema (abre em "claro").
    A barra lateral (.sempre-escuro) usa os mesmos tokens nos dois temas. */
 :root[data-tema="escuro"], .sempre-escuro {
   --fundo: #050505; --cartao: #0A0A0A; --campo: #0D0D0D;
@@ -148,7 +148,16 @@ section#entrada { margin-top: 0; }
 .destaque { color: var(--azul-texto); font: 600 13px var(--mono); white-space: nowrap; }
 
 /* ---------- parcelas ---------- */
-.alivio { margin: 10px 0 0; padding-left: 20px; color: var(--suave); font-size: 14px; }
+.minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mini, .alivio-card { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--linha-suave); border-radius: 12px; background: var(--vela-2); min-width: 0; }
+.mini-r { font-size: 12px; color: var(--fraca); }
+.mini-v { font: 650 18px/1.2 var(--sans); font-variant-numeric: tabular-nums; color: var(--tinta); overflow-wrap: anywhere; }
+.alivio-t { margin: 18px 0 8px; font-size: 13px; font-weight: 600; color: var(--suave); }
+.alivio { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.alivio-card .mini-v { color: var(--azul-texto); }
+.alivio-n { font-size: 12px; color: var(--suave); }
+#alivio:empty + .curva, .minis:empty + .alivio-t { margin-top: 0; }
+
 .curva { display: flex; align-items: flex-end; gap: 5px; height: 140px; margin: 16px 0 26px; border-bottom: 1px solid var(--linha); }
 .coluna { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; min-width: 0; }
 .barra-v { width: 100%; max-width: 36px; background: rgba(0, 102, 255, .45); border-radius: 6px 6px 2px 2px; }
@@ -256,4 +265,116 @@ section.sec { margin-top: 40px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
+}
+
+/* ===== 15/12/2026 · layout para a divulgação (claro primeiro, toque de 48 px, todos os tamanhos) ===== */
+/* conteúdo centrado: na tela larga não fica grudado na barra com um vão vazio à direita */
+.conteudo { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 40px 56px; }
+
+/* primeira tela: o que é, que nada sai daqui e o botão de ler, nessa ordem */
+.topo { padding: 40px 0 20px; }
+.topo h1 { font-size: clamp(26px, 2.4vw + 14px, 40px); line-height: 1.12; letter-spacing: -0.03em; margin-top: 8px; max-width: 22ch; text-wrap: balance; }
+.topo .sub { font-size: 17px; line-height: 1.55; margin-top: 10px; max-width: 62ch; }
+.privacidade { margin-top: 18px; }
+.zona { gap: 10px; padding: 32px 20px; }
+.zona-titulo { font-size: 18px; letter-spacing: -0.01em; }
+.zona-botao { height: 48px; padding: 0 24px; font-size: 15px; border-radius: 12px; pointer-events: none; }
+.zona:hover .zona-botao, .zona.ativa .zona-botao { background: var(--azul-hover); }
+/* o campo do arquivo fica fora da zona (irmão dela): o foco do teclado aparece na zona inteira */
+#entrada:has(#arquivo:focus-visible) .zona { outline: 2px solid var(--azul-texto); outline-offset: 2px; border-color: var(--azul); }
+.zona-ou { font-size: 14px; }
+@media (hover: none) and (pointer: coarse) { .zona-ou { display: none; } } /* no toque não tem arrastar */
+.exemplo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 14px; }
+.exemplo .nota { margin: 0; flex: 1 1 320px; }
+.exemplo .botao { text-decoration: none; }
+.conteudo:has(#resultado:not([hidden])) .exemplo { display: none; }
+.conteudo:has(#resultado:not([hidden])) .topo .sub { display: none; }
+/* depois de ler, a zona vira só o botão */
+.conteudo:has(#resultado:not([hidden])) .zona-titulo { display: none; }
+.conteudo:has(#resultado:not([hidden])) .zona { padding: 12px 16px; }
+
+/* resumo: o total é o maior número da tela */
+.total-fatura { display: grid; gap: 2px; margin-bottom: 14px; padding: 18px 20px; }
+.total-fatura .v { font: 650 clamp(30px, 2vw + 20px, 40px)/1.1 var(--sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.total-fatura .d { font-size: 13px; color: var(--fraca); }
+
+/* parcelas: cartões leves (o cinza pesava), alívio com o azul da economia */
+.mini { background: var(--vela-1); }
+.alivio { grid-template-columns: repeat(var(--c, 3), minmax(0, 1fr)); }
+/* colunas pela quantidade de meses (app.js grava data-n): nunca um cartão sozinho na última linha */
+.alivio[data-n="1"] { --c: 1; } .alivio[data-n="2"] { --c: 2; } .alivio[data-n="4"] { --c: 4; }
+.alivio[data-n="5"] { --c: 5; } .alivio[data-n="6"] { --c: 6; }
+@media (max-width: 1180px) {
+  .alivio[data-n="4"] { --c: 2; } .alivio[data-n="5"], .alivio[data-n="6"] { --c: 3; }
+}
+/* tabela de parcelas longa: as primeiras à vista, o resto no "ver todas" */
+.mais { margin-top: 4px; }
+.mais summary { color: var(--azul-texto); font-size: 14px; font-weight: 500; }
+.alivio-card { background: rgba(0, 102, 255, .05); border-color: rgba(0, 102, 255, .22); }
+
+/* alvos de clique: 44 px no computador */
+.botao, .botao.peq { height: 44px; }
+.botao { padding: 0 18px; font-size: 14px; }
+.botao.peq { padding: 0 14px; font-size: 13px; border-radius: 10px; }
+.nav a { min-height: 44px; }
+details summary { padding: 12px 0; margin-top: 0; }
+.tabela select { min-height: 44px; }
+.campo { min-height: 44px; }
+
+/* rodapé com lugar para o crédito "desenvolvido por" (texto a definir) */
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; }
+.credito { color: var(--suave); display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+.credito a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+
+/* toque (celular e tablet, em pé ou deitado): 48 px e campo sem zoom no iPhone */
+@media (pointer: coarse), (max-width: 860px) {
+  .botao, .botao.peq { height: 48px; }
+  .nav a, .tabela select, .campo, .credito a { min-height: 48px; }
+  .campo, .tabela select { font-size: 16px; }
+  details summary { padding: 14px 0; }
+}
+
+/* barra do topo (até 860 px): uma linha só, com as seções ao lado da marca; vazia, a navegação some */
+@media (max-width: 860px) {
+  .conteudo { padding: 0 max(16px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .lado { flex-wrap: nowrap; gap: 8px; padding: 8px 12px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .marca { padding: 0 4px; flex: none; }
+  .nav { order: 0; flex: 1 1 auto; width: auto; min-width: 0; }
+  .nav a { padding: 0 12px; }
+  .nav:not(:has(a[data-resultado]:not([hidden]))) { display: none; }
+  .lado .botao-tema { margin-left: auto; flex: none; }
+  section.sec { scroll-margin-top: 80px; }
+  .topo { padding-top: 24px; }
+}
+/* celular em pé: as seções descem para uma segunda linha; o tema vira só o ícone */
+@media (max-width: 600px) {
+  .lado { flex-wrap: wrap; }
+  .nav { order: 3; flex-basis: 100%; }
+  .botao-tema { width: 48px; padding: 0; }
+  .botao-tema .rot { display: none; }
+  .botao-tema .ic { font-size: 16px; }
+  section.sec { scroll-margin-top: 130px; }
+  .topo .sub { font-size: 16px; }
+  .zona { padding: 24px 16px; }
+  .total-fatura { padding: 16px; }
+  /* três números e meses de alívio em 2 colunas; número ímpar: o último ocupa a linha inteira */
+  .minis, .alivio { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .alivio[data-n] { --c: 2; }
+  .alivio[data-n="1"] { grid-template-columns: 1fr; }
+  .mini:last-child:nth-child(odd), .alivio-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .mini, .alivio-card { padding: 10px 12px; }
+  .mini-v { font-size: 16px; }
+  /* gráfico: um mês sim, um não, em letra que dá para ler */
+  .rotulo { font-size: 10px; }
+  .coluna:nth-child(even) .rotulo { display: none; }
+  .rodape { flex-direction: column; }
+}
+/* tela baixa (celular deitado): abertura mais curta para o botão de ler aparecer sem rolar */
+@media (max-height: 520px) and (max-width: 1000px) {
+  .topo { padding: 14px 0 12px; }
+  .topo h1 { font-size: 24px; max-width: none; }
+  .topo .sub { font-size: 15px; margin-top: 4px; }
+  .privacidade { margin-top: 10px; padding: 8px 12px; }
+  .zona { padding: 14px 16px; gap: 6px; }
+  .zona-titulo { display: none; }
 }
