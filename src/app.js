@@ -212,9 +212,20 @@
       tabela($("parcelas"), [], []);
       return;
     }
-    $("parcelas-resumo").textContent =
-      `${p.itens.length} compra(s) parcelada(s): ${U.dinheiro(p.totalMes)} nesta fatura e ${U.dinheiro(p.totalFalta)} ainda por pagar depois dela.`;
-    p.alivio.slice(0, 6).forEach((g) => ul.appendChild(el("li", R.parcelas.fraseAlivio(g))));
+    // Três números em cartões pequenos, e cada mês de alívio num cartão (pedido do Victor, 15/12/2026)
+    const mini = (rotulo, valor) => el("div", null, "mini", el("span", rotulo, "mini-r"), el("strong", valor, "mini-v"));
+    limpar($("parcelas-resumo")).append(
+      mini("Compras parceladas", String(p.itens.length)),
+      mini("Nesta fatura", U.dinheiro(p.totalMes)),
+      mini("Ainda por pagar depois", U.dinheiro(p.totalFalta)));
+    p.alivio.slice(0, 6).forEach((g) => {
+      const li = el("li", null, "alivio-card",
+        el("span", U.nomeMes(g.mes), "mini-r"),
+        el("strong", `− ${U.dinheiro(g.cai)}`, "mini-v"),
+        el("span", g.quantas === 1 ? "acaba 1 parcela" : `acabam ${g.quantas} parcelas`, "alivio-n"));
+      li.title = R.parcelas.fraseAlivio(g);
+      ul.appendChild(li);
+    });
     const maior = Math.max(...p.curva.map((c) => c.valor), 1);
     curva.setAttribute("aria-label", "Parcela em cada fatura: " +
       p.curva.slice(0, 18).map((c) => `${U.nomeMes(c.mes)}, ${U.dinheiro(c.valor)}`).join("; ")); // QA-017
