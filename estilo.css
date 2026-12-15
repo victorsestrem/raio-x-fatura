@@ -273,7 +273,7 @@ section.sec { margin-top: 40px; }
 
 /* primeira tela: o que é, que nada sai daqui e o botão de ler, nessa ordem */
 .topo { padding: 40px 0 20px; }
-.topo h1 { font-size: clamp(26px, 2.4vw + 14px, 40px); line-height: 1.12; letter-spacing: -0.03em; margin-top: 8px; max-width: 22ch; text-wrap: balance; }
+.topo h1 { font-size: clamp(26px, 2.4vw + 14px, 40px); line-height: 1.12; letter-spacing: -0.03em; margin-top: 8px; max-width: none; text-wrap: pretty; /* uma linha só quando cabe (Victor, 15/12) */ }
 .topo .sub { font-size: 17px; line-height: 1.55; margin-top: 10px; max-width: 62ch; }
 .privacidade { margin-top: 18px; }
 .zona { gap: 10px; padding: 32px 20px; }
@@ -392,7 +392,7 @@ details summary { padding: 12px 0; margin-top: 0; }
 .inicio-marca { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 24px; margin-bottom: 20px; }
 .inicio-marca .marca { padding: 0; font-size: 18px; }
 .app:not(:has(#resultado:not([hidden]))) .topo { padding-top: 24px; }
-.app:not(:has(#resultado:not([hidden]))) .topo h1 { font-size: clamp(32px, 2.6vw + 18px, 60px); line-height: 1.04; letter-spacing: -0.035em; max-width: 14ch; margin-top: 12px; }
+.app:not(:has(#resultado:not([hidden]))) .topo h1 { font-size: clamp(30px, 2vw + 16px, 48px); line-height: 1.04; letter-spacing: -0.035em; max-width: none; text-wrap: pretty; margin-top: 12px; }
 .app:not(:has(#resultado:not([hidden]))) .topo .sub { font-size: 18px; margin-top: 16px; }
 /* o selo, como na capa: a frase em destaque e o detalhe embaixo, menor */
 .privacidade-mais { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; color: var(--suave); }
@@ -539,3 +539,71 @@ details summary { padding: 12px 0; margin-top: 0; }
 .app:has(#resultado:not([hidden])) section#entrada { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .app:has(#resultado:not([hidden])) #entrada .zona { justify-content: flex-start; padding: 0; border: 0; background: none; }
 .app:has(#resultado:not([hidden])) #entrada .status { margin-top: 8px; color: var(--suave); }
+
+/* "Ler outra fatura" no alto, à direita do título (Victor, 15/12/2026). Só aparece com a fatura lida. */
+.app:not(:has(#resultado:not([hidden]))) #outra { display: none; }
+.app:has(#resultado:not([hidden])) .topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; }
+.app:has(#resultado:not([hidden])) .topo > * { grid-column: 1; }
+.app:has(#resultado:not([hidden])) .topo > #outra { grid-column: 2; grid-row: 1 / span 2; align-self: center; white-space: nowrap; }
+@media (max-width: 640px) {
+  .app:has(#resultado:not([hidden])) .topo { grid-template-columns: minmax(0, 1fr); }
+  .app:has(#resultado:not([hidden])) .topo > #outra { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 12px; }
+}
+
+/* Título de seção: número num selo pequeno ao lado do título, não solto em cima (Victor, 15/12/2026) */
+#resultado .sec-cab { align-items: center; column-gap: 12px; }
+#resultado .sec-cab::before { flex: none; order: 0; padding: 5px 9px; border-radius: 999px; background: rgba(0, 102, 255, .08); font-size: 12px; line-height: 1; letter-spacing: .06em; }
+#resultado .t-sec { order: 1; font-size: clamp(24px, 0.8vw + 18px, 30px); margin-right: auto; }
+#resultado .sec-cab > :not(.t-sec) { order: 2; }
+
+/* Total da fatura num cartão branco com sombra leve (Victor, 15/12/2026) */
+#resultado .total-fatura { background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: 16px; padding: 24px 28px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06); }
+[data-tema="escuro"] #resultado .total-fatura { box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+@media (max-width: 640px) { #resultado .total-fatura { padding: 18px 20px; } }
+
+/* Onde cortar: menos vão, número, texto e valor alinhados na mesma linha, dentro de um cartão (Victor, 15/12/2026) */
+#resultado > section.sec { padding: 48px 0; }
+#resultado .sec-cab { margin-bottom: 20px; }
+#resultado .cortar { background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: 16px; padding: 4px 24px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06); }
+#resultado .cortar li { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 16px; row-gap: 2px; align-items: center; padding: 18px 0; }
+#resultado .cortar li:first-child { padding-top: 18px; }
+#resultado .cortar li::before { grid-column: 1; grid-row: 1 / span 2; align-self: center; justify-self: start; padding: 5px 8px; border-radius: 999px; background: rgba(0, 102, 255, .08); color: var(--azul-texto); font-size: 11px; line-height: 1; }
+#resultado .cortar-topo { display: contents; }
+#resultado .cortar strong { grid-column: 2; grid-row: 1; }
+#resultado .cortar .destaque { grid-column: 3; grid-row: 1 / span 2; align-self: center; white-space: nowrap; font-size: 16px; }
+#resultado .cortar p { grid-column: 2; grid-row: 2; margin-top: 0; }
+[data-tema="escuro"] #resultado .cortar { box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+@media (max-width: 640px) {
+  #resultado > section.sec { padding: 32px 0; }
+  #resultado .cortar { padding: 0 16px; }
+  #resultado .cortar li { grid-template-columns: 34px minmax(0, 1fr); }
+  #resultado .cortar .destaque { grid-column: 2; grid-row: 3; justify-self: start; font-size: 15px; margin-top: 4px; }
+}
+
+/* Título principal numa linha só no computador: a fonte acompanha a largura do topo (Victor, 15/12/2026) */
+@media (min-width: 1024px) {
+  .topo { container-type: inline-size; }
+  .app:not(:has(#resultado:not([hidden]))) .topo h1 { font-size: min(48px, calc(100cqi / 22.5)); white-space: nowrap; max-width: none; }
+  .app:has(#resultado:not([hidden])) .topo h1 { font-size: min(40px, calc((100cqi - 220px) / 22.5)); white-space: nowrap; max-width: none; }
+}
+
+/* Espaço entre o gráfico das parcelas e a tabela (Victor, 15/12/2026) */
+#resultado .curva { margin-bottom: 40px; }
+@media (max-width: 640px) { #resultado .curva { margin-bottom: 28px; } }
+
+/* Espaçamento das seções do resultado: conteúdo de cada seção num cartão branco com sombra leve,
+   mesmo respiro em todas (Victor, 15/12/2026) */
+#resultado .sec > .cartao { background: var(--cartao); border: 1px solid var(--linha-suave); border-radius: 16px; padding: 24px 28px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06); }
+[data-tema="escuro"] #resultado .sec > .cartao { box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+#resultado .sec > .cartao > p:first-child { margin: 0 0 16px; }
+#resultado .sec > .cartao .tabela th { padding-top: 0; }
+#resultado .sec > .cartao .tabela tr:last-child td { border-bottom: 0; padding-bottom: 4px; }
+#resultado .sec > .cartao:has(> .cortar) { background: none; border: 0; box-shadow: none; padding: 0; }
+@media (max-width: 640px) { #resultado .sec > .cartao { padding: 18px 16px; } }
+
+/* Seta do seletor de categoria com respiro dentro do campo (Victor, 15/12/2026). data: é permitido pela CSP (img-src). */
+select { -webkit-appearance: none; appearance: none; padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235B6472' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; background-size: 12px 8px; }
+[data-tema="escuro"] select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238A93A3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.tabela select, #resultado .tabela select { padding-left: 14px; padding-right: 40px; }
