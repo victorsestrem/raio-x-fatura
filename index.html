@@ -32,9 +32,9 @@
 <body>
   <div class="app">
     <aside class="lado" aria-label="Navegação">
-      <div class="marca"><span class="ponto" aria-hidden="true"></span><span><b>Raio-X</b><small>da fatura</small></span></div>
+      <div class="marca"><svg class="marca-icone" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/><rect x="8" y="9" width="16" height="14" rx="3" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M5 16h22" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/></svg><span><b>Raio-X</b><small>da fatura</small></span></div>
       <nav id="nav" class="nav">
-        <a href="#entrada" class="ativo">Ler fatura</a>
+        <a href="#entrada" id="nav-ler" class="ativo">Ler fatura</a>
         <a href="#s-resumo" data-resultado hidden>Resumo</a>
         <a href="#s-cortar" data-resultado hidden>Onde cortar <span class="num" id="n-cortar"></span></a>
         <a href="#s-parcelas" data-resultado hidden>Parcelas <span class="num" id="n-parcelas"></span></a>
@@ -58,12 +58,13 @@
            com layout limpo, não um site — sem seções de marketing. O painel só aparece no computador. -->
       <div class="inicio">
       <div class="inicio-marca">
-        <div class="marca"><span class="ponto" aria-hidden="true"></span><span><b>Raio-X</b><small>da fatura</small></span></div>
+        <div class="marca"><svg class="marca-icone" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/><rect x="8" y="9" width="16" height="14" rx="3" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M5 16h22" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/></svg><span><b>Raio-X</b><small>da fatura</small></span></div>
         <button class="botao sec peq botao-tema" type="button" data-alterna-tema>Escuro</button>
       </div>
       <header class="topo">
         <p class="sobre">Grátis · código aberto · sem cadastro</p>
         <h1>Entenda a fatura do seu cartão em segundos</h1>
+        <button type="button" id="outra" class="botao peq">Ler outra fatura</button>
         <p class="sub">Abra o PDF da fatura e veja as parcelas que faltam, as assinaturas esquecidas,
           para onde foi o dinheiro e onde dá para cortar.</p>
         <p class="privacidade" role="note"><span class="ponto" aria-hidden="true"></span>
@@ -128,7 +129,6 @@
         <section id="s-resumo" class="sec" aria-labelledby="t-resumo">
           <div class="sec-cab">
             <h2 id="t-resumo" class="t-sec">Resumo</h2>
-            <button type="button" id="outra" class="botao peq">Ler outra fatura</button>
           </div>
           <div class="total-fatura cartao">
             <p class="sobre">Total da fatura</p>

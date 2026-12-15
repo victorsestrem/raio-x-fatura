@@ -348,6 +348,14 @@
     if (linhasAtuais) desenhar();
     status("Correções de categoria apagadas deste navegador.");
   });
+  // "Ler fatura" na barra lateral recomeça do zero, como uma leitura nova (Victor, 15/12/2026)
+  $("nav-ler").addEventListener("click", (ev) => {
+    if (!linhasAtuais) return; // nada lido ainda: o link só leva à área de entrada
+    ev.preventDefault();
+    apagarResultado();
+    status("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
   $("outra").addEventListener("click", () => {
     apagarResultado();
     status("");
