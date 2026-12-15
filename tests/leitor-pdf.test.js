@@ -20,7 +20,7 @@ function simularPdfjs(numPages) {
           numPages,
           getPage: async (p) => {
             lidas.push(p);
-            return { getTextContent: async () => ({ items: [] }), cleanup() {} };
+            return { streamTextContent: () => new ReadableStream({ start: (c) => c.close() }), cleanup() {} };
           },
         }),
       };
@@ -76,4 +76,31 @@ test("cronômetro e leitura nova param a leitura e destroem a tarefa (QA-018, QA
   controle.abort();
   await assert.rejects(anterior, /cancelada/);
   assert.ok(destruidas >= 2);
+});
+
+test("o corte cancela o texto que ainda chega do worker, para a memória ser solta (QA-022)", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let cancelado = false, chegou;
+  globalThis.pdfjsLib = {
+    PasswordResponses: { INCORRECT_PASSWORD: 2 },
+    getDocument: () => ({
+      destroy() {},
+      promise: Promise.resolve({
+        numPages: 1,
+        getPage: async () => ({
+          cleanup() {},
+          streamTextContent: () => new ReadableStream({
+            start(c) { c.enqueue({ items: [{ str: "AB" }] }); chegou(); }, // e não fecha: PDF-bomba
+            cancel() { cancelado = true; },
+          }),
+        }),
+      }),
+    }),
+  };
+  const comecou = new Promise((ok) => { chegou = ok; });
+  const bomba = lerPDF(bytesDe(1000), semSenha);
+  await comecou;
+  t.mock.timers.tick(LIMITE_MS);
+  await assert.rejects(bomba, (e) => e.name === "LimiteExcedido");
+  assert.equal(cancelado, true);
 });
