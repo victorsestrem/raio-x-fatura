@@ -130,3 +130,24 @@ test("sem vencimento, o ano vem de `hoje`, não do relógio", () => {
   const r = require("../src/analise.js").analisar(L("Itaucard", "28/12 LOJA PARC 01/03 30,00"), {}, undefined, hoje);
   assert.deepEqual(r.parcelas.curva.map((c) => c.mes.ano), [2031, 2032, 2032]);
 });
+
+test("Itaú: texto da coluna ao lado e lista de próximas faturas não viram compra", () => {
+  const L = (texto) => ({ texto });
+  const f = lerFatura([
+    L("ITAU Vencimento: 21/12/2026"),
+    L("13/09 LOJA A 03/10 65,31"),
+    L("29/11 LOJA B 01/06 28,14"), L("29/11 LOJA B 02/06 28,11"), L("29/11 LOJA B 03/06 28,11"),
+    L("02/12 LOJA C 01/06 807,86"),
+    L("08/12 LOJA D 01/02 75,99 Limite total de crédito 61.000,00"),
+    L("DATA ESTABELECIMENTO VALOR EM R$"),
+    L("13/09 LOJA A 04/10 65,31"),
+    L("02/12 LOJA C 02/06 807,81"),
+    L("08/12 LOJA D 02/02 75,98"),
+    L("Compras parceladas - próximas faturas Multa por atraso 2,00 % 0,00"),
+    L("06/11 LOJA E 15/18 261,15"),
+  ], "itau");
+  const atual = f.transacoes.filter((t) => t.secao === "atual");
+  assert.equal(atual.length, 6); // A 03/10, B 01..03/06 (sequência real), C 01/06, D 01/02
+  assert.equal(atual.find((t) => t.descricao.startsWith("LOJA D")).valor, 75.99);
+  assert.equal(f.transacoes.filter((t) => t.secao === "proximas").length, 4);
+});
