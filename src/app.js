@@ -149,6 +149,9 @@
     $("lado-meta").textContent = r.vencimento
       ? `${r.nomeBanco} · vence ${U.dataCurta(r.vencimento)}`
       : r.nomeBanco;
+    // o maior número da tela: o total, no alto do resumo (no celular a barra lateral some)
+    $("total-valor").textContent = U.dinheiro(r.totalCompras);
+    $("total-meta").textContent = $("lado-meta").textContent;
     $("cortar-lead").textContent = cortarAno ? `até ${U.dinheiro(cortarAno)} por ano` : "";
     $("n-cortar").textContent = r.cortar.length;
     $("n-parcelas").textContent = r.parcelas.itens.length;
@@ -160,7 +163,7 @@
 
   // Apaga a fatura da página (não só esconde): nada dela fica no DOM para extensão, inspetor ou "Salvar como".
   const COM_DADOS = ["kpis", "resumo", "avisos", "cortar", "cortar-lead", "parcelas-resumo", "alivio", "curva", "parcelas",
-    "assinaturas-resumo", "assinaturas", "barras", "compras", "estranhas-resumo", "estranhas", "lado-valor", "lado-meta",
+    "assinaturas-resumo", "assinaturas", "barras", "compras", "estranhas-resumo", "estranhas", "lado-valor", "lado-meta", "total-valor", "total-meta",
     "n-cortar", "n-parcelas", "n-assinaturas", "n-categorias", "n-estranhas"];
   const ROTULO_CURVA = $("curva").getAttribute("aria-label"); // o fixo do index.html (QA-020)
   function apagarResultado() {
