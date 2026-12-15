@@ -38,8 +38,9 @@ test("Nubank fictício", async () => {
 
 test("Inter fictício com senha 123456; sem senha pede senha", async () => {
   pedidos.length = 0;
-  await assert.rejects(ler("fatura-ficticia-inter-senha-123456.pdf"), (e) => e.name === "PasswordException"); // desistiu
-  await assert.rejects(ler("fatura-ficticia-inter-senha-123456.pdf", ["000000"]), (e) => e.name === "PasswordException");
+  // desistiu: a leitura termina como cancelada (no navegador, com worker, ela ficava presa)
+  await assert.rejects(ler("fatura-ficticia-inter-senha-123456.pdf"), (e) => e.name === "LeituraCancelada");
+  await assert.rejects(ler("fatura-ficticia-inter-senha-123456.pdf", ["000000"]), (e) => e.name === "LeituraCancelada"); // errou e desistiu
   assert.deepEqual(pedidos, [false, false, true]);
   const r = await ler("fatura-ficticia-inter-senha-123456.pdf", ["123456"]);
   assert.equal(r.banco, "inter");

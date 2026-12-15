@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 
 globalThis.RaioX = { linhas: require("../src/linhas.js") };
 require("../src/leitor-pdf.js");
-const { lerPDF, LIMITE_BYTES, LIMITE_PAGINAS, LIMITE_MS } = globalThis.RaioX.leitorPdf;
+const { lerPDF, lerBytes, LIMITE_BYTES, LIMITE_PAGINAS, LIMITE_MS } = globalThis.RaioX.leitorPdf;
 
 let abriu = false;
 function simularPdfjs(numPages) {
@@ -103,4 +103,28 @@ test("o corte cancela o texto que ainda chega do worker, para a memória ser sol
   t.mock.timers.tick(LIMITE_MS);
   await assert.rejects(bomba, (e) => e.name === "LimiteExcedido");
   assert.equal(cancelado, true);
+});
+
+test("arquivo acima de 15 MB é recusado antes de ser carregado na memória", async () => {
+  let leu = false;
+  const grande = { size: LIMITE_BYTES + 1, arrayBuffer: async () => { leu = true; return new ArrayBuffer(0); } };
+  await assert.rejects(lerBytes(grande), (e) => e.name === "LimiteExcedido" && /15 MB/.test(e.message));
+  assert.equal(leu, false);
+  const pequeno = { size: 4, arrayBuffer: async () => new Uint8Array([0x25, 0x50, 0x44, 0x46]).buffer };
+  assert.deepEqual([...(await lerBytes(pequeno))], [0x25, 0x50, 0x44, 0x46]);
+});
+
+test("cancelar o pedido de senha termina a leitura (não fica presa) e destrói a tarefa", async () => {
+  let tarefa = null, destruida = false;
+  globalThis.pdfjsLib = {
+    PasswordResponses: { INCORRECT_PASSWORD: 2 },
+    getDocument: () => (tarefa = { destroy() { destruida = true; }, promise: new Promise(() => {}) }), // espera a senha
+  };
+  const leitura = lerPDF(bytesDe(1000), semSenha);
+  while (!tarefa || !tarefa.onPassword) await new Promise((ok) => setImmediate(ok));
+  tarefa.onPassword(() => {}, 1); // o pdf.js pede a senha; a pessoa cancela (semSenha devolve null)
+  const presa = new Promise((ok) => setTimeout(() => ok("presa"), 500));
+  const fim = await Promise.race([leitura.then(() => "resolveu", (e) => e.name), presa]);
+  assert.equal(fim, "LeituraCancelada");
+  assert.equal(destruida, true);
 });

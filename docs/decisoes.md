@@ -26,3 +26,9 @@ O `.github/pull_request_template.md` (campos DNS, deploy, senhas, cobrança) fic
 ## 11/12/2026 16:16 — reteste: CI parado e worker
 - QA-023 (CI parado por cobrança do GitHub): esperar o lançamento; até lá os testes rodam no Mac a cada lote. Victor: "Espera o lançamento (recomendado)".
 - QA-021 (worker do pdf.js fora da CSP no site): aceito, com o aviso no README (Lote 8). Victor: "Aceita (recomendado)".
+
+## 15/12/2026 — primeira tela e tema
+- Abre sempre no tema claro; o escuro só pelo botão, nesta visita, sem guardar a escolha. Victor (09:40): "deixa o claro ativo em primeiro sempre".
+- Crédito no rodapé: "Feito por Sestrem Labs", com link comum, sem script. Victor (~10:19).
+- Primeira tela no estilo da capa de divulgação: texto e botões à esquerda, painel de exemplo à direita (só no computador). Victor (10:38).
+- É a ferramenta com layout limpo, não um site: sem seções de marketing. Victor (11:31).

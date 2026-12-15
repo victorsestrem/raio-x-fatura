@@ -19,7 +19,7 @@
     generico: "Banco não reconhecido",
   };
 
-  // Ordem importa: o mais específico primeiro.
+  /** Banco pelo texto da fatura: "nubank", "inter", "c6", "bradesco", "itau" ou "generico". */
   function detectarBanco(texto) {
     const t = U.normalizar(texto);
     if (/\bNU PAGAMENTOS\b|\bNUBANK\b/.test(t)) return "nubank";
@@ -30,7 +30,7 @@
     return "generico";
   }
 
-  // Vencimento -> { dia, mes, ano } ou null
+  /** Data de vencimento escrita na fatura -> { dia, mes, ano }, ou null. */
   function acharVencimento(texto) {
     const t = U.semAcento(texto);
     let m = t.match(/vencimento:?\s*(\d{2})\/(\d{2})\/(\d{4})/i);
@@ -103,7 +103,12 @@
   const PAGAMENTO = /\b(PAGAMENTO|PAGTO|PGTO|ESTORNO|CREDITO DE|CREDITO PROV|DEVOLUCAO|CANC|CANCELAMENTO)\b/;
   const LINHA_DE_TOTAL = /^(TOTAL|SUBTOTAL|SALDO|LIMITE|FATURA ANTERIOR|VALOR MINIMO)/;
 
-  // linhas: [{ texto }] (saída de linhas.agruparLinhas, todas as páginas em ordem)
+  /**
+   * Lê a fatura inteira: banco, vencimento, avisos e transações (compra, crédito; seção atual ou próximas).
+   * @param {{texto: string, partes?: object[]}[]} linhas saída de linhas.agruparLinhas, todas as páginas em ordem
+   * @param {string} [bancoForcado] pula a detecção (testes)
+   * @param {Date} [hoje] para o ano das compras quando a fatura não diz o vencimento
+   */
   function lerFatura(linhas, bancoForcado, hoje = new Date()) {
     const textoTodo = linhas.map((l) => l.texto).join("\n");
     const banco = bancoForcado || detectarBanco(textoTodo);

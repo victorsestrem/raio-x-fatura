@@ -7,11 +7,12 @@
     : raiz.RaioX;
   const U = R.util;
 
-  // compras: só as compras da fatura atual (analisar filtra uma vez e passa adiante).
-
-  // Repetidas (mesma loja, mesmo valor, mesmo dia, sem parcela) e tarifas.
-  // Tarifa é o que ficou na categoria "Tarifas e juros": a mesma regra das barras, e a correção da pessoa vale aqui também.
-  // Item de valor zero não é cobrança: não entra como "item para conferir".
+  /**
+   * Cobranças estranhas: repetidas (mesma loja, mesmo valor, mesmo dia, sem parcela) e tarifas.
+   * Tarifa é o que ficou na categoria "Tarifas e juros": a mesma regra das barras, e a correção da pessoa vale aqui também.
+   * Item de valor zero não é cobrança: não entra como "item para conferir".
+   * @param {object[]} todas só as compras da fatura atual (analisar filtra uma vez e passa adiante)
+   */
   function acharEstranhas(todas) {
     const compras = todas.filter((t) => t.valor > 0);
     const grupos = U.agrupar(compras.filter((t) => !t.parcela),
@@ -37,7 +38,7 @@
     return { repetidas, tarifas, soma, total: U.centavos(soma.repetidas + soma.tarifas) };
   }
 
-  // Soma por categoria.
+  /** Soma por categoria, da maior para a menor, com a parte de cada uma e o % que saiu de "Outros". */
   function somarCategorias(compras) {
     const total = compras.reduce((s, t) => s + t.valor, 0);
     const lista = [...U.agrupar(compras, (t) => t.categoria)]
@@ -52,10 +53,13 @@
     };
   }
 
-  // Até 3 sugestões com a maior economia por ano.
-  // semParcela: as categorias sem as parcelas (opcional). Parcela já contratada não se corta gastando menos,
-  // então o "gastar 20% menos" olha só para o que foi comprado à vista.
+  // Categorias que não se cortam "gastando menos": contas fixas, saúde, educação e o que não tem categoria.
   const NAO_CORTAVEL = new Set(["Assinaturas", "Tarifas e juros", "Outros", "Casa e contas", "Saúde", "Educação"]);
+  /**
+   * Até 3 sugestões de corte, da maior economia por ano para a menor.
+   * semParcela (opcional): as categorias sem as parcelas. Parcela já contratada não se corta gastando menos,
+   * então o "gastar 20% menos" olha só para o que foi comprado à vista.
+   */
   function ondeCortar({ assinaturas, estranhas, categorias, semParcela }) {
     const opcoes = [];
     if (assinaturas.lista.length) {
@@ -92,7 +96,13 @@
     return opcoes.filter((o) => o.porAno > 0).sort((a, b) => b.porAno - a.porAno).slice(0, 3);
   }
 
-  // linhas: saída de agruparLinhas de todas as páginas. correcoes: { chave: categoria }
+  /**
+   * O raio-x completo de uma fatura: transações categorizadas, parcelas, assinaturas, estranhas, categorias e onde cortar.
+   * @param {{texto: string}[]} linhas saída de agruparLinhas de todas as páginas
+   * @param {Object<string, string>} [correcoes] { chaveDaLoja: categoria }
+   * @param {string} [bancoForcado] pula a detecção (testes)
+   * @param {Date} [hoje]
+   */
   function analisar(linhas, correcoes = {}, bancoForcado, hoje = new Date()) {
     const fatura = R.bancos.lerFatura(linhas, bancoForcado, hoje);
     const transacoes = R.categorias.categorizar(fatura.transacoes, correcoes);

@@ -22,7 +22,7 @@
       atual >= 1 && atual <= total;
   }
 
-  // "LOJA X - Parcela 3/10" -> { loja: "LOJA X", atual: 3, total: 10 }; sem parcela -> null
+  /** "LOJA X - Parcela 3/10" -> { loja: "LOJA X", atual: 3, total: 10 }; sem parcela -> null. */
   function extrairParcela(descricao) {
     const d = String(descricao);
     for (const re of PADROES) {
@@ -52,10 +52,14 @@
     return sobra;
   }
 
-  // transacoes: todas as da fatura, com .parcela já preenchida (compra e estorno).
-  // vencimento: { ano, mes } da fatura. A parcela atual vence nela; a última, "restantes" meses depois.
-  // Uma compra pode ter mais de uma parcela lançada nesta fatura (adiantadas): elas viram um item só,
-  // contado pela maior parcela já lançada. As que faltam valem o que a lista "próximas faturas" mostra, quando mostra.
+  /**
+   * Parcelas da fatura: itens (quanto falta e quando acaba), total do mês, total que falta,
+   * alívio (em que mês a fatura cai e quanto) e curva (quanto de parcela entra em cada fatura).
+   * Uma compra pode ter mais de uma parcela lançada nesta fatura (adiantadas): elas viram um item só,
+   * contado pela maior parcela já lançada. As que faltam valem o que a lista "próximas faturas" mostra, quando mostra.
+   * @param {object[]} transacoes todas as da fatura, com .parcela já preenchida (compra e estorno)
+   * @param {{ano: number, mes: number}} vencimento a parcela atual vence nele; a última, "restantes" meses depois
+   */
   function calcularParcelas(transacoes, vencimento) {
     const comParcela = transacoes.filter((t) => t.parcela && t.secao === "atual");
     const compras = tirarEstornadas(comParcela.filter((t) => t.valor > 0), comParcela.filter((t) => t.valor < 0));
@@ -115,6 +119,7 @@
     return { itens, totalMes, totalFalta, alivio, curva };
   }
 
+  /** Frase de um mês de alívio: "Em março de 2027 a fatura cai R$ 120,00: acaba 1 parcela." */
   function fraseAlivio(g) {
     const n = g.quantas === 1 ? "acaba 1 parcela" : `acabam ${g.quantas} parcelas`;
     return `Em ${U.nomeMes(g.mes)} a fatura cai ${U.dinheiro(g.cai)}: ${n}.`;
