@@ -1,3 +1,6 @@
+# Aviso (QA-030, aceito em 15/12/2026): num site de projeto do GitHub Pages este arquivo fica em
+# /raio-x-fatura/robots.txt, e os buscadores só leem /robots.txt na raiz do domínio. Hoje ele não
+# tem efeito (sem robots.txt, tudo é liberado, que é o que queremos). Passa a valer com domínio próprio.
 User-agent: *
 Allow: /
 

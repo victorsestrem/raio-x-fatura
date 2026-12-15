@@ -53,3 +53,89 @@ test("sem a fatura na tela, o .app fica no estado vazio (o CSS muda o layout por
   assert.equal(pegar(".app").dataset.estado, "vazio");
   assert.equal(pegar("resultado").hidden, true);
 });
+
+// Troca a leitura do pdf.js por uma que só termina quando o teste manda (QA-027).
+function leituraPresa() {
+  const original = globalThis.RaioX.leitorPdf.lerPDF;
+  const presa = {};
+  globalThis.RaioX.leitorPdf.lerPDF = (bytes, pedirSenha, sinal) => {
+    presa.sinal = sinal;
+    presa.pedirSenha = pedirSenha;
+    return new Promise((resolve) => { presa.terminar = resolve; });
+  };
+  presa.devolver = () => { globalThis.RaioX.leitorPdf.lerPDF = original; };
+  return presa;
+}
+const esperar = () => new Promise((r) => setImmediate(r));
+
+test("QA-027: \"Ler outra fatura\" no meio da leitura para a leitura, que não escreve mais na tela", async () => {
+  const presa = leituraPresa();
+  try {
+    const lendo = escolher("%PDF-1.4 de mentira");
+    await esperar();
+    assert.equal(pegar("status").textContent, "Lendo o PDF…");
+    await pegar("outra").disparar("click");
+    assert.equal(presa.sinal.aborted, true);
+    presa.terminar({ linhas: [], paginas: 1 }); // a leitura velha termina depois do clique
+    await lendo;
+    assert.equal(pegar("status").textContent, ""); // antes: "Não achei texto neste PDF…"
+    assert.equal(pegar("resultado").hidden, true);
+  } finally {
+    presa.devolver();
+  }
+});
+
+test("QA-027: \"Ler fatura\" no menu também para a leitura em andamento", async () => {
+  const presa = leituraPresa();
+  try {
+    const lendo = escolher("%PDF-1.4 de mentira");
+    await esperar();
+    let impediu = false;
+    await pegar("nav-ler").disparar("click", { preventDefault: () => { impediu = true; } });
+    assert.equal(impediu, true);
+    assert.equal(presa.sinal.aborted, true);
+    presa.terminar({ linhas: [], paginas: 1 });
+    await lendo;
+    assert.equal(pegar("status").textContent, "");
+    // sem nada lido nem lendo, o link volta a só levar à área de entrada
+    impediu = false;
+    await pegar("nav-ler").disparar("click", { preventDefault: () => { impediu = true; } });
+    assert.equal(impediu, false);
+  } finally {
+    presa.devolver();
+  }
+});
+
+test("QA-027: \"Ler outra fatura\" fecha o pedido de senha aberto", async () => {
+  const presa = leituraPresa();
+  try {
+    const lendo = escolher("%PDF-1.4 de mentira");
+    await esperar();
+    const senha = presa.pedirSenha(false);
+    assert.equal(pegar("form-senha").hidden, false);
+    await pegar("outra").disparar("click");
+    assert.equal(pegar("form-senha").hidden, true);
+    assert.equal(await senha, null);
+    presa.terminar({ linhas: [], paginas: 1 });
+    await lendo;
+  } finally {
+    presa.devolver();
+  }
+});
+
+test("QA-029: PDF com lançamentos demais mostra o motivo e não fica como lido", async () => {
+  const original = globalThis.RaioX.leitorPdf.lerPDF;
+  const linhas = [{ texto: "Bradesco" }];
+  for (let i = 0; i < 6000; i++) linhas.push({ texto: `01/12 LOJA ${i} 1,00` });
+  globalThis.RaioX.leitorPdf.lerPDF = async () => ({ linhas, paginas: 40 });
+  try {
+    await escolher("%PDF-1.4 de mentira");
+    assert.match(pegar("status").textContent, /mais de 5000 lançamentos/);
+    assert.equal(pegar("resultado").hidden, true);
+    let impediu = false;
+    await pegar("nav-ler").disparar("click", { preventDefault: () => { impediu = true; } });
+    assert.equal(impediu, false); // nada ficou "lido"
+  } finally {
+    globalThis.RaioX.leitorPdf.lerPDF = original;
+  }
+});

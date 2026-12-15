@@ -136,7 +136,8 @@
     if (!transacoes.length) {
       return { ano: hoje.getFullYear(), mes: hoje.getMonth() + 1 };
     }
-    const maior = Math.max(...transacoes.map((t) => t.data.ano * 12 + t.data.mes));
+    // Laço, sem espalhar a lista dentro do Math.max: lista enorme estouraria a pilha (QA-029).
+    const maior = transacoes.reduce((m, t) => Math.max(m, t.data.ano * 12 + t.data.mes), -Infinity);
     return { ano: Math.floor((maior - 1) / 12), mes: ((maior - 1) % 12) + 1 };
   }
 

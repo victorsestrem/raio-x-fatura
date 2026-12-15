@@ -212,12 +212,20 @@ function itau() {
     ["13/11", "ESTORNO LOJA X", -50],
     ["14/11", "REPASSE DE IOF", 2.8],
   ];
+  // Os totais saem dos lançamentos, como a página calcula (QA-028): a fatura soma tudo (estorno
+  // abate) e as próximas faturas somam as parcelas que faltam de cada compra parcelada.
+  const todos = [...esq, ...dir];
+  const total = todos.reduce((s, [, , v]) => s + v, 0);
+  const proximas = todos.reduce((s, [, desc, v]) => {
+    const p = desc.match(/(\d{2})\/(\d{2})$/);
+    return p ? s + v * (+p[2] - +p[1]) : s;
+  }, 0);
   return [[
     { x: 40, y: 790, t: "Itaú Unibanco - Itaucard (exemplo fictício)", s: 9 },
     { x: 40, y: 770, t: "CARLOS INVENTADO (pessoa fictícia)", s: 10 },
     { x: 40, y: 750, t: "Vencimento: 10/12/2026", s: 10 }, { x: 300, y: 750, t: "Emissão: 01/12/2026", s: 10 },
-    { x: 40, y: 730, t: "Total desta fatura 1.085,13", s: 10 },
-    { x: 40, y: 715, t: "Total para próximas faturas 2.508,00", s: 10 },
+    { x: 40, y: 730, t: `Total desta fatura ${br(total)}`, s: 10 },
+    { x: 40, y: 715, t: `Total para próximas faturas ${br(proximas)}`, s: 10 },
     { x: 40, y: 690, t: "Lançamentos: compras e saques", s: 11, b: 1 },
     ...colunas(esq, 672, 16, ([d, desc, v], y) => [{ x: 40, y, t: d }, { x: 75, y, t: desc }, { x: 250, y, t: br(v) }]),
     ...colunas(dir, 672, 16, ([d, desc, v], y) => [{ x: 310, y, t: d }, { x: 345, y, t: desc }, { x: 520, y, t: v < 0 ? `-${br(-v)}` : br(v) }]),

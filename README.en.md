@@ -5,8 +5,9 @@
 [Português](README.md) · **English**
 
 Drop your credit card bill PDF and see installments, subscriptions, where the money went, odd
-charges, and where to cut back. Free and open source. Everything happens in your browser: no
-sign-up, no server, nothing to install.
+charges, and where to cut back. Free and open source. Everything happens in your browser, with no
+sign-up and nothing to install. The page only talks to its own site: your bill is not sent
+anywhere.
 
 The app's screens are in Brazilian Portuguese, because it reads bills from Brazilian banks.
 
@@ -79,8 +80,9 @@ You don't have to take our word for it. There are three ways to check:
    there, a foreign script already running on the page (a browser extension, for example) could
    ask the worker to fetch an outside address.
 3. **The Network tab.** Open the developer tools (F12, or `Cmd+Option+I` on a Mac), go to the
-   **Network** tab, reload the page, and read a bill. Only the page's own files show up (`.html`,
-   `.css`, `.js`). No request goes out after you drop the PDF.
+   **Network** tab, reload the page, and read a bill. Only files from the site itself show up
+   (`.html`, `.css`, `.js`, and `pdf.worker.min.js` each time you drop a PDF). No request carries
+   the bill or goes to any other address.
 
 Want to be completely sure? Download the folder and open `index.html` with your internet turned off
 (see [How to use it offline](#how-to-use-it-offline-downloading-the-folder)). No network, nothing
