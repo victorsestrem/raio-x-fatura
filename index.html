@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Nada sai daqui: sem conexão de rede, só arquivos desta pasta. -->
+  <!-- Segunda trava: a página só carrega os próprios arquivos e não abre conexão para fora (limites no README, QA-021). -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Raio-X da Fatura</title>
@@ -31,7 +31,7 @@
 </head>
 <body>
   <div class="app">
-    <aside class="lado sempre-escuro" aria-label="Navegação">
+    <aside class="lado" aria-label="Navegação">
       <div class="marca"><span class="ponto" aria-hidden="true"></span><span><b>Raio-X</b><small>da fatura</small></span></div>
       <nav id="nav" class="nav">
         <a href="#entrada" class="ativo">Ler fatura</a>
@@ -52,14 +52,23 @@
     </aside>
 
     <main class="conteudo">
+      <!-- Primeira tela no estilo da capa de divulgação (pedido do Victor, 15/12/2026 10:38).
+           Antes de ler: texto e botão à esquerda, painel escuro de exemplo à direita.
+           Depois de ler, o CSS esconde a marca do topo e o painel. Correção do Victor (11:31): é a ferramenta
+           com layout limpo, não um site — sem seções de marketing. O painel só aparece no computador. -->
+      <div class="inicio">
+      <div class="inicio-marca">
+        <div class="marca"><span class="ponto" aria-hidden="true"></span><span><b>Raio-X</b><small>da fatura</small></span></div>
+        <button class="botao sec peq botao-tema" type="button" data-alterna-tema>Escuro</button>
+      </div>
       <header class="topo">
         <p class="sobre">Grátis · código aberto · sem cadastro</p>
         <h1>Entenda a fatura do seu cartão em segundos</h1>
         <p class="sub">Abra o PDF da fatura e veja as parcelas que faltam, as assinaturas esquecidas,
           para onde foi o dinheiro e onde dá para cortar.</p>
         <p class="privacidade" role="note"><span class="ponto" aria-hidden="true"></span>
-          <span><strong>Sua fatura não sai deste navegador.</strong>
-          A leitura acontece aqui, no seu aparelho. Sem servidor, sem cadastro, sem rastreador.</span></p>
+          <span><strong>Sua fatura não sai do seu navegador.</strong>
+          <span class="privacidade-mais">A leitura acontece aqui, no seu aparelho. Sem servidor, sem cadastro, sem rastreador.</span></span></p>
       </header>
 
       <section id="entrada" class="cartao sec">
@@ -67,7 +76,6 @@
           <span class="zona-titulo">Ler a fatura do cartão</span>
           <span class="botao zona-botao" aria-hidden="true">Escolher o PDF da fatura</span>
           <span class="zona-ou">ou arraste o arquivo para cá</span>
-          <span class="zona-bancos">Nubank · Inter · Itaú · Bradesco · C6 (aproximado)</span>
         </label>
         <input id="arquivo" type="file" accept="application/pdf,.pdf" class="escondido">
         <p id="status" class="status" role="status" aria-live="polite"></p>
@@ -88,11 +96,33 @@
         </form>
 
         <div class="exemplo">
-          <p class="nota">Quer testar antes? Baixe uma fatura inventada e abra aqui. Há outras na pasta
-            <code>exemplos/</code>; a do Inter tem a senha 123456.</p>
+          <p class="nota">Também dá para arrastar o PDF até aqui. As faturas de exemplo são inventadas;
+            a do Inter (pasta <code>exemplos/</code>) tem a senha 123456.</p>
           <a class="botao sec peq" href="exemplos/fatura-ficticia-nubank.pdf" download>Baixar fatura de exemplo</a>
         </div>
       </section>
+
+      <aside class="inicio-painel sempre-escuro" aria-label="Exemplo do resultado, com uma fatura inventada">
+        <p class="painel-rotulo"><span class="ponto" aria-hidden="true"></span>exemplo · fatura inventada</p>
+        <div class="painel-cartao painel-parcelas">
+          <p class="sobre">Parcelas no mês</p>
+          <p class="painel-v">R$ 856,90</p>
+          <div class="painel-barras" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b2"></i><i class="b2"></i><i class="b3"></i><i class="b3"></i></div>
+          <p class="painel-d">fica R$ 347,00 mais leve em janeiro</p>
+        </div>
+        <div class="painel-cartao">
+          <p class="sobre">Assinaturas</p>
+          <p class="painel-v">R$ 223,50</p>
+          <p class="painel-d">R$ 2.682,00 por ano</p>
+        </div>
+        <div class="painel-cartao">
+          <p class="sobre">Dá para cortar</p>
+          <p class="painel-v azul">R$ 4.447,20</p>
+          <p class="painel-d">por ano, somando as ideias</p>
+        </div>
+      </aside>
+      </div>
+
 
       <div id="resultado" hidden>
         <section id="s-resumo" class="sec" aria-labelledby="t-resumo">
