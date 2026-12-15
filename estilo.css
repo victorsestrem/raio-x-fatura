@@ -112,7 +112,7 @@ section#entrada { margin-top: 0; }
   border: 1.5px dashed var(--linha); border-radius: var(--raio-painel); background: var(--vela-1); cursor: pointer;
   transition: border-color .15s, background .15s;
 }
-.zona:hover, .zona.ativa, .zona:focus-within { border-color: var(--azul); background: rgba(0, 102, 255, .05); }
+.zona:hover, #entrada.ativa .zona, .zona:focus-within { border-color: var(--azul); background: rgba(0, 102, 255, .05); }
 .zona-titulo { font-weight: 600; font-size: 1.05rem; }
 .zona-ou { color: var(--suave); font-size: 0.9rem; }
 .zona-bancos { color: var(--fraca); font: 11px var(--mono); margin-top: 4px; }
@@ -279,7 +279,7 @@ section.sec { margin-top: 40px; }
 .zona { gap: 10px; padding: 32px 20px; }
 .zona-titulo { font-size: 18px; letter-spacing: -0.01em; }
 .zona-botao { height: 48px; padding: 0 24px; font-size: 15px; border-radius: 12px; pointer-events: none; }
-.zona:hover .zona-botao, .zona.ativa .zona-botao { background: var(--azul-hover); }
+.zona:hover .zona-botao, #entrada.ativa .zona-botao { background: var(--azul-hover); }
 /* o campo do arquivo fica fora da zona (irmão dela): o foco do teclado aparece na zona inteira */
 #entrada:has(#arquivo:focus-visible) .zona { outline: 2px solid var(--azul-texto); outline-offset: 2px; border-color: var(--azul); }
 .zona-ou { font-size: 14px; }
@@ -378,3 +378,164 @@ details summary { padding: 12px 0; margin-top: 0; }
   .zona { padding: 14px 16px; gap: 6px; }
   .zona-titulo { display: none; }
 }
+
+/* ===== 15/12/2026 10:38 · primeira tela comercial, no estilo da capa de divulgação =====
+   Só vale ANTES de ler (nenhum #resultado à vista). Depois de ler, volta a tela de resultado de antes. */
+/* antes de ler: sem barra lateral; a marca e o tema ficam no topo da primeira tela */
+.app:not(:has(#resultado:not([hidden]))) { grid-template-columns: minmax(0, 1fr); }
+.app:not(:has(#resultado:not([hidden]))) .lado { display: none; }
+.app:not(:has(#resultado:not([hidden]))) .conteudo { max-width: 1240px; }
+.app:has(#resultado:not([hidden])) :is(.inicio-marca, .inicio-painel) { display: none; }
+.app:has(#resultado:not([hidden])) .privacidade-mais { display: inline; margin: 0; font-size: inherit; }
+
+.inicio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.inicio-marca { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 24px; margin-bottom: 20px; }
+.inicio-marca .marca { padding: 0; font-size: 18px; }
+.app:not(:has(#resultado:not([hidden]))) .topo { padding-top: 24px; }
+.app:not(:has(#resultado:not([hidden]))) .topo h1 { font-size: clamp(32px, 2.6vw + 18px, 60px); line-height: 1.04; letter-spacing: -0.035em; max-width: 14ch; margin-top: 12px; }
+.app:not(:has(#resultado:not([hidden]))) .topo .sub { font-size: 18px; margin-top: 16px; }
+/* o selo, como na capa: a frase em destaque e o detalhe embaixo, menor */
+.privacidade-mais { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; color: var(--suave); }
+.app:not(:has(#resultado:not([hidden]))) .privacidade { display: inline-flex; align-items: flex-start; margin-top: 22px; padding: 12px 18px; border-radius: 14px; font-size: 16px; }
+.app:not(:has(#resultado:not([hidden]))) .privacidade .ponto { margin-top: 7px; }
+.app:not(:has(#resultado:not([hidden]))) section#entrada { margin-top: 22px; }
+.app:not(:has(#resultado:not([hidden]))) .zona-botao { height: 56px; padding: 0 28px; font-size: 16px; }
+
+/* painel escuro de exemplo, com os números da fatura FICTÍCIA de exemplo (exemplos/fatura-ficticia-nubank.pdf) */
+.inicio-painel { display: grid; gap: 14px; align-content: center; margin-top: 28px; padding: 28px; border-radius: 24px; border: 1px solid var(--linha); }
+.painel-rotulo { display: flex; align-items: center; gap: 8px; font: 12px var(--mono); color: var(--suave); }
+.painel-rotulo .ponto { width: 6px; height: 6px; }
+.painel-cartao { padding: 16px 20px; border: 1px solid var(--linha); border-radius: 16px; background: var(--cartao); min-width: 0; }
+.painel-v { font: 650 30px/1.15 var(--sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.painel-v.azul { color: var(--azul-texto); }
+.painel-d { font-size: 13px; color: var(--fraca); margin-top: 4px; }
+.painel-barras { display: flex; align-items: flex-end; gap: 6px; height: 52px; margin-top: 12px; }
+.painel-barras i { flex: 1; background: var(--tom-5); opacity: .55; border-radius: 4px 4px 0 0; }
+.painel-barras .b1 { height: 100%; background: var(--azul); opacity: 1; }
+.painel-barras .b2 { height: 62%; }
+.painel-barras .b3 { height: 40%; }
+
+/* computador e tablet deitado: texto e botão à esquerda, painel à direita */
+@media (min-width: 1000px) {
+  .app:not(:has(#resultado:not([hidden]))) .inicio {
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr); grid-template-areas: "marca marca" "topo painel" "entrada painel";
+    column-gap: 48px; align-items: start;
+  }
+  .app:not(:has(#resultado:not([hidden]))) .inicio .topo { grid-area: topo; }
+  .app:not(:has(#resultado:not([hidden]))) .inicio #entrada { grid-area: entrada; }
+  .inicio-marca { grid-area: marca; }
+  .inicio-painel { grid-area: painel; align-self: center; margin-top: 0; }
+}
+/* tablet e celular: o painel sai (ali ele empurraria o botão e viraria vitrine) */
+@media (max-width: 999px) { .inicio-painel { display: none; } }
+
+/* parte de cima, antes de ler: limpa como a LP — sem caixa nem tracejado, os dois botões lado a lado */
+.app:not(:has(#resultado:not([hidden]))) .inicio { padding-bottom: 96px; }
+.app:not(:has(#resultado:not([hidden]))) section#entrada {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px;
+  padding: 0; background: none; border: 0; box-shadow: none; border-radius: 16px;
+}
+.app:not(:has(#resultado:not([hidden]))) #entrada .zona { order: 1; flex: none; padding: 0; border: 0; background: none; }
+.app:not(:has(#resultado:not([hidden]))) #entrada :is(.zona-titulo, .zona-ou) { display: none; }
+.app:not(:has(#resultado:not([hidden]))) #entrada .exemplo { display: contents; }
+.app:not(:has(#resultado:not([hidden]))) #entrada .exemplo .botao { order: 2; height: 56px; padding: 0 22px; font-size: 15px; }
+.app:not(:has(#resultado:not([hidden]))) #entrada .exemplo .nota { order: 3; flex: 1 1 100%; margin-top: 4px; }
+.app:not(:has(#resultado:not([hidden]))) #entrada :is(.status, .senha) { order: 4; flex: 1 1 100%; }
+.app:not(:has(#resultado:not([hidden]))) #entrada .status:empty { display: none; }
+.app:not(:has(#resultado:not([hidden]))) #entrada.ativa { outline: 2px dashed var(--azul); outline-offset: 12px; }
+
+@media (max-width: 600px) {
+  .app:not(:has(#resultado:not([hidden]))) .inicio { padding-bottom: 64px; }
+  .app:not(:has(#resultado:not([hidden]))) #entrada :is(.zona, .exemplo .botao) { flex: 1 1 100%; }
+  .app:not(:has(#resultado:not([hidden]))) #entrada .zona-botao { width: 100%; }
+  .app:not(:has(#resultado:not([hidden]))) #entrada .exemplo .botao { height: 48px; }
+}
+
+/* tela baixa (celular deitado): a abertura encolhe para o botão aparecer sem rolar */
+@media (max-height: 520px) and (max-width: 1000px) {
+  .inicio-marca { margin-bottom: 10px; }
+  .app:not(:has(#resultado:not([hidden]))) .topo { padding-top: 12px; }
+  .app:not(:has(#resultado:not([hidden]))) .topo h1 { font-size: 26px; max-width: none; margin-top: 4px; }
+  .app:not(:has(#resultado:not([hidden]))) .topo .sub { display: none; }
+  .app:not(:has(#resultado:not([hidden]))) .privacidade { margin-top: 10px; padding: 8px 14px; }
+  .app:not(:has(#resultado:not([hidden]))) section#entrada { margin-top: 12px; }
+  .app:not(:has(#resultado:not([hidden]))) .zona-botao { height: 48px; }
+}
+
+/* ===== 15/12/2026 11:31 · tela de resultado limpa (correção do Victor: ajustar o layout, não criar um site) =====
+   Mesma pegada da LP: menos caixas e bordas, mais espaço entre seções, título grande com rótulo pequeno,
+   números com hierarquia por tamanho. Não muda o que cada seção mostra nem as contas. */
+
+/* barra lateral mais leve: segue o tema (antes era sempre preta) */
+.lado { background: var(--fundo); }
+.nav a { font-size: 14px; }
+.nav a.ativo { background: rgba(0, 102, 255, .08); color: var(--azul-texto); font-weight: 600; box-shadow: inset 2px 0 0 var(--azul); }
+.nav a.ativo .num { color: var(--azul-texto); }
+.lado-total { padding: 16px 8px 0; border: 0; border-top: 1px solid var(--linha-suave); border-radius: 0; background: none; }
+.lado-total .v { font-size: 24px; }
+
+/* seções: separadas por uma linha e muito espaço, com o número da seção como rótulo pequeno */
+#resultado { counter-reset: secao; }
+#resultado > section.sec { counter-increment: secao; margin-top: 0; padding: 72px 0; border-top: 1px solid var(--linha-suave); }
+#resultado > section.sec:first-child { padding-top: 40px; border-top: 0; }
+#resultado .sec-cab { align-items: flex-end; row-gap: 8px; margin-bottom: 28px; }
+#resultado .sec-cab::before { content: counter(secao, decimal-leading-zero); flex: 1 0 100%; font: 600 12px var(--mono); letter-spacing: .1em; color: var(--azul-texto); }
+#resultado .t-sec { font-size: clamp(26px, 1.2vw + 18px, 36px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 650; }
+#resultado .sec-cab .lead { font-size: 15px; color: var(--suave); }
+
+/* menos caixas: o conteúdo de cada seção fica direto na página */
+#resultado .cartao { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+
+/* resumo: o total é o maior número; os outros quatro numa faixa com divisórias, sem caixa */
+#resultado .total-fatura { margin-bottom: 32px; }
+#resultado .total-fatura .v { font-size: clamp(40px, 2.4vw + 24px, 64px); letter-spacing: -0.04em; }
+#resultado .total-fatura .d { font-size: 14px; margin-top: 4px; }
+#resultado .kpis { gap: 0; margin-bottom: 36px; border-top: 1px solid var(--linha-suave); border-bottom: 1px solid var(--linha-suave); }
+#resultado .kpi { padding: 20px 24px; border-left: 1px solid var(--linha-suave); }
+#resultado .kpi:first-child { padding-left: 0; border-left: 0; }
+#resultado .kpi .v { font-size: 26px; }
+#resultado .kpi.realce { box-shadow: none; }
+#resultado .resumo { gap: 12px 32px; font-size: 15px; }
+#resultado .avisos { margin-top: 20px; }
+
+/* onde cortar: a ideia em destaque, o detalhe embaixo */
+#resultado .cortar li { padding: 20px 0; }
+#resultado .cortar strong { font-size: 17px; font-weight: 600; }
+#resultado .cortar p { font-size: 15px; }
+
+/* parcelas: os três números numa faixa com divisórias; os meses com uma linha azul em cima, sem caixa */
+#resultado .minis { gap: 0; border-top: 1px solid var(--linha-suave); border-bottom: 1px solid var(--linha-suave); }
+#resultado .mini { padding: 18px 24px; border: 0; border-left: 1px solid var(--linha-suave); border-radius: 0; background: none; }
+#resultado .mini:first-child { padding-left: 0; border-left: 0; }
+#resultado .mini-v { font-size: 24px; }
+#resultado .alivio-t { margin: 36px 0 14px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); }
+#resultado .alivio { gap: 24px; }
+#resultado .alivio-card { padding: 14px 0 0; border: 0; border-top: 2px solid var(--azul); border-radius: 0; background: none; }
+#resultado .alivio-card .mini-v { font-size: 22px; }
+#resultado .curva { margin-top: 36px; }
+#resultado #assinaturas-resumo, #resultado #estranhas-resumo { font-size: 16px; color: var(--suave); }
+
+@media (max-width: 1100px) {
+  #resultado .kpi:nth-child(odd) { padding-left: 0; border-left: 0; }
+  #resultado .kpi:nth-child(n + 3) { border-top: 1px solid var(--linha-suave); }
+}
+@media (max-width: 860px) {
+  .nav a.ativo { box-shadow: inset 0 -2px 0 var(--azul); }
+  #resultado > section.sec { padding: 48px 0; }
+  #resultado > section.sec:first-child { padding-top: 28px; }
+  #resultado .sec-cab { margin-bottom: 20px; }
+}
+@media (max-width: 600px) {
+  #resultado .kpi { padding: 16px 0 16px 16px; }
+  #resultado .kpi .v { font-size: 20px; }
+  #resultado .mini { padding: 14px 0 14px 16px; }
+  #resultado .mini:nth-child(odd) { padding-left: 0; border-left: 0; }
+  #resultado .mini:nth-child(3) { border-top: 1px solid var(--linha-suave); }
+  #resultado .mini-v { font-size: 20px; }
+  #resultado .alivio { gap: 16px; }
+}
+/* depois de ler, o alto da página também sem caixas: o selo vira uma linha e a leitura, só o botão */
+.app:has(#resultado:not([hidden])) .privacidade { padding: 0; border: 0; background: none; box-shadow: none; }
+.app:has(#resultado:not([hidden])) section#entrada { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.app:has(#resultado:not([hidden])) #entrada .zona { justify-content: flex-start; padding: 0; border: 0; background: none; }
+.app:has(#resultado:not([hidden])) #entrada .status { margin-top: 8px; color: var(--suave); }
