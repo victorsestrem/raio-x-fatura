@@ -32,3 +32,4 @@
 | 2026-12-03 20:09 | PR #15 merge `97579e4` fix(acessibilidade): foco, curva falada, ano fixo, senha (Lote 6) | main | Victor 20:09 ("2 merge") | Control aprovou · CI verde | `git revert -m 1 97579e4` |
 | 2026-12-03 20:09 | PR #16 `9c0518e` docs: vitrine, README explica o processo, npm test (Lote 7) — ramo enviado, PR aberto | GitHub (ramo) | Victor 20:09 ("3 push") | Control aprovou · 40/40 | fechar o PR #16 |
 | 2026-12-15 07:35 | PR #17 `b8dd547` fix: memória do PDF-bomba, curva, aviso do worker (Lote 8) — ramo enviado, PR aberto | GitHub (ramo) | Victor 07:33 ("1 push") | Control aprovou · 42/42 no Mac, CI parado por cobrança | fechar o PR #17 |
+| 2026-12-15 07:38 | PR #17 merge `8ed75ac` fix: memória do PDF-bomba, curva, aviso do worker (Lote 8) | main | Victor 07:35 ("2 merge") | Control aprovou · 42/42 no Mac, CI parado por cobrança | `git revert -m 1 8ed75ac` |
