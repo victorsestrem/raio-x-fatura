@@ -323,12 +323,13 @@ details summary { padding: 12px 0; margin-top: 0; }
 
 /* rodapé com lugar para o crédito "desenvolvido por" (texto a definir) */
 .rodape { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; }
-.credito { color: var(--suave); }
+.credito { color: var(--suave); display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+.credito a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
 
 /* toque (celular e tablet, em pé ou deitado): 48 px e campo sem zoom no iPhone */
 @media (pointer: coarse), (max-width: 860px) {
   .botao, .botao.peq { height: 48px; }
-  .nav a, .tabela select, .campo { min-height: 48px; }
+  .nav a, .tabela select, .campo, .credito a { min-height: 48px; }
   .campo, .tabela select { font-size: 16px; }
   details summary { padding: 14px 0; }
 }
