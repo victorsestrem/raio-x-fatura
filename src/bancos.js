@@ -67,7 +67,7 @@
     // "DD/MM LOJA 03/10 1.234,56" — Itaú e Bradesco. Itaú pode ter duas colunas na mesma linha;
     // Bradesco marca crédito com "-" no fim. Itaú, com "-" antes do valor.
     ddmm(linha) {
-      const re = new RegExp(`(?:^|\\s)(\\d{2})\\/(\\d{2})\\s+(.+?)\\s+(${MENOS}\\s?)?${VALOR}(\\s?${MENOS})?(?=\\s+\\d{2}\\/\\d{2}\\s|$)`, "g");
+      const re = new RegExp(`(?:^|\\s)(\\d{2})\\/(\\d{2})\\s+(.+?)\\s+(${MENOS}\\s?)?${VALOR}(\\s?${MENOS})?(?=\\s+\\d{2}\\/\\d{2}\\s|\\s+[^\\d\\s]|$)`, "g");
       const saida = [];
       let m;
       while ((m = re.exec(linha))) {
@@ -97,6 +97,7 @@
   const SO_VALOR = new RegExp(`^(${MENOS}\\s?)?(?:R\\$\\s*)?${VALOR}(\\s?${MENOS})?$`);
 
   const INICIO_PROXIMAS = /^(COMPRAS PARCELADAS PROXIMAS FATURAS|PROXIMAS FATURAS|PROXIMA FATURA|LANCAMENTOS FUTUROS)\b/;
+  const PROXIMAS_COM_COLUNA = /^COMPRAS PARCELADAS PROXIMAS FATURAS\b/;
   const INICIO_ATUAL = /^(LANCAMENTOS|DESPESAS DA FATURA|HISTORICO DE LANCAMENTOS|TRANSACOES|COMPRAS E SAQUES|LANCAMENTOS NACIONAIS|LANCAMENTOS INTERNACIONAIS)\b/;
   const PAGAMENTO = /\b(PAGAMENTO|PAGTO|PGTO|ESTORNO|CREDITO DE|DEVOLUCAO)\b/;
   const LINHA_DE_TOTAL = /^(TOTAL|SUBTOTAL|SALDO|LIMITE|FATURA ANTERIOR|VALOR MINIMO)/;
@@ -118,7 +119,8 @@
     linhas.forEach((l) => {
       const norm = U.normalizar(l.texto);
       const temValor = /\d,\d{2}(?!\d)/.test(l.texto);
-      if (!temValor && INICIO_PROXIMAS.test(norm)) { secao = "proximas"; return; }
+      // Itaú: o título "Compras parceladas - próximas faturas" divide a linha com a coluna de juros (tem valor)
+      if ((!temValor && INICIO_PROXIMAS.test(norm)) || PROXIMAS_COM_COLUNA.test(norm)) { secao = "proximas"; return; }
       if (!temValor && INICIO_ATUAL.test(norm)) { secao = "atual"; return; }
       if (LINHA_DE_TOTAL.test(norm)) { pendente = null; return; }
 
@@ -156,8 +158,28 @@
       }
     });
 
+    if (banco === "itau") marcarProximasRepetidas(transacoes);
     if (!vencimento) avisos.push("Não achei a data de vencimento: as datas das parcelas são aproximadas.");
     return { banco, nomeBanco: NOME_DO_BANCO[banco], vencimento, transacoes, avisos };
+  }
+
+  // Itaú: a lista "Compras parceladas - próximas faturas" divide a página com os lançamentos do
+  // adicional e perde o título no texto. Cada item dela é a parcela seguinte (k+1/n) de uma compra
+  // desta fatura: mesma data, mesma loja, mesmo valor (o arredondamento varia até 1 centavo por parcela).
+  // Sequência de 3+ parcelas na mesma data é lançamento real (parcelas adiantadas), não lista.
+  function marcarProximasRepetidas(transacoes) {
+    const grupos = new Map();
+    for (const t of transacoes) {
+      if (t.tipo !== "compra" || t.secao !== "atual" || !t.parcela) continue;
+      const k = `${t.data.dia}/${t.data.mes}|${U.normalizar(t.parcela.loja)}|${t.parcela.total}`;
+      if (!grupos.has(k)) grupos.set(k, []);
+      grupos.get(k).push(t);
+    }
+    for (const g of grupos.values()) {
+      if (g.length !== 2) continue;
+      const [a, b] = g[0].parcela.atual < g[1].parcela.atual ? g : [g[1], g[0]];
+      if (b.parcela.atual === a.parcela.atual + 1 && Math.abs(a.valor - b.valor) <= 0.01 * a.parcela.total + 0.001) b.secao = "proximas";
+    }
   }
 
   // Nubank e Itaú só mostram dia/mês: o ano sai do vencimento (sem ele, do ano de `hoje`).

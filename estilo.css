@@ -84,8 +84,8 @@ code { font: 0.85em var(--mono); background: var(--vela-2); padding: 1px 5px; bo
 .marca { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
 .marca b { font-weight: 600; }
 .marca small { display: block; font: 10px var(--mono); color: var(--fraca); }
-.nav { display: grid; gap: 2px; }
-.nav a { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; color: var(--suave); font-size: 13px; text-decoration: none; }
+.nav { display: grid; gap: 6px; }
+.nav a { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; color: var(--suave); font-size: 13px; text-decoration: none; }
 .nav a:hover { background: var(--vela-2); color: var(--tinta); }
 .nav a.ativo { background: rgba(0, 102, 255, .16); color: var(--tinta); box-shadow: inset 3px 0 0 var(--azul); }
 .nav .num { margin-left: auto; font: 11px var(--mono); color: var(--fraca); }
@@ -101,12 +101,12 @@ code { font: 0.85em var(--mono); background: var(--vela-2); padding: 1px 5px; bo
 .privacidade { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(0, 102, 255, .3); background: rgba(0, 102, 255, .06); font-size: 14px; color: var(--suave); }
 .privacidade .ponto { margin-top: 7px; }
 .privacidade strong { color: var(--azul-texto); font-weight: 600; }
-.sec { scroll-margin-top: 16px; margin-top: 22px; }
+section.sec { scroll-margin-top: 16px; margin-top: 22px; } /* só a seção: o botão .botao.sec não herda a margem */
 .sec-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .sec-cab .lead { font-size: 13px; color: var(--fraca); }
 
 /* ---------- entrada ---------- */
-#entrada { margin-top: 0; }
+section#entrada { margin-top: 0; }
 .zona {
   display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 34px 16px;
   border: 1.5px dashed var(--linha); border-radius: var(--raio-painel); background: var(--vela-1); cursor: pointer;
@@ -188,7 +188,7 @@ details summary { cursor: pointer; color: var(--azul-texto); font-size: 14px; ma
 /* M2 · hierarquia: título de seção maior e mais ar entre as seções */
 .topo h1 { font-size: 30px; letter-spacing: -0.03em; }
 .t-sec { font-size: 18px; letter-spacing: -0.02em; }
-.sec { margin-top: 40px; }
+section.sec { margin-top: 40px; }
 .sec-cab { margin-bottom: 14px; }
 /* M3 · depois de ler, a área de arrastar encolhe e para de competir com o resultado */
 .conteudo:has(#resultado:not([hidden])) .zona { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 10px; padding: 14px 16px; }

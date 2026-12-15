@@ -10,7 +10,7 @@ sem cadastro, sem servidor, sem instalar nada.
 
 ## Abrir a página
 
-**https://victorsestrem.github.io/raio-x-fatura/** _(no ar no lançamento)_
+**https://victorsestrem.github.io/raio-x-fatura/**
 
 ## Como usar pelo link
 

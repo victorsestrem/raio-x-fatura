@@ -12,7 +12,7 @@ The app's screens are in Brazilian Portuguese, because it reads bills from Brazi
 
 ## Open the page
 
-**https://victorsestrem.github.io/raio-x-fatura/** _(goes live at launch)_
+**https://victorsestrem.github.io/raio-x-fatura/**
 
 ## How to use it from the link
 
