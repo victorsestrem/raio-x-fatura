@@ -4,6 +4,8 @@
 
 [Português](README.md) · **English**
 
+[![Raio-X da Fatura screen with a sample bill: total, installments and where to cut](img/capa.png)](https://victorsestrem.github.io/raio-x-fatura/ "Open Raio-X da Fatura")
+
 Drop your credit card bill PDF and see installments, subscriptions, where the money went, odd
 charges, and where to cut back. Free and open source. Everything happens in your browser, with no
 sign-up and nothing to install. The page only talks to its own site: your bill is not sent
@@ -190,6 +192,22 @@ Your bill didn't read right, or your bank isn't on the list? Help is welcome.
 - **Step by step** (run it, test it, add a new bank with a made-up bill, and the code rules):
   [`CONTRIBUTING.md`](CONTRIBUTING.md) (in Portuguese).
 
+## Quality and security
+
+Before launch the project went through three audit rounds, all public in [`docs/qa/`](docs/qa/)
+(in Portuguese). The latest is the [December 15, 2026 report](docs/qa/LAUDO-2026-12-15.md):
+
+| What | Result |
+|---|---|
+| Local penetration test | ~30 attacks with crafted PDFs in this round (42 in the first); no bill data left the tab and no PDF text became code |
+| Findings | every critical, high and medium finding fixed; 2 low ones accepted, with the reason in the report |
+| Automated tests | 74, run on every PR ([CI](.github/workflows/testes.yml)) |
+| Lighthouse on mobile | 99 performance; accessibility and best practices 100 |
+| Dependencies | none at runtime besides pdf.js, vendored in [`vendor/pdfjs/`](vendor/pdfjs/) and checked by hash ([`SHA256SUMS`](vendor/pdfjs/SHA256SUMS)) |
+| Content Security Policy | `connect-src 'none'` blocks the page's network requests to other addresses (the limits are in the privacy section above) |
+
+Found a vulnerability? See [`SECURITY.md`](SECURITY.md) and report it privately.
+
 ## How this project was built
 
 The code was written with AI (Claude Code), in sessions coordinated and reviewed by one person:
@@ -203,7 +221,7 @@ Portuguese):
 - [`docs/decisoes.md`](docs/decisoes.md): every decision, with the date and who made it.
 - [`docs/SUBIDAS.md`](docs/SUBIDAS.md): every push and merge, with who approved it and how to undo
   it. There, *Control* is the AI session that coordinates the others.
-- [`docs/qa/`](docs/qa/): the audit report written before launch (security, privacy,
+- [`docs/qa/`](docs/qa/): the audit reports written before launch (security, privacy,
   accessibility), with every problem found. It is public on purpose: you can check what was wrong
   and, in the history, how it was fixed.
 
