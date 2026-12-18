@@ -1,0 +1,29 @@
+name: Pedir um banco novo / New bank
+description: Sua fatura é de um banco que a página ainda não lê.
+labels: [banco novo]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Não anexe a fatura.** Conte só como ela é organizada, com valores e nomes inventados.
+        Quem quiser programar o leitor encontra o passo a passo em [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md).
+  - type: input
+    id: banco
+    attributes:
+      label: Banco e cartão
+      placeholder: Ex.: C6 Bank, Mastercard Black
+    validations:
+      required: true
+  - type: textarea
+    id: formato
+    attributes:
+      label: Como aparece uma linha de compra
+      description: Copie o jeito da linha trocando loja e valor. Ex.: "12/11  LOJA EXEMPLO  03/10  R$ 45,90"
+      render: text
+  - type: checkboxes
+    id: privacidade
+    attributes:
+      label: Privacidade
+      options:
+        - label: Não colei dado real (nome, cartão, loja ou valor verdadeiro).
+          required: true

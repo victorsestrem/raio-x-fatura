@@ -4,6 +4,8 @@
 
 **Português** · [English](README.en.md)
 
+[![Tela do Raio-X da Fatura com uma fatura de exemplo: total, parcelas e onde cortar](img/capa.png)](https://victorsestrem.github.io/raio-x-fatura/ "Abrir o Raio-X da Fatura")
+
 Arraste o PDF da fatura do cartão e veja parcelas, assinaturas, para onde foi o dinheiro,
 cobranças estranhas e onde cortar. Grátis e de código aberto. Tudo acontece no seu navegador,
 sem cadastro e sem instalar nada. A página só conversa com o próprio site: sua fatura não é enviada
@@ -196,6 +198,22 @@ Sua fatura não leu direito, ou seu banco não está na lista? Ajuda é bem-vind
 - **Passo a passo** (rodar, testar, adicionar um banco novo com fatura fictícia e as regras do
   código): [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## Qualidade e segurança
+
+Antes do lançamento, o projeto passou por três rodadas de auditoria, todas públicas em
+[`docs/qa/`](docs/qa/). A última é o [laudo de 15/12/2026](docs/qa/LAUDO-2026-12-15.md):
+
+| O quê | Resultado |
+|---|---|
+| Teste de invasão (pentest) local | ~30 ataques com PDFs fabricados nesta rodada (42 na primeira); nenhum dado da fatura saiu da aba e nenhum texto do PDF virou código |
+| Achados | todos os críticos, altos e médios corrigidos; 2 baixos aceitos, com o motivo no laudo |
+| Testes automáticos | 74, rodando a cada PR ([CI](.github/workflows/testes.yml)) |
+| Lighthouse no celular | 99 de desempenho; acessibilidade e boas práticas 100 |
+| Dependências | nenhuma em tempo de execução além do pdf.js, copiado em [`vendor/pdfjs/`](vendor/pdfjs/) e conferido por hash ([`SHA256SUMS`](vendor/pdfjs/SHA256SUMS)) |
+| Política de segurança (CSP) | `connect-src 'none'` bloqueia os pedidos de rede da página para outros endereços (os limites estão na seção de privacidade acima) |
+
+Achou uma falha? Veja [`SECURITY.md`](SECURITY.md) e avise em particular.
+
 ## Como este projeto foi feito
 
 O código foi escrito com IA (Claude Code), em sessões coordenadas e revisadas por uma pessoa: cada
@@ -208,7 +226,7 @@ processo ficaram no repositório de propósito, para quem quiser ver como foi fe
 - [`docs/decisoes.md`](docs/decisoes.md): cada decisão, com data e quem decidiu.
 - [`docs/SUBIDAS.md`](docs/SUBIDAS.md): cada envio e cada merge, com quem aprovou e como desfazer.
   Ali, *Control* é a sessão de IA que coordena as outras.
-- [`docs/qa/`](docs/qa/): o laudo da auditoria feita antes do lançamento (segurança, privacidade,
+- [`docs/qa/`](docs/qa/): os laudos das auditorias feitas antes do lançamento (segurança, privacidade,
   acessibilidade), com cada problema achado. Está público de propósito: dá para conferir o que
   estava errado e, no histórico, como foi corrigido.
 
